@@ -3,6 +3,9 @@
 use App\Services\Sales\Gateways\ManualGateway;
 
 return [
+    // Rows of the customer-credit list on the Receivables screen. The totals above it always count every credit (EA-2, P-01).
+    'receivables_credit_list_cap' => (int) env('SALES_CREDIT_LIST_CAP', 100),
+
     /*
     | Signed customer links (a read-only view of one document or statement, opened without signing in).
     */

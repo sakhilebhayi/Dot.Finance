@@ -14,7 +14,7 @@ trait LiftsJournalGuards
     protected function liftJournalGuards(): void
     {
         if (DB::getDriverName() === 'sqlite') {
-            foreach (['journal_lines_no_update', 'journal_lines_no_delete', 'journal_entries_no_delete', 'journal_entries_guard_update'] as $trigger) {
+            foreach (['journal_lines_no_update', 'journal_lines_no_delete', 'journal_entries_no_delete', 'journal_entries_guard_update', 'journal_lines_within_total', 'journal_lines_gate_update', 'journal_entries_gate_open'] as $trigger) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
             }
 

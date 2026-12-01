@@ -71,6 +71,7 @@
 @if ($credits->isNotEmpty())
 <x-fx.table caption="Money and credit notes not yet applied"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Left</th></tr></thead>
 <tbody>@foreach ($credits as $c)<tr><td data-label="What" class="is-lead">@if ($c['kind'] === 'payment')<a class="fx-link" href="{{ route('sales.payments.show', $c['id']) }}">{{ $c['label'] }}</a>@else<a class="fx-link" href="{{ route('sales.documents.show', $c['id']) }}">{{ $c['label'] }}</a>@endif<div class="fx-cell-sub">{{ $c['model']->party?->name }}</div></td><td data-label="Left" class="is-num"><x-fx.money :cents="$c['cents']" :currency="$c['currency']" /></td></tr>@endforeach</tbody></x-fx.table>
+@if ($creditCount > $credits->count())<div class="fx-panel__foot">Showing the oldest {{ $credits->count() }} of {{ $creditCount }} credits. Open a customer to see theirs.</div>@endif
 @else<x-fx.empty>No customer holds credit.</x-fx.empty>@endif
 </x-fx.panel>
 </div>

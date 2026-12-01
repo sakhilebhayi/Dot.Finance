@@ -196,7 +196,7 @@ final class PerfSeeder
         foreach (array_chunk($rows, 1000) as $chunk) {
             DB::table('parties')->insert($chunk);
         }
-        DB::statement("SELECT setval(pg_get_serial_sequence('parties','id'), (SELECT MAX(id) FROM parties))");
+        $this->resetSequence('parties');
         $this->counts['parties'] = $count;
     }
 
@@ -304,7 +304,7 @@ final class PerfSeeder
             'id' => $id, 'user_id' => null, 'team_id' => $this->teamId, 'kind' => 'tax_invoice', 'status' => 'draft', 'internal_note' => $status, 'number_series' => 'invoice', 'reference' => $number,
             'party_id' => $party, 'issue_date' => $date, 'due_date' => $dueDate, 'currency' => 'ZAR', 'base_currency' => 'ZAR', 'fx_rate_locked' => 'f',
             'prices_include_tax' => 'f', 'tax_jurisdiction' => 'ZA', 'tax_rule_versions' => '["tax_rules#25","tax_rates#1","tax_codes#1"]', 'tax_confidence' => 'high',
-            'vat_registered' => 't', 'net_cents' => $net, 'discount_cents' => 0, 'tax_cents' => $tax, 'total_cents' => $total, 'base_net_cents' => $net, 'base_tax_cents' => $tax,
+            'vat_registered' => DB::getDriverName() === 'pgsql' ? 't' : 1, 'net_cents' => $net, 'discount_cents' => 0, 'tax_cents' => $tax, 'total_cents' => $total, 'base_net_cents' => $net, 'base_tax_cents' => $tax,
             'base_total_cents' => $total, 'customer_snapshot' => json_encode(['name' => $this->partyName[$party]]), 'supplier_snapshot' => '{"name":"Karoo Roasters (Pty) Ltd"}',
             'gl_entry_id' => $entry, 'issued_at' => $now, 'issued_by' => $this->userId, 'created_by' => $this->userId,
             'written_off_cents' => 0, 'written_off_base_cents' => 0, 'version' => 2, 'created_at' => $now, 'updated_at' => $now,
@@ -537,7 +537,7 @@ final class PerfSeeder
             }
             DB::table('bank_statements')->insert([
                 'id' => $statementId, 'user_id' => null, 'team_id' => $this->teamId, 'account_id' => $account, 'source' => 'csv', 'original_name' => "perf-{$i}.csv",
-                'file_sha256' => hash('sha256', "perf-statement-{$i}"), 'currency' => 'ZAR', 'date_from' => $from, 'date_to' => $lastDate, 'balances_foot' => 't', 'line_count' => count($lines),
+                'file_sha256' => hash('sha256', "perf-statement-{$i}"), 'currency' => 'ZAR', 'date_from' => $from, 'date_to' => $lastDate, 'balances_foot' => DB::getDriverName() === 'pgsql' ? 't' : 1, 'line_count' => count($lines),
                 'duplicate_count' => 0, 'in_cents' => $in, 'out_cents' => $out_, 'imported_by' => $this->userId, 'created_at' => now(), 'updated_at' => now(),
             ]);
             foreach (array_chunk($lines, 1500) as $chunk) {
@@ -545,8 +545,8 @@ final class PerfSeeder
             }
             $out[] = ['statement' => $statementId, 'account' => $account, 'lines' => count($lines), 'from' => $from, 'to' => $lastDate];
         }
-        DB::statement("SELECT setval(pg_get_serial_sequence('bank_statements','id'), (SELECT MAX(id) FROM bank_statements))");
-        DB::statement("SELECT setval(pg_get_serial_sequence('bank_statement_lines','id'), (SELECT MAX(id) FROM bank_statement_lines))");
+        $this->resetSequence('bank_statements');
+        $this->resetSequence('bank_statement_lines');
 
         return $out;
     }
@@ -599,9 +599,17 @@ final class PerfSeeder
     private function finish(): void
     {
         foreach (['transactions', 'journal_entries', 'journal_lines', 'sales_documents', 'sales_document_lines', 'bills', 'bill_lines', 'payments', 'payment_allocations', 'sales_applications', 'finance_audit_log'] as $table) {
-            DB::statement("SELECT setval(pg_get_serial_sequence('{$table}','id'), (SELECT COALESCE(MAX(id), 1) FROM {$table}))");
+            $this->resetSequence($table);
         }
         DB::table('document_sequences')->where('team_id', $this->teamId)->where('doc_type', 'invoice')->update(['next_number' => $this->invNo]);
         DB::statement('ANALYZE');
+    }
+
+    /** Explicit ids were written, so move the table's serial past them (PostgreSQL only; SQLite follows the highest rowid by itself). */
+    private function resetSequence(string $table): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("SELECT setval(pg_get_serial_sequence('{$table}','id'), (SELECT COALESCE(MAX(id), 1) FROM {$table}))");
+        }
     }
 }

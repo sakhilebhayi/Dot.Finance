@@ -181,7 +181,7 @@ final class ReceivablesLedger
         }
 
         $credits = SalesDocument::query()->forContext($context)->where('kind', 'credit_note')->whereNotNull('sealed_at')->where('status', '<>', 'void')
-            ->when($partyId, fn ($q) => $q->where('party_id', $partyId))->get();
+            ->when($partyId, fn ($q) => $q->where('party_id', $partyId))->with('party')->get();
         if ($credits->isNotEmpty()) {
             $ids = $credits->pluck('id');
             $applied = SalesApplication::query()->forContext($context)->whereIn('source_document_id', $ids)->whereNull('released_at')
@@ -236,8 +236,10 @@ final class ReceivablesLedger
             $rows[$item->party_id]['count']++;
         }
 
-        foreach ($this->unappliedCredits($context, $partyId) as $credit) {
-            $rows[$credit['party_id']] ??= ['party' => Party::query()->forContext($context)->withTrashed()->find($credit['party_id'])] + $blank();
+        $credits = $this->unappliedCredits($context, $partyId);
+        $creditParties = Party::query()->forContext($context)->withTrashed()->whereIn('id', $credits->pluck('party_id')->unique()->all())->get()->keyBy('id'); // one query, not one per customer (EA-2, P-01)
+        foreach ($credits as $credit) {
+            $rows[$credit['party_id']] ??= ['party' => $creditParties->get($credit['party_id'])] + $blank();
             $rows[$credit['party_id']]['on_account'] -= $credit['base_cents'];
             $rows[$credit['party_id']]['total'] -= $credit['base_cents'];
         }
