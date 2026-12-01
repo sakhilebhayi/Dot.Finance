@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\EcosystemMembershipController;
 use App\Http\Controllers\Api\EmallSalesController;
+use App\Http\Controllers\Api\GigEscrowController;
 use App\Http\Controllers\Api\LicenceCancelController;
 use App\Http\Controllers\Api\LicenceCheckoutController;
 use App\Http\Controllers\Api\LicenceEntitlementController;
 use App\Http\Controllers\Api\PaystackWebhookController;
+use App\Http\Middleware\VerifyGigEscrowCall;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,3 +33,14 @@ Route::post('/paystack/webhook', PaystackWebhookController::class)->middleware('
 
 // InfoDot -> this app: read what Finance holds for a company (R-53, signed GET; reconciliation only).
 Route::get('/entitlements/{teamUuid}', LicenceEntitlementController::class)->whereUuid('teamUuid')->middleware('throttle:120,1')->name('api.licences.entitlements');
+
+// InfoDot -> this app: gig escrow, held gig payments (R-76, signed with GIG_ESCROW_SECRET_INFODOT; off unless GIG_ESCROW_ENABLED).
+Route::prefix('gig-escrow')->middleware([VerifyGigEscrowCall::class, 'throttle:120,1'])->group(function () {
+    Route::get('/banks', [GigEscrowController::class, 'banks'])->name('api.gig-escrow.banks');
+    Route::post('/recipients', [GigEscrowController::class, 'recipients'])->name('api.gig-escrow.recipients');
+    Route::post('/charges', [GigEscrowController::class, 'charge'])->name('api.gig-escrow.charges');
+    Route::post('/charges/{gigRef}/release', [GigEscrowController::class, 'release'])->whereUuid('gigRef')->name('api.gig-escrow.release');
+    Route::post('/charges/{gigRef}/refund', [GigEscrowController::class, 'refund'])->whereUuid('gigRef')->name('api.gig-escrow.refund');
+    Route::post('/payouts', [GigEscrowController::class, 'payout'])->name('api.gig-escrow.payouts');
+    Route::post('/charges/{gigRef}/cancel', [GigEscrowController::class, 'cancel'])->whereUuid('gigRef')->name('api.gig-escrow.cancel');
+});

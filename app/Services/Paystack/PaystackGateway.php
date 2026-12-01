@@ -50,4 +50,32 @@ interface PaystackGateway
      * @return array{status: string, refund_id: ?string}
      */
     public function refund(string $transactionReference, ?int $amountMinor = null, ?string $note = null): array;
+
+    /**
+     * Banks Paystack can pay out to in one currency (R-76 gig escrow).
+     *
+     * @return list<array{name: string, code: string}>
+     */
+    public function listBanks(string $currency): array;
+
+    /**
+     * Create a transfer recipient. The account number goes to Paystack only; callers must never store or log it.
+     *
+     * @return array{recipient_code: string}
+     */
+    public function createTransferRecipient(string $type, string $name, string $accountNumber, string $bankCode, string $currency): array;
+
+    /**
+     * Pay out of the platform balance to a recipient. Our own reference makes a retry with the same reference safe.
+     *
+     * @return array{transfer_code: ?string, status: string, reference: string}
+     */
+    public function initiateTransfer(int $amountMinor, string $recipientCode, string $reference, string $reason, string $currency): array;
+
+    /**
+     * Server-side truth about one transfer, by our reference.
+     *
+     * @return array{transfer_code: ?string, status: string, reference: string, amount_minor: int}
+     */
+    public function verifyTransfer(string $reference): array;
 }

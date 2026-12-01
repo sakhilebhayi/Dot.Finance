@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Licences\PaystackWebhookEvent;
+use App\Services\GigEscrow\GigEscrowWebhookProcessor;
 use App\Services\Licences\LicenceWebhookProcessor;
 use App\Services\Licences\PaystackSignature;
 use App\Services\Paystack\PaystackException;
@@ -18,13 +19,14 @@ use Throwable;
  * POST /api/paystack/webhook. Order: size cap, signature (HMAC-SHA512 of the RAW body with the secret key, constant time; anything
  * unverified gets the same 401 and touches nothing), then the event is recorded once by key and processed. A duplicate delivery
  * answers 200 and does nothing. A failure we want Paystack to retry (verification down, an exception) answers 500 and leaves the
- * event unprocessed. The body is never logged (it holds customer details).
+ * event unprocessed. The body is never logged (it holds customer details). Gig escrow events (R-76) are routed to
+ * GigEscrowWebhookProcessor; everything else goes to the licence processor exactly as before.
  */
 class PaystackWebhookController extends Controller
 {
     private const MAX_BODY_BYTES = 262144;
 
-    public function __invoke(Request $request, LicenceWebhookProcessor $processor): JsonResponse
+    public function __invoke(Request $request, LicenceWebhookProcessor $processor, GigEscrowWebhookProcessor $gigEscrow): JsonResponse
     {
         $raw = $request->getContent();
 
@@ -63,7 +65,8 @@ class PaystackWebhookController extends Controller
         $row->increment('attempts');
 
         try {
-            $outcome = $processor->handle($type, $data);
+            // R-76: gig escrow events (charge.success with a gig_ref, transfers, refunds of a gig charge) go to their own books.
+            $outcome = $gigEscrow->claims($type, $data) ? $gigEscrow->handle($type, $data) : $processor->handle($type, $data);
         } catch (PaystackException $e) {
             $row->forceFill(['error' => mb_substr('verification: '.$e->getMessage(), 0, 200)])->save();
             Log::warning('Paystack webhook could not be verified server-side; Paystack will retry.', ['event' => $type, 'transient' => $e->transient]);
