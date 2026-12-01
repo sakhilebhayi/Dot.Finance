@@ -46,10 +46,8 @@ class TransactionRecurrenceService
                     try {
                         return $this->catchUp($rule);
                     } catch (PeriodClosed $e) {
-                        // The books are closed through a date this rule still owes occurrences for. Nothing
-                        // was written for it (its transaction rolled back); it is retried on the next run
-                        // and stays visible as 'recurring_blocked' in the reconciler until the period is
-                        // reopened or the rule is moved forward.
+                        // Kept for any other refusal that escapes catchUp(). A closed period no longer does: catchUp()
+                        // skips that occurrence, writes the later ones and keeps the rule's date on the blocked one.
                         Log::warning("Recurring rule {$rule->id} skipped: ".$e->getMessage());
 
                         return 0;
@@ -84,6 +82,10 @@ class TransactionRecurrenceService
 
             $rule->setRawAttributes($locked->getAttributes(), true);
 
+            // The first occurrence the books refused (closed period). Later occurrences in open months are still written;
+            // the rule's next date stays on the blocked one so it is retried, and is never skipped over silently.
+            $blocked = null;
+
             while ($rule->next_occurrence_date !== null && $rule->next_occurrence_date->lte($today)) {
                 if ($rule->end_date !== null && $rule->next_occurrence_date->gt($rule->end_date)) {
                     break;
@@ -97,27 +99,37 @@ class TransactionRecurrenceService
                     ->exists();
 
                 if (! $exists) {
-                    $transaction = Transaction::create($rule->ledgerOwner() + [
-                        'account_id' => $rule->account_id,
-                        'category_id' => $rule->category_id,
-                        'description' => $rule->description,
-                        'amount_cents' => $rule->amount_cents,
-                        'currency' => $rule->currency,
-                        'type' => $rule->type,
-                        'date' => $rule->next_occurrence_date,
-                        'notes' => $rule->notes,
-                        'recurring_rule_id' => $rule->id,
-                    ]);
+                    try {
+                        // A savepoint of its own: a refused occurrence rolls back only itself.
+                        DB::transaction(function () use ($rule) {
+                            $transaction = Transaction::create($rule->ledgerOwner() + [
+                                'account_id' => $rule->account_id,
+                                'category_id' => $rule->category_id,
+                                'description' => $rule->description,
+                                'amount_cents' => $rule->amount_cents,
+                                'currency' => $rule->currency,
+                                'type' => $rule->type,
+                                'date' => $rule->next_occurrence_date,
+                                'notes' => $rule->notes,
+                                'recurring_rule_id' => $rule->id,
+                            ]);
 
-                    app(GlSync::class)->transaction($transaction);
+                            app(GlSync::class)->transaction($transaction);
+                        });
 
-                    $created++;
+                        $created++;
+                    } catch (PeriodClosed $e) {
+                        $blocked ??= $rule->next_occurrence_date->copy();
+                        Log::warning("Recurring rule {$rule->id}: occurrence {$rule->next_occurrence_date->toDateString()} skipped: ".$e->getMessage());
+                    }
                 }
 
                 $rule->next_occurrence_date = $this->nextAfter($rule->start_date, $rule->recurrence_type, $rule->recurrence_interval, $rule->next_occurrence_date);
             }
 
-            if ($rule->end_date !== null && $rule->next_occurrence_date !== null && $rule->next_occurrence_date->gt($rule->end_date)) {
+            if ($blocked !== null) {
+                $rule->next_occurrence_date = $blocked;
+            } elseif ($rule->end_date !== null && $rule->next_occurrence_date !== null && $rule->next_occurrence_date->gt($rule->end_date)) {
                 $rule->next_occurrence_date = null;
                 $rule->ended_at = now();
             }

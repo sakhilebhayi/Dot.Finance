@@ -5,6 +5,7 @@ namespace App\Services\Accounting;
 use App\Models\Accounting\LedgerSetting;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -83,7 +84,11 @@ class GlVerifier
         $expected = 1;
         $previous = null;
 
-        $this->owned($context, 'journal_entries as e')->orderBy('e.entry_number')->select('e.id', 'e.entry_number', 'e.prev_hash', 'e.entry_hash')->chunk(2000, function ($rows) use (&$problems, &$expected, &$previous) {
+        $this->owned($context, 'journal_entries as e')->orderBy('e.entry_number')->select('e.id', 'e.entry_number', 'e.entry_date', 'e.source_type', 'e.source_id', 'e.source_version', 'e.currency', 'e.memo', 'e.total_cents', 'e.reverses_entry_id', 'e.prev_hash', 'e.entry_hash', 'e.hash_version')->chunk(2000, function ($rows) use (&$problems, &$expected, &$previous, $context) {
+            $lines = DB::table('journal_lines')->whereIn('journal_entry_id', $rows->pluck('id'))->orderBy('journal_entry_id')->orderBy('line_no')
+                ->get(['journal_entry_id', 'gl_account_id', 'debit_cents', 'credit_cents', 'txn_currency', 'txn_amount_cents', 'fx_rate_e8', 'cash_account_id', 'category_id', 'party_id', 'tax_code_id', 'dimension', 'description'])
+                ->groupBy('journal_entry_id');
+
             foreach ($rows as $row) {
                 if ((int) $row->entry_number !== $expected) {
                     $problems[] = "Expected entry number {$expected}, found {$row->entry_number}.";
@@ -92,12 +97,37 @@ class GlVerifier
                 if ($row->prev_hash !== $previous) {
                     $problems[] = "Entry #{$row->entry_number} does not follow the hash of the entry before it.";
                 }
+                if (! $this->hashMatches($context, $row, $lines->get($row->id, collect()))) {
+                    $problems[] = "Entry #{$row->entry_number} no longer matches its own hash: its content was changed after posting.";
+                }
                 $previous = $row->entry_hash;
                 $expected++;
             }
         });
 
         return $this->check('entry_numbers', $problems === [], 'Entry numbers are gap-free and the hash chain is intact.', 'Entry numbering or the hash chain is broken.', array_slice($problems, 0, 25));
+    }
+
+    /** Recompute an entry's hash from what is stored, by the formula version it was written with (EA-1, M-03). */
+    private function hashMatches(LedgerContext $context, object $row, Collection $lines): bool
+    {
+        $int = fn ($v) => $v === null ? null : (int) $v;
+
+        try {
+            $computed = JournalHasher::compute((int) ($row->hash_version ?? 1), $row->prev_hash, $context->key(), [
+                'number' => (int) $row->entry_number, 'date' => substr((string) $row->entry_date, 0, 10), 'source_type' => (string) $row->source_type,
+                'source_id' => (string) $row->source_id, 'source_version' => (int) $row->source_version, 'currency' => (string) $row->currency,
+                'memo' => (string) $row->memo, 'total' => (int) $row->total_cents, 'reverses' => $int($row->reverses_entry_id),
+            ], $lines->map(fn ($l) => [
+                'account' => (int) $l->gl_account_id, 'debit' => (int) $l->debit_cents, 'credit' => (int) $l->credit_cents, 'txn_currency' => $l->txn_currency,
+                'txn_amount' => $int($l->txn_amount_cents), 'fx_rate' => $int($l->fx_rate_e8), 'cash_account' => $int($l->cash_account_id), 'category' => $int($l->category_id),
+                'party' => $int($l->party_id), 'tax_code' => $int($l->tax_code_id), 'dimension' => $l->dimension, 'description' => $l->description,
+            ])->values()->all());
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
+
+        return hash_equals((string) $row->entry_hash, $computed);
     }
 
     private function reversals(LedgerContext $context): array

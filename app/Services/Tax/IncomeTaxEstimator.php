@@ -77,7 +77,13 @@ final class IncomeTaxEstimator
         } else {
             $source = 'cash ledger';
             $warnings[] = 'Accounting is not switched on, so the profit is taken from the cash ledger (income less expenses recorded). Switch accounting on for a figure that ties to the books.';
-            $base = Transaction::query()->forContext($ctx)->counted()->whereNull('transfer_group')->whereBetween('date', [$start->toDateString(), $upTo->toDateString()]);
+            // Tax is worked out in rand: rows in another currency are never added to rand cents (EA-1, M-05).
+            $inYear = Transaction::query()->forContext($ctx)->counted()->whereNull('transfer_group')->whereBetween('date', [$start->toDateString(), $upTo->toDateString()]);
+            $foreign = (clone $inYear)->where('currency', '<>', 'ZAR')->count();
+            if ($foreign > 0) {
+                $warnings[] = "{$foreign} cash-ledger row(s) in a currency other than ZAR were left out of the profit. Switch accounting on so they are converted at their rates.";
+            }
+            $base = (clone $inYear)->where('currency', 'ZAR');
             $income = (int) (clone $base)->where('type', 'income')->sum('amount_cents');
             $expense = (int) (clone $base)->where('type', 'expense')->sum('amount_cents');
         }

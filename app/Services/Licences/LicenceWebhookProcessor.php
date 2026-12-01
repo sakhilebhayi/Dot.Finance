@@ -350,7 +350,13 @@ final class LicenceWebhookProcessor
         $disable = DB::transaction(function () use ($payment, $data, $refundId) {
             $lockedPayment = LicencePayment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedPayment->refund_id === $refundId) {
+            // Every refund id already applied to this payment, not only the latest: a redelivered earlier partial refund
+            // must not be applied twice (EA-1, M-07).
+            $applied = array_map('strval', $lockedPayment->refund_ids ?? []);
+            if ($lockedPayment->refund_id !== null) {
+                $applied[] = (string) $lockedPayment->refund_id;
+            }
+            if (in_array($refundId, $applied, true)) {
                 return null;
             }
 
@@ -363,7 +369,7 @@ final class LicenceWebhookProcessor
             }
 
             $total = $lockedPayment->refunded_minor + $amount;
-            $lockedPayment->forceFill(['refunded_minor' => $total, 'refund_id' => $refundId, 'status' => $total >= $lockedPayment->amount_minor ? 'refunded' : 'partially_refunded'])->save();
+            $lockedPayment->forceFill(['refunded_minor' => $total, 'refund_id' => $refundId, 'refund_ids' => array_values(array_unique([...$applied, $refundId])), 'status' => $total >= $lockedPayment->amount_minor ? 'refunded' : 'partially_refunded'])->save();
 
             $batch = $lockedPayment->licence_batch_id === null ? null : LicenceBatch::query()->whereKey($lockedPayment->licence_batch_id)->lockForUpdate()->first();
             $full = $total >= $lockedPayment->amount_minor;
