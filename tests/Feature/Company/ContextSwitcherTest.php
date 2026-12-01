@@ -9,7 +9,7 @@ use Tests\Concerns\BuildsCompanyLedgers;
 use Tests\TestCase;
 
 /**
- * The active ledger lives in the session, can be named by a deep link (?context=),
+ * The active ledger lives in the session, is changed only by the POST switcher,
  * and is always validated against what the signed-in person belongs to.
  */
 class ContextSwitcherTest extends TestCase
@@ -109,28 +109,30 @@ class ContextSwitcherTest extends TestCase
         $this->post(route('ledger.context.switch'), ['context' => 'personal'])->assertRedirect(route('login'));
     }
 
-    public function test_a_deep_link_names_the_context_for_that_request_and_after(): void
+    public function test_a_get_with_a_context_parameter_never_switches_the_ledger(): void
     {
         $user = $this->user();
         $acme = $this->company($user, 'Acme Mining');
         $this->companyAccount($acme, ['name' => 'Acme Operating']);
         Account::factory()->create(['user_id' => $user->id, 'name' => 'My Own Cheque']);
 
-        $this->inPersonal($user)->get(route('accounts.index', ['context' => $acme->id]))->assertOk()->assertSee('Acme Operating')->assertDontSee('My Own Cheque');
-        $this->get(route('accounts.index'))->assertOk()->assertSee('Acme Operating');
-        $this->get(route('accounts.index', ['context' => 'personal']))->assertOk()->assertSee('My Own Cheque')->assertDontSee('Acme Operating');
+        // EA-3 (S-08): only the POST switcher changes the active ledger; a link from another site cannot
+        $this->inPersonal($user)->get(route('accounts.index', ['context' => $acme->id]))->assertOk()->assertSee('My Own Cheque')->assertDontSee('Acme Operating');
+        $this->assertSame('personal', session(LedgerContextManager::SESSION_KEY));
+        $this->get(route('accounts.index'))->assertOk()->assertSee('My Own Cheque');
+
+        $this->post(route('ledger.context.switch'), ['context' => (string) $acme->id])->assertRedirect(route('dashboard'));
+        $this->get(route('accounts.index', ['context' => 'personal']))->assertOk()->assertSee('Acme Operating')->assertDontSee('My Own Cheque');
+        $this->assertSame($acme->id, session(LedgerContextManager::SESSION_KEY));
     }
 
-    public function test_a_deep_link_to_a_company_the_user_is_not_in_is_a_404(): void
+    public function test_the_switch_route_accepts_post_only(): void
     {
         $user = $this->user();
-        $foreign = $this->company($this->user(), 'Globex');
-        $this->companyAccount($foreign, ['name' => 'Globex Operating']);
+        $acme = $this->company($user);
 
-        $this->inPersonal($user)->get(route('accounts.index', ['context' => $foreign->id]))->assertNotFound();
-        $this->get(route('accounts.index', ['context' => '9999']))->assertNotFound();
-        $this->get(route('accounts.index', ['context' => 'rubbish']))->assertNotFound();
-        $this->get(route('accounts.index', ['context' => ['personal']]))->assertNotFound();
+        $this->inPersonal($user)->get('/ledger/context?context='.$acme->id)->assertStatus(405);
+        $this->assertSame('personal', session(LedgerContextManager::SESSION_KEY));
     }
 
     public function test_a_stale_session_for_a_company_the_user_has_left_falls_back_to_personal(): void

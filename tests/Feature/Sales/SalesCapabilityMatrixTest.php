@@ -98,8 +98,8 @@ class SalesCapabilityMatrixTest extends TestCase
             'GET customers' => ['GET', 'sales.customers.index', $none, $none, self::ALL],
             'GET customer' => ['GET', 'sales.customers.show', fn () => ['party' => $this->customer], $none, self::ALL],
             'GET statement' => ['GET', 'sales.customers.statement', fn () => ['party' => $this->customer], $none, self::ALL],
-            'GET statement csv' => ['GET', 'sales.customers.statement.csv', fn () => ['party' => $this->customer], $none, self::ALL],
-            'GET statement pdf' => ['GET', 'sales.customers.statement.pdf', fn () => ['party' => $this->customer], $none, self::ALL],
+            'GET statement csv' => ['GET', 'sales.customers.statement.csv', fn () => ['party' => $this->customer], $none, ['owner', 'manager', 'accountant', 'bookkeeper']], // EA-3: an export
+            'GET statement pdf' => ['GET', 'sales.customers.statement.pdf', fn () => ['party' => $this->customer], $none, ['owner', 'manager', 'accountant', 'bookkeeper']], // EA-3: an export
             'GET receivables' => ['GET', 'sales.receivables.index', $none, $none, self::ALL],
             'GET reminders' => ['GET', 'sales.reminders.index', $none, $none, self::ALL],
             'GET logo' => ['GET', 'sales.profile.logo.show', $none, $none, self::ALL],    // 404 when there is none; never 403 for a reader
@@ -141,7 +141,7 @@ class SalesCapabilityMatrixTest extends TestCase
             'POST reverse payment' => ['POST', 'sales.payments.reverse', fn () => ['payment' => $this->payment], fn () => ['reason' => 'x'], self::ISSUERS],
 
             // refunds are money out: approve-payment
-            'POST refund' => ['POST', 'sales.refunds.store', $none, fn () => ['source_payment_id' => $this->payment->id, 'amount' => '1.00', 'cash_account_id' => $this->bank->id, 'paid_on' => now()->toDateString(), 'reason' => 'x', 'idempotency_key' => 'r-'.uniqid()], ['owner', 'manager', 'approver']],
+            'POST refund' => ['POST', 'sales.refunds.store', $none, fn () => ['source_payment_id' => $this->payment->id, 'amount' => '1.00', 'cash_account_id' => $this->bank->id, 'paid_on' => now()->toDateString(), 'reason' => 'x', 'idempotency_key' => 'r-'.uniqid()], self::ISSUERS],
 
             // writing off: needs approve-invoice. (A bookkeeper or accountant passes the policy but the service answers 403 unless
             // an approval rule covers the amount, when they may ask: see WriteOffAndQuoteTest.)

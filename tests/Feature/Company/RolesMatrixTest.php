@@ -310,7 +310,8 @@ class RolesMatrixTest extends TestCase
         Account::factory()->create(['user_id' => $outsider->id, 'name' => 'Outsider cheque']);
 
         $this->inCompany($outsider, $w['company'])->get(route('accounts.index'))->assertOk()->assertSee('Outsider cheque')->assertDontSee('Acme Operating');
-        $this->get(route('accounts.index', ['context' => $w['company']->id]))->assertNotFound();
+        $this->get(route('accounts.index', ['context' => $w['company']->id]))->assertOk()->assertDontSee('Acme Operating'); // EA-3: a GET names nothing
+        $this->post(route('ledger.context.switch'), ['context' => $w['company']->id])->assertNotFound();
         $this->post(route('accounts.store'), ['name' => 'Backdoor', 'type' => 'checking', 'currency' => 'ZAR', 'opening_balance' => '1.00', 'context' => $w['company']->id])->assertRedirect();
         $this->assertSame(0, Account::withoutGlobalScopes()->where('team_id', $w['company']->id)->where('name', 'Backdoor')->count());
     }

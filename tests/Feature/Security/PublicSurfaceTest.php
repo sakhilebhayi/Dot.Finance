@@ -93,7 +93,7 @@ class PublicSurfaceTest extends TestCase
         $company->users()->detach($member->id);
 
         $this->inCompany($member, $company)->get(route('accounts.index'))->assertOk()->assertDontSee('Company current');
-        $this->get(route('accounts.index', ['context' => $company->id]))->assertNotFound();
+        $this->get(route('accounts.index', ['context' => $company->id]))->assertOk()->assertDontSee('Company current'); // EA-3: a GET never switches the ledger
     }
 
     public function test_error_pages_and_not_found_carry_the_enforced_csp_with_a_nonce(): void

@@ -119,6 +119,10 @@ class SyncTeamsFromInfoDot
             $team->forceFill(['name' => $info['name']])->save();
         }
 
+        if ($role === 'owner' && $team->user_id !== $user->id) {
+            $this->transferOwnership($team, $user);
+        }
+
         if ($team->user_id === $user->id) {
             return; // the local owner needs no membership row
         }
@@ -126,13 +130,31 @@ class SyncTeamsFromInfoDot
         $localRole = $this->localRole($role);
 
         if ($user->belongsToTeam($team)) {
-            $team->users()->updateExistingPivot($user->id, ['role' => $localRole]);
+            $team->users()->updateExistingPivot($user->id, ['role' => $localRole, 'infodot_synced_at' => now()]);
             // R-44: InfoDot is the ceiling for local finance roles. The sync never raises one; it removes
             // any local grant that is now above what InfoDot allows for this person.
             app(LedgerRoles::class)->reconcile($team, $user);
         } else {
-            $team->users()->attach($user->id, ['role' => $localRole]);
+            $team->users()->attach($user->id, ['role' => $localRole, 'infodot_synced_at' => now()]);
         }
+    }
+
+    /**
+     * EA-3: InfoDot's owner is the local owner. Whoever signed in first (an admin) created the team here; when the
+     * real owner signs in the team moves to them and the earlier holder stays on as an admin, as InfoDot lists them.
+     */
+    private function transferOwnership(Team $team, User $owner): void
+    {
+        $previous = (int) $team->user_id;
+
+        $team->users()->detach($owner->id);
+        $team->forceFill(['user_id' => $owner->id])->save();
+
+        if ($previous !== $owner->id && ! $team->users()->whereKey($previous)->exists()) {
+            $team->users()->attach($previous, ['role' => 'admin', 'infodot_synced_at' => now()]);
+        }
+
+        Log::info('Company ownership moved to the owner InfoDot lists.', ['team_id' => $team->id, 'from_user_id' => $previous, 'to_user_id' => $owner->id]);
     }
 
     /**

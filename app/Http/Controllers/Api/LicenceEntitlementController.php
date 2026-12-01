@@ -10,13 +10,13 @@ use Illuminate\Http\Request;
 
 /**
  * GET /api/entitlements/{team_uuid}: what Finance holds for one InfoDot company, for InfoDot's existing R-13 read (kept for
- * reconciliation only; InfoDot's ledger is driven by the pushed confirmations). Signed, GET signs the empty body. Read-only.
+ * reconciliation only; InfoDot's ledger is driven by the pushed confirmations). Signed over the method and path (so a captured read cannot be replayed against another company). Read-only.
  */
 class LicenceEntitlementController extends Controller
 {
     public function __invoke(Request $request, string $teamUuid): JsonResponse
     {
-        if (! LicenceSignature::valid($request, config('licences.infodot_secret'), (int) config('licences.tolerance_seconds', 300))) {
+        if (! LicenceSignature::valid($request, config('licences.infodot_secret'), (int) config('licences.tolerance_seconds', 300), bindPath: true)) {
             return response()->json(['error' => 'invalid_request'], 401);
         }
 

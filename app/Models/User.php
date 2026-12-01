@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +12,11 @@ use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+/**
+ * EA-3 (S-10): User implements MustVerifyEmail so the `verified` middleware on the money routes really checks something.
+ * A person who signs in through InfoDot is verified on arrival (FinanceProvisioner, ProvisionUserFromInfoDot).
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens;
 

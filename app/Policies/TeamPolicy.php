@@ -47,7 +47,8 @@ class TeamPolicy
      */
     public function addTeamMember(User $user, Team $team): bool
     {
-        return $user->ownsTeam($team);
+        // EA-3: InfoDot is the ceiling. A company's people come from InfoDot, never from a local add or invite.
+        return $user->ownsTeam($team) && ! $team->isCompany();
     }
 
     /**
@@ -55,7 +56,8 @@ class TeamPolicy
      */
     public function updateTeamMember(User $user, Team $team): bool
     {
-        return $user->ownsTeam($team);
+        // EA-3: a company's role comes from InfoDot; local finance roles are granted under Controls and capped by it.
+        return $user->ownsTeam($team) && ! $team->isCompany();
     }
 
     /**

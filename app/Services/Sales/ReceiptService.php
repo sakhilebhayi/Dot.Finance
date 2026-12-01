@@ -16,6 +16,7 @@ use App\Services\Accounting\Exceptions\PeriodClosed;
 use App\Services\Accounting\JournalPoster;
 use App\Services\Accounting\PostingLine;
 use App\Services\Accounting\PostingRequest;
+use App\Services\Controls\ApprovalService;
 use App\Services\Sales\Support\SalesViolation;
 use App\Services\Shared\FxMath;
 use App\Services\Shared\FxService;
@@ -196,6 +197,12 @@ final class ReceiptService
                     $sourceBase = $this->engine->share($pool, $amount);
                     [$rate, $bankBase] = $this->baseValue($currency, $settings->base_currency, $amount, $paidOn, $data['fx_rate'] ?? null);
                     $party = Party::query()->forContext($context)->withTrashed()->findOrFail($partyId);
+
+                    // EA-3 (S-01): money leaving a bank account follows the payment approval policy, like a supplier payment does.
+                    // The larger of what the credit carried and what left the bank is what is measured.
+                    if (ApprovalService::requiresApproval('payment', max($sourceBase, $bankBase), $settings->base_currency, $context)) {
+                        throw new SalesViolation('A refund of this size needs approval under your payment approval policy, and refunds cannot be sent for approval yet. Nothing was refunded.', 'approval_required');
+                    }
 
                     $payment = $this->recorder->record([
                         'direction' => 'out', 'party_id' => $partyId, 'cash_account_id' => $account->id, 'amount_cents' => $amount, 'currency' => $currency,

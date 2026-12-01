@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\DB;
  *  - Separation of duties: nobody decides their own request, except the one person in a ledger
  *    that has a single member, and only when the policy allows it. With several members the
  *    rule applies again at once.
+ *  - The approver may not be the person who prepared the record (created it, claimed it or submitted it),
+ *    with the same single-member exception.
  *  - The approver must hold the policy's capability and role, and be within their spend limit.
  *  - The subject's amount is re-read at decision time and must equal the snapshot taken at the
  *    request; if it changed the approval is refused (cancel and ask again).
@@ -259,6 +261,10 @@ final class ApprovalService
             return ['separation_of_duties', 'You asked for this, so someone else has to approve it.'];
         }
 
+        if ($this->isPreparer($user, $request) && ! $this->mayApproveOwn($request, $context)) {
+            return ['separation_of_duties', 'You prepared this, so someone else has to approve it.'];
+        }
+
         return null;
     }
 
@@ -418,6 +424,27 @@ final class ApprovalService
     {
         return ApprovalDecision::query()->forContext($context)->where('approval_request_id', $request->getKey())
             ->where('decided_by', $user->id)->when($decision, fn ($q) => $q->where('decision', $decision))->exists();
+    }
+
+    /**
+     * Did $user prepare the subject (create it, or claim it), whoever then submitted it? The person who
+     * sent a record for approval and the person who built it can be different people; neither may approve.
+     */
+    private function isPreparer(User $user, ApprovalRequest $request): bool
+    {
+        $subject = $request->subject();
+
+        if (! $subject instanceof Model) {
+            return false;
+        }
+
+        foreach (['created_by', 'claimant_user_id', 'submitted_by'] as $column) {
+            if ($subject->getAttribute($column) !== null && (int) $subject->getAttribute($column) === $user->id) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** One person may approve their own request only when they are the ledger's only member and the policy allows it. */

@@ -98,8 +98,7 @@ class ExportAndDataControlsTest extends TestCase
                 // reading the access review needs the audit capability as well as the export one
                 $allowed = match ($label) {
                     'access review CSV' => ['owner', 'manager', 'accountant'],
-                    // per-party statements are documents about one customer or supplier: anyone who reads the books (the download is still audited)
-                    'supplier statement CSV', 'customer statement CSV' => array_keys($this->people),
+                    // EA-3 (S-06): a per-party statement is read on screen by anyone who reads the books, but a copy to take away is an export like any other
                     default => $canExport,
                 };
                 if (in_array($role, $allowed, true)) {

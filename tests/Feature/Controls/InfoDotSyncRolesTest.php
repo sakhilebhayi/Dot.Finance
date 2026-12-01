@@ -40,7 +40,8 @@ class InfoDotSyncRolesTest extends TestCase
         $this->buildAcme();
         $before = LedgerMemberRole::query()->forContext($this->ctx())->count();
 
-        foreach (['admin', 'owner', 'editor', 'viewer'] as $role) {
+        // EA-3: InfoDot's 'owner' now makes that person the local owner (own test), so it is not part of this admin-ceiling cycle
+        foreach (['admin', 'editor', 'viewer'] as $role) {
             $this->sync($this->people['viewer'], $this->infodot($role));
         }
         $this->sync($this->people['viewer'], $this->infodot('admin')); // finishes as an InfoDot admin

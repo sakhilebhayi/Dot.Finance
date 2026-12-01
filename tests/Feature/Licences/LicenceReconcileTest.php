@@ -122,7 +122,7 @@ class LicenceReconcileTest extends TestCase
         $get = function (string $team, ?string $secret = null, ?int $ts = null) {
             $ts ??= time();
 
-            return $this->call('GET', '/api/entitlements/'.$team, [], [], [], $this->transformHeadersToServerVars(['X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::sign($secret ?? $this->licenceSecret, $ts, ''), 'Accept' => 'application/json']));
+            return $this->call('GET', '/api/entitlements/'.$team, [], [], [], $this->transformHeadersToServerVars(['X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::signRead($secret ?? $this->licenceSecret, $ts, 'GET', '/api/entitlements/'.$team), 'Accept' => 'application/json']));
         };
 
         $get($batch->team_uuid)->assertOk()->assertJsonPath('licensed_quantity', 3)->assertJsonPath('seat_limit', 4)->assertJsonPath('status', 'active')

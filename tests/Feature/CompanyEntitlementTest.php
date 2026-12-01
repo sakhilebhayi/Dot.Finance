@@ -624,8 +624,9 @@ class CompanyEntitlementTest extends TestCase
 
         $this->get(route('accounts.index'))->assertOk()->assertSee('Reserve at Globex Corporation');
 
-        // The suspended company's books stay shut, even when named in the address.
-        $this->get(route('accounts.index', ['context' => $acme->id]))->assertStatus(403)->assertSee('Dot.Finance is suspended for Acme Ltd');
+        // The suspended company's books stay shut, even when it is switched to by name.
+        $this->post(route('ledger.context.switch'), ['context' => $acme->id])->assertRedirect(route('dashboard'));
+        $this->get(route('accounts.index'))->assertStatus(403)->assertSee('Dot.Finance is suspended for Acme Ltd');
     }
 
     public function test_another_companys_books_are_never_opened_or_asked_about_by_naming_it_in_the_address(): void
@@ -634,7 +635,8 @@ class CompanyEntitlementTest extends TestCase
         [, $other] = $this->acme(self::GLOBEX, 'Globex Corporation');
         $this->infodotSays([self::readUrl(self::ACME) => Http::response(self::platforms(self::ACME, true, 'included'))]);
 
-        $this->inCompany($owner, $team)->get(route('accounts.index', ['context' => $other->id]))->assertNotFound();
+        $this->inCompany($owner, $team)->post(route('ledger.context.switch'), ['context' => $other->id])->assertNotFound();
+        $this->get(route('accounts.index', ['context' => $other->id]))->assertOk()->assertDontSee('Reserve at Globex Corporation'); // EA-3: a GET names nothing
         $this->get(route('teams.show', $other))->assertForbidden()->assertDontSee('Globex Corporation');
 
         Http::assertNotSent(fn (Request $request) => str_contains($request->url(), self::GLOBEX));

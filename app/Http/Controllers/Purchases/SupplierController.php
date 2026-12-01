@@ -134,6 +134,7 @@ class SupplierController extends PurchasesController
         $statement = $statements->forSupplier($party, $from, $to);
 
         if (($v['format'] ?? null) === 'csv') {
+            $this->authorize('export-reports'); // EA-3 (S-06): a copy to take away is an export, like every other
             FinanceAudit::exported($this->ledger()->ownerAttributes(), 'Supplier statement (CSV)', ['report' => 'supplier-statement', 'format' => 'csv', 'party_id' => $party->id, 'from' => $from->toDateString(), 'to' => $to->toDateString()]);
 
             return Response::streamDownload(function () use ($statement) {
