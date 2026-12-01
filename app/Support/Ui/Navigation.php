@@ -75,7 +75,7 @@ final class Navigation
                 }
 
                 $url = fx_route($item['routes']);
-                $patterns = $item['match'] ?? array_map(fn ($name) => preg_replace('/\.[^.]+$/', '.*', $name), $item['routes']);
+                $patterns = $item['match'] ?? self::defaultPatterns($item['routes']);
 
                 $items[] = [
                     'key' => $item['key'],
@@ -83,7 +83,7 @@ final class Navigation
                     'icon' => $item['icon'],
                     'url' => $url,
                     'available' => $url !== null,
-                    'active' => $url !== null && $currentRoute !== null && self::matches($currentRoute, $patterns),
+                    'active' => $url !== null && $currentRoute !== null ? self::matches($currentRoute, $patterns) : 0,
                     'action' => $item['action'] ?? null,
                 ];
             }
@@ -97,6 +97,24 @@ final class Navigation
             $group['open'] = (bool) array_filter($items, fn ($i) => $i['active']);
             $groups[] = $group;
         }
+
+        // One page is current in one place (EA-4, U-03/A-04): of everything that matches, only the most specific match counts. Before this,
+        // /reports/profit-loss marked every report and /tax marked two entries. The score is how many characters of the route name matched
+        // literally, so an exact name beats a prefix wildcard.
+        $best = 0;
+        foreach ($groups as $group) {
+            foreach ($group['items'] as $item) {
+                $best = max($best, $item['active']);
+            }
+        }
+        foreach ($groups as &$group) {
+            foreach ($group['items'] as &$item) {
+                $item['active'] = $best > 0 && $item['active'] === $best;
+            }
+            unset($item);
+            $group['open'] = (bool) array_filter($group['items'], fn ($i) => $i['active']);
+        }
+        unset($group);
 
         // A page that is in no group (profile, a record page) still leaves the first group open so the sidebar is never all closed.
         if ($groups !== [] && ! array_filter($groups, fn ($g) => $g['open'])) {
@@ -148,16 +166,42 @@ final class Navigation
         return $actions;
     }
 
-    /** @param  list<string>  $patterns */
-    private static function matches(string $route, array $patterns): bool
+    /**
+     * The route names that make an entry current: its own names exactly, plus the pages that belong under it (a list's `x.index` owns
+     * `x.*`; any other name owns only its own children, `x.y.*`). A sibling such as `reports.cash-flow` no longer owns all of `reports.*`.
+     *
+     * @param  list<string>  $routes
+     * @return list<string>
+     */
+    private static function defaultPatterns(array $routes): array
     {
+        $patterns = [];
+        foreach ($routes as $name) {
+            $patterns[] = $name;
+            $patterns[] = str_ends_with($name, '.index') ? substr($name, 0, -5).'*' : $name.'.*';
+        }
+
+        return $patterns;
+    }
+
+    /**
+     * How well a route name matches: 0 for no match, otherwise the length of the literal text matched (an exact name scores one more than
+     * any wildcard of the same length, so it always wins).
+     *
+     * @param  list<string>  $patterns
+     */
+    private static function matches(string $route, array $patterns): int
+    {
+        $score = 0;
         foreach ($patterns as $pattern) {
-            if ($route === $pattern || (str_contains($pattern, '*') && preg_match('/^'.str_replace('\*', '.*', preg_quote($pattern, '/')).'$/', $route))) {
-                return true;
+            if ($route === $pattern) {
+                $score = max($score, strlen($pattern) + 1);
+            } elseif (str_contains($pattern, '*') && preg_match('/^'.str_replace('\*', '.*', preg_quote($pattern, '/')).'$/', $route)) {
+                $score = max($score, strlen(rtrim($pattern, '*.')));
             }
         }
 
-        return false;
+        return $score;
     }
 
     /** @return array<string, list<array<string, mixed>>> */

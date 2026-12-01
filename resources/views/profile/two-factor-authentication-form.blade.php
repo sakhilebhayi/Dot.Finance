@@ -1,6 +1,6 @@
 <x-action-section>
     <x-slot name="title">
-        {{ __('Two Factor Authentication') }}
+        {{ __('Two-factor authentication') }}
     </x-slot>
 
     <x-slot name="description">

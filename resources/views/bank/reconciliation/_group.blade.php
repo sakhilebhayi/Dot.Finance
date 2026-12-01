@@ -35,7 +35,7 @@
                 @if ($bulk && $canWork)
                 <td data-label="Include"><x-fx.check name="line_ids[]" :id="$formId.'-line-'.$line->id" :value="$line->id" :checked="$preticked"><span class="sr-only">{{ $line->description }}</span></x-fx.check></td>
                 @endif
-                <td data-label="Date"><span class="fx-date">{{ substr((string) $line->posted_on, 0, 10) }}</span></td>
+                <td data-label="Date"><span class="fx-date">{{ fx_date($line->posted_on) }}</span></td>
                 <td data-label="On the statement" class="is-lead"><span class="fx-cell-main">{{ $line->description }}</span>@if ($line->reference)<div class="fx-cell-sub">{{ $line->reference }}</div>@endif</td>
                 <td data-label="Why it is here">
                     @if ($item['hint'])<span class="fx-cell-sub">{{ $item['hint'] }}</span>@endif

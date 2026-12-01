@@ -121,7 +121,7 @@ class CommandCentreDashboardTest extends TestCase
 
         $this->assertSame('Operating', $this->text($x, '//*[@data-fxd-stage]//*[@data-s="name"]'));
         $this->assertSame((string) Transaction::query()->where('account_id', $w['operating']->id)->count(), $this->text($x, '//*[@data-fxd-stage]//*[@data-s="n"]'));
-        $this->assertSame(now()->startOfMonth()->toDateString(), $this->text($x, '//*[@data-fxd-stage]//*[@data-s="last"]'));
+        $this->assertSame(now()->startOfMonth()->format('j M Y'), $this->text($x, '//*[@data-fxd-stage]//*[@data-s="last"]'));
         $this->assertSame('ZAR 10,000.00', $this->text($x, '//*[@data-fxd-stage]//*[@data-s="open"]'));
         $this->assertSame('ZAR 12,200.00', $this->text($x, '//*[@data-fxd-stage]//*[@data-s="bal"]'));
 

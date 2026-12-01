@@ -32,7 +32,7 @@
             @foreach ($summary as $row)
             <tr>
                 <td data-label="Account" class="is-lead"><span class="fx-cell-main">{{ $row['account']->name }}</span><div class="fx-cell-sub">{{ $row['account']->currency }}</div></td>
-                <td data-label="Reconciled to">@if ($row['reconciled_to'])<span class="fx-date">{{ $row['reconciled_to'] }}</span>@else<span class="fx-cell-sub">Never</span>@endif</td>
+                <td data-label="Reconciled to">@if ($row['reconciled_to'])<span class="fx-date">{{ fx_date($row['reconciled_to']) }}</span>@else<span class="fx-cell-sub">Never</span>@endif</td>
                 <td data-label="Lines held" class="is-num"><span class="fx-fig">{{ $row['lines'] }}</span></td>
                 <td data-label="Need a decision" class="is-num">
                     @if ($row['open'] > 0)<x-fx.pill kind="variance">{{ $row['open'] }} to match</x-fx.pill>@elseif ($row['lines'] > 0)<x-fx.pill kind="ticked">All matched</x-fx.pill>@else<span class="fx-cell-sub">No statement yet</span>@endif
@@ -70,7 +70,7 @@
             <tr>
                 <td data-label="Statement" class="is-lead"><a class="fx-link fx-cell-main" href="{{ route('bank.statements.show', $statement) }}">{{ $statement->original_name }}</a><div class="fx-cell-sub">{{ strtoupper($statement->source) }}, imported {{ $statement->created_at->toDateString() }}</div></td>
                 <td data-label="Account">{{ $statement->account->name ?? '—' }}</td>
-                <td data-label="Period"><span class="fx-date">{{ $statement->date_from->toDateString() }}</span> to <span class="fx-date">{{ $statement->date_to->toDateString() }}</span></td>
+                <td data-label="Period"><span class="fx-date">{{ fx_date($statement->date_from) }}</span> to <span class="fx-date">{{ fx_date($statement->date_to) }}</span></td>
                 <td data-label="Lines" class="is-num"><span class="fx-fig">{{ $statement->line_count }}</span>@if ($statement->duplicate_count > 0)<div class="fx-cell-sub">{{ $statement->duplicate_count }} already held</div>@endif</td>
                 <td data-label="Closing balance" class="is-num">@if ($statement->closing_balance_cents !== null)<x-fx.money :cents="$statement->closing_balance_cents" :currency="$statement->currency" />@else<span class="fx-cell-sub">Not in the file</span>@endif</td>
             </tr>

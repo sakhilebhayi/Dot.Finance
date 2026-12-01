@@ -50,6 +50,12 @@ class TaxDocument extends Model
         return $this->belongsTo(Attachment::class);
     }
 
+    /** The period this record covers, as the person typed it; empty when none was given (the vault list shows nothing then). */
+    public function periodText(): string
+    {
+        return trim((string) $this->period_label);
+    }
+
     public function categoryLabel(): string
     {
         return self::CATEGORIES[$this->category] ?? $this->category;

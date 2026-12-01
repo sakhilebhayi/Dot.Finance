@@ -1,7 +1,7 @@
 @php
     $facts = $pick['facts'];
     $entries = $facts ? (int) $facts->entries : 0;
-    $lastDate = $facts && $facts->last_date ? \Illuminate\Support\Carbon::parse($facts->last_date)->format('Y-m-d') : 'None yet';
+    $lastDate = $facts && $facts->last_date ? \Illuminate\Support\Carbon::parse($facts->last_date)->format('j M Y') : 'None yet';
     $kindWords = \App\Support\FigureWords::accountType((string) $account->type);
     $shortType = match ($account->type) { 'checking' => 'Checking', 'savings' => 'Savings', 'credit' => 'Card', 'investment' => 'Investment', 'cash' => 'Cash', default => ucfirst((string) $account->type) };
 @endphp

@@ -10,7 +10,7 @@
     @unless ($applies)
         <x-fx.empty title="Provisional tax is not tracked for this business.">The profile is on turnover tax, or the entity is one this tool does not run a schedule for. See what applies for the reasons.</x-fx.empty>
     @else
-    <p><x-fx.pill>ESTIMATE</x-fx.pill> Year ending {{ $yearEnd->format('j F Y') }}. The first payment is half the estimated year's tax; the second is the full-year estimate less the first; the third is an optional top-up with no underestimation penalty. Credits (employees' tax, foreign tax) are not modelled.</p>
+    <p><x-fx.pill>ESTIMATE</x-fx.pill> Year ending {{ $yearEnd->format('j M Y') }}. The first payment is half the estimated year's tax; the second is the full-year estimate less the first; the third is an optional top-up with no underestimation penalty. Credits (employees' tax, foreign tax) are not modelled.</p>
 
     @if ($estimate)
     <x-fx.panel title="A starting point for your estimate" meta="Taxable income to date and a straight-line projection">
@@ -30,7 +30,7 @@
                 @php $row = $s['row']; @endphp
                 <tr>
                     <td data-label="Payment" class="is-lead">{{ $s['label'] }}<span class="fx-cell-sub">{{ $s['due']->note() }}</span></td>
-                    <td data-label="Due">{{ $s['due']->due->format('D j M Y') }} <x-fx.pill :kind="$s['status'] === 'overdue' ? 'variance' : ($s['status'] === 'paid' ? 'ticked' : 'plain')">{{ ucfirst($s['status']) }}</x-fx.pill></td>
+                    <td data-label="Due">{{ $s['due']->due->format('j M Y') }} <x-fx.pill :kind="$s['status'] === 'overdue' ? 'variance' : ($s['status'] === 'paid' ? 'ticked' : 'plain')">{{ ucfirst($s['status']) }}</x-fx.pill></td>
                     <td data-label="Your estimate" class="is-num">@if($row?->estimate_taxable_income_cents !== null)<x-fx.money :cents="$row->estimate_taxable_income_cents" currency="ZAR" /> <x-tax.basis basis="entered" />@else<span class="fx-hint">not entered</span>@endif</td>
                     <td data-label="Amount due" class="is-num">@if($row?->amount_due_cents !== null)<x-fx.money :cents="$row->amount_due_cents" currency="ZAR" /> <x-tax.basis basis="estimate" />@else<span class="fx-hint">enter an estimate</span>@endif</td>
                     <td data-label="Paid" class="is-num">@if($row?->paid_on)<x-fx.money :cents="$row->paid_cents" currency="ZAR" />, {{ $row->paid_on->format('j M Y') }}@if($s['late_penalty_cents'] > 0)<span class="fx-cell-sub">Late: a 10 percent penalty of <x-fx.money :cents="$s['late_penalty_cents']" currency="ZAR" variance /> may apply</span>@endif @else<span class="fx-hint">not recorded</span>@endif</td>

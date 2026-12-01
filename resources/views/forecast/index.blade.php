@@ -87,7 +87,7 @@
         <tbody>
             @foreach ($c['events'] as $event)
             <tr>
-                <td data-label="Date"><span class="fx-date">{{ $event['date'] }}</span>@if ($event['overdue'])<div class="fx-cell-sub"><x-fx.pill kind="variance">due, not generated yet</x-fx.pill></div>@endif</td>
+                <td data-label="Date"><span class="fx-date">{{ fx_date($event['date']) }}</span>@if ($event['overdue'])<div class="fx-cell-sub"><x-fx.pill kind="variance">due, not generated yet</x-fx.pill></div>@endif</td>
                 <td data-label="Item" class="is-lead">{{ $event['description'] }}</td>
                 <td data-label="Account">{{ $event['account'] ?? '—' }}</td>
                 <td data-label="Amount" class="is-num"><x-fx.money :cents="$event['signed_cents']" :currency="$code" :signed="true" /></td>

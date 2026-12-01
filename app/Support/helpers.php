@@ -1,7 +1,26 @@
 <?php
 
 use Illuminate\Routing\Exceptions\UrlGenerationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
+
+if (! function_exists('fx_date')) {
+    /**
+     * A date as people read it on every screen: "2 Dec 2026" (EA-4, U-07: it was written three ways). Takes a Carbon date, a date string
+     * or null; a value that is not a date (a placeholder such as a dash, or text) is returned as it is, so nothing is lost.
+     */
+    function fx_date(DateTimeInterface|string|null $value, string $format = 'j M Y'): string
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+        if ($value instanceof DateTimeInterface) {
+            return $value->format($format);
+        }
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}/', $value) === 1 ? Carbon::parse(substr($value, 0, 10))->format($format) : $value;
+    }
+}
 
 if (! function_exists('fx_route')) {
     /**

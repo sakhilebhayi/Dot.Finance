@@ -119,7 +119,7 @@
 
     <x-fx.panel title="History" flush>
         @if ($d->events->isNotEmpty())
-        <ol class="sx-trail">@foreach ($d->events->reverse() as $e)<li><span class="sx-trail__when">{{ $e->created_at->format('j M Y, H:i') }}</span><span>{{ $eventText[$e->kind] ?? ucfirst(str_replace('_', ' ', $e->kind)) }}@if (! empty($e->meta['to'])) to {{ $e->meta['to'] }}@endif @if (! empty($e->meta['reason'])): {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['number']) && $e->kind === 'issued') as {{ $e->meta['number'] }}@endif <span class="sx-muted">{{ $e->actor?->name ? 'by '.$e->actor->name : '' }}</span></span></li>@endforeach</ol>
+        <ol class="sx-trail">@foreach ($d->events->reverse() as $e)<li><span class="sx-trail__when">{{ $e->created_at->format('j M Y H:i') }}</span><span>{{ $eventText[$e->kind] ?? ucfirst(str_replace('_', ' ', $e->kind)) }}@if (! empty($e->meta['to'])) to {{ $e->meta['to'] }}@endif @if (! empty($e->meta['reason'])): {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['number']) && $e->kind === 'issued') as {{ $e->meta['number'] }}@endif <span class="sx-muted">{{ $e->actor?->name ? 'by '.$e->actor->name : '' }}</span></span></li>@endforeach</ol>
         @else<x-fx.empty>History starts when the document is issued. A draft has no trail.</x-fx.empty>@endif
     </x-fx.panel>
 </div>

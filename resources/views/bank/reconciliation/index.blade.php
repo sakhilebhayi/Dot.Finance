@@ -16,7 +16,7 @@
         @foreach ($drafts as $draft)
             <tr>
                 <td data-label="Account" class="is-lead"><span class="fx-cell-main">{{ $draft->account->name }}</span><div class="fx-cell-sub">Started {{ $draft->started_at?->toDateString() }}@if ($draft->reopened_count > 0), reopened {{ $draft->reopened_count }} {{ $draft->reopened_count === 1 ? 'time' : 'times' }}@endif</div></td>
-                <td data-label="To statement date"><span class="fx-date">{{ $draft->statement_date->toDateString() }}</span></td>
+                <td data-label="To statement date"><span class="fx-date">{{ fx_date($draft->statement_date) }}</span></td>
                 <td data-label="Closing balance" class="is-num"><x-fx.money :cents="$draft->statement_closing_cents" :currency="$draft->currency" /></td>
                 <td class="is-actions"><a class="fx-link" href="{{ route('bank.reconciliation.show', $draft) }}">Continue<span class="sr-only"> {{ $draft->account->name }}</span></a></td>
             </tr>
@@ -95,9 +95,9 @@
         @foreach ($completed as $row)
             <tr>
                 <td data-label="Account" class="is-lead"><span class="fx-cell-main">{{ $row->account->name }}</span>@if ($row->variance_cents !== 0)<div class="fx-cell-sub"><x-fx.pill kind="variance">Difference accepted</x-fx.pill></div>@endif</td>
-                <td data-label="Reconciled to"><span class="fx-date">{{ $row->statement_date->toDateString() }}</span></td>
+                <td data-label="Reconciled to"><span class="fx-date">{{ fx_date($row->statement_date) }}</span></td>
                 <td data-label="Closing balance" class="is-num"><x-fx.money :cents="$row->statement_closing_cents" :currency="$row->currency" :ticked="$row->variance_cents === 0" /></td>
-                <td data-label="Completed"><span class="fx-date">{{ $row->completed_at?->toDateString() }}</span></td>
+                <td data-label="Completed"><span class="fx-date">{{ fx_date($row->completed_at) }}</span></td>
                 <td class="is-actions"><a class="fx-link" href="{{ route('bank.reconciliation.show', $row) }}">Open<span class="sr-only"> {{ $row->account->name }} {{ $row->statement_date->toDateString() }}</span></a></td>
             </tr>
         @endforeach

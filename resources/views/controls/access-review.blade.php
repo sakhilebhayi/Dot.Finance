@@ -10,7 +10,7 @@
     <x-fx.icon :name="$latest ? 'circle-check' : 'circle-alert'" :class="$latest ? 'fx-tick-draw' : ''" />
     <div>
         @if ($latest)
-        <strong>Last confirmed on {{ $latest->reviewed_at->toDateString() }}</strong>
+        <strong>Last confirmed on {{ fx_date($latest->reviewed_at) }}</strong>
         by {{ $latest->reviewer?->name ?? 'a former member' }} ({{ $latest->member_count }} {{ Str::plural('person', $latest->member_count) }}).
         @else
         <strong>Never confirmed</strong>
@@ -84,7 +84,7 @@
         @else
         <ul class="fx-list">
             @foreach ($past as $review)
-            <li><span class="fx-cell-main"><span class="fx-figure">{{ $review->reviewed_at->toDateString() }}</span> by {{ $review->reviewer?->name ?? 'a former member' }}</span>, {{ $review->member_count }} {{ Str::plural('person', $review->member_count) }}@if ($review->notes)<div class="fx-cell-sub">{{ $review->notes }}</div>@endif</li>
+            <li><span class="fx-cell-main"><span class="fx-figure">{{ fx_date($review->reviewed_at) }}</span> by {{ $review->reviewer?->name ?? 'a former member' }}</span>, {{ $review->member_count }} {{ Str::plural('person', $review->member_count) }}@if ($review->notes)<div class="fx-cell-sub">{{ $review->notes }}</div>@endif</li>
             @endforeach
         </ul>
         @endif

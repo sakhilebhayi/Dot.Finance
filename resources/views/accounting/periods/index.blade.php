@@ -11,7 +11,7 @@
     <div>
         <h2 class="fx-lock__title" id="lock-title">
             @if ($closedThrough)
-            Books closed through <span class="fx-figure">{{ $closedThrough->toDateString() }}</span>
+            Books closed through <span class="fx-figure">{{ fx_date($closedThrough) }}</span>
             @else
             Books closed through: <strong>nothing yet</strong>
             @endif
@@ -54,7 +54,7 @@
             @foreach ($periods as $period)
             <tr @class(['is-locked' => $period->isClosed()])>
                 <th scope="row" data-label="Period" class="is-lead"><span class="fx-cell-main">{{ $period->label() }}</span>@if($period->is_year_end)<div class="fx-cell-sub">financial year-end</div>@endif</th>
-                <td data-label="Dates"><span class="fx-nowrap"><span class="fx-figure">{{ $period->start_date->toDateString() }}</span> to <span class="fx-figure">{{ $period->end_date->toDateString() }}</span></span></td>
+                <td data-label="Dates"><span class="fx-nowrap"><span class="fx-figure">{{ fx_date($period->start_date) }}</span> to <span class="fx-figure">{{ fx_date($period->end_date) }}</span></span></td>
                 <td data-label="Status">
                     @if ($period->isClosed())<x-fx.pill icon="lock">Closed</x-fx.pill>@else<x-fx.pill kind="plain" icon="clock">Open</x-fx.pill>@endif
                 </td>

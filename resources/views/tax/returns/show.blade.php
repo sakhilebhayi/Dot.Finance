@@ -21,7 +21,7 @@
         <x-fx.pill :kind="$tone">{{ $return->statusLabel() }}</x-fx.pill>
         <p>
             @if ($return->isSubmitted())
-                A person recorded this as submitted on {{ $return->submitted_on->format('j F Y') }}, SARS reference <strong>{{ $return->sars_reference }}</strong>. Dot.Finance did not submit it. It is frozen.
+                A person recorded this as submitted on {{ $return->submitted_on->format('j M Y') }}, SARS reference <strong>{{ $return->sars_reference }}</strong>. Dot.Finance did not submit it. It is frozen.
             @elseif ($frozen)
                 {{ \App\Services\Tax\TaxBasis::NOT_SUBMITTED }}
             @else
@@ -204,7 +204,7 @@
                 <p>Nothing to pay on this return.</p>
             @endif
         @else
-            <p>Paid {{ \App\Support\Money::format($return->paid_cents, 'ZAR') }} on {{ $return->paid_on->format('j F Y') }}@if($return->payment_reference), reference {{ $return->payment_reference }}@endif. Recorded by a person.</p>
+            <p>Paid {{ \App\Support\Money::format($return->paid_cents, 'ZAR') }} on {{ $return->paid_on->format('j M Y') }}@if($return->payment_reference), reference {{ $return->payment_reference }}@endif. Recorded by a person.</p>
         @endif
         @if ($return->isSubmitted() && ! $superseded && $canPrepare)
             <form method="POST" action="{{ route('tax.returns.revision', $return) }}">@csrf<x-fx.button data-fx-confirm="Start a revision? A new draft is created and this return stays as it is." data-fx-confirm-label="Start revision">Start a revision to correct it</x-fx.button></form>

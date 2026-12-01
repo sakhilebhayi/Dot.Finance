@@ -28,7 +28,7 @@
         </x-fx.select>
         <x-fx.input name="recurrence_interval" id="recurring-edit-recurrence-interval" type="number" label="Every" min="1" max="365" :value="$rule->recurrence_interval" required figure />
     </div>
-    <p class="fx-hint">Changing how often it repeats counts from the last entry already in your ledger, and the next date is never in the past. Currently next on <strong class="fx-date">{{ $rule->next_occurrence_date?->format('Y-m-d') ?? 'no further date' }}</strong>.</p>
+    <p class="fx-hint">Changing how often it repeats counts from the last entry already in your ledger, and the next date is never in the past. Currently next on <strong class="fx-date">{{ fx_date($rule->next_occurrence_date?->format('Y-m-d') ?? 'no further date') }}</strong>.</p>
 
     <x-fx.input name="notes" id="recurring-edit-notes" label="Notes" optional maxlength="255" :value="$rule->notes" />
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Tax;
 
 use App\Models\Tax\TaxDeadline;
+use App\Models\Tax\TaxDocument;
 use App\Models\Tax\TaxPayrollRun;
 use App\Models\Tax\TaxReturn;
 use App\Services\Tax\DeadlineGenerator;
@@ -49,6 +50,17 @@ class TaxPagesTest extends TestCase
             $response = $this->inCompany($owner, $this->acme)->get($url);
             $this->assertSame(200, $response->getStatusCode(), "{$url} answered {$response->getStatusCode()}");
         }
+    }
+
+    public function test_the_documents_tab_opens_when_the_vault_holds_records(): void
+    {
+        // EA-4, U-01: the page called a method the model did not have, so it answered 500 as soon as one record existed.
+        $owner = $this->people['owner'];
+        TaxDocument::query()->create($this->tax->ownerAttributes() + ['category' => 'vat_return_proof', 'title' => 'VAT201 acknowledgement', 'period_label' => 'Sep 2026 to Oct 2026', 'document_date' => '2026-11-05', 'retention_until' => '2031-11-09', 'retention_basis' => 'Tax Administration Act, section 29']);
+        TaxDocument::query()->create($this->tax->ownerAttributes() + ['category' => 'other', 'title' => 'A letter with no period', 'retention_until' => '2031-11-09', 'retention_basis' => 'x']);
+
+        $page = $this->inCompany($owner, $this->acme)->get(route('tax.documents.index'))->assertOk();
+        $page->assertSee('VAT201 acknowledgement')->assertSee('Sep 2026 to Oct 2026')->assertSee('A letter with no period')->assertSee('9 Nov 2031');
     }
 
     public function test_the_tax_pages_use_plain_labels_and_keep_internal_words_behind_show_working(): void

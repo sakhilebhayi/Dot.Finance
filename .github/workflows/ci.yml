@@ -203,3 +203,58 @@ jobs:
           MAIL_MAILER: array
           BROADCAST_CONNECTION: "null"
         run: ./vendor/bin/phpunit --colors=never --filter SignedInSmokeTest
+
+  # EA-4 (A-05): the accessibility gate. Builds the fictional demo business in a throwaway SQLite copy, serves it, signs in and runs
+  # axe-core (WCAG 2.0-2.2 A/AA plus label-in-name) over every page it can reach in both companies at 1440, 768 and 390 px in light
+  # and dark, then a keyboard smoke test and the InfoDot-linked profile page. Moderate findings and worse, sideways page scrolling,
+  # a page error or a server error fail the build. Screenshots of the key pages are kept as an artifact.
+  a11y:
+    name: Accessibility (axe, both companies, three widths, light and dark)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Install dependencies and build the assets
+        run: |
+          composer install --no-interaction --prefer-dist
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Accessibility sweep
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+          A11Y_SHOTS: ${{ runner.temp }}/a11y-shots
+          A11Y_JSON: ${{ runner.temp }}/a11y.json
+        run: |
+          mkdir -p "$A11Y_SHOTS"
+          scripts/a11y/ci.sh
+
+      - name: Keep the screenshots and the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-screenshots
+          path: |
+            ${{ runner.temp }}/a11y-shots
+            ${{ runner.temp }}/a11y.json
+          if-no-files-found: ignore
+          retention-days: 14

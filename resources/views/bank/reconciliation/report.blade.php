@@ -8,7 +8,7 @@
 @endphp
 
 <div class="bk-report">
-<x-fx.page-head :title="'Bank reconciliation: '.$account->name" :sub="'As at '.$session->statement_date->toDateString().' in '.$cur.'. '.($report['live'] ? 'Draft: these figures are live and not final.' : 'Completed '.$session->completed_at?->toDayDateTimeString().'.')">
+<x-fx.page-head :title="'Bank reconciliation: '.$account->name" :sub="'As at '.fx_date($session->statement_date).' in '.$cur.'. '.($report['live'] ? 'Draft: these figures are live and not final.' : 'Completed '.$session->completed_at?->toDayDateTimeString().'.')">
     <x-slot name="actions">
         <span class="bk-noprint fx-cluster bk-report__head-actions">
             <x-fx.button type="button" icon="download" data-fx-print>Print or save as PDF</x-fx.button>
@@ -26,8 +26,8 @@
     <x-fx.statement class="bk-statement">
         <x-fx.statement-row label="Closing balance on the bank statement"><x-fx.money :cents="$s['statement_closing_cents']" :currency="$cur" /></x-fx.statement-row>
         <x-fx.statement-row label="Plus entries in your books not yet on the statement ({{ $s['outstanding']['count'] }})"><x-fx.money :cents="$s['outstanding']['in_cents'] + $s['outstanding']['out_cents']" :currency="$cur" :signed="true" /></x-fx.statement-row>
-        <x-fx.statement-row label="Less entries on the statement dated after {{ $session->statement_date->toDateString() }}"><x-fx.money :cents="-$s['cleared_after_cents']" :currency="$cur" :signed="true" /></x-fx.statement-row>
-        <x-fx.statement-row label="Your ledger balance on {{ $session->statement_date->toDateString() }}" kind="total"><x-fx.money :cents="$s['proof_cents']" :currency="$cur" :ticked="$s['proof_ties']" :variance="! $s['proof_ties']" /></x-fx.statement-row>
+        <x-fx.statement-row label="Less entries on the statement dated after {{ fx_date($session->statement_date) }}"><x-fx.money :cents="-$s['cleared_after_cents']" :currency="$cur" :signed="true" /></x-fx.statement-row>
+        <x-fx.statement-row label="Your ledger balance on {{ fx_date($session->statement_date) }}" kind="total"><x-fx.money :cents="$s['proof_cents']" :currency="$cur" :ticked="$s['proof_ties']" :variance="! $s['proof_ties']" /></x-fx.statement-row>
     </x-fx.statement>
     <p class="fx-hint">
         @if ($s['proof_ties'])Checked a second way: adding up every counted entry in the account to this date gives {{ \App\Support\Money::format($s['ledger_balance_cents'], $cur) }}, the same figure.
@@ -68,7 +68,7 @@
         <tbody>
         @foreach ($s['outstanding']['items'] as $item)
             <tr>
-                <td data-label="Date"><span class="fx-date">{{ $item['date'] }}</span></td>
+                <td data-label="Date"><span class="fx-date">{{ fx_date($item['date']) }}</span></td>
                 <td data-label="Description" class="is-lead">{{ $item['description'] }}</td>
                 <td data-label="Amount" class="is-num"><x-fx.money :cents="$item['signed_cents']" :currency="$cur" :signed="true" /></td>
             </tr>

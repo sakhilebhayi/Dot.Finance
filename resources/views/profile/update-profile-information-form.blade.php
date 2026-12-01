@@ -1,10 +1,10 @@
 <x-form-section submit="updateProfileInformation">
     <x-slot name="title">
-        {{ __('Profile Information') }}
+        {{ __('Profile information') }}
     </x-slot>
 
     <x-slot name="description">
-        {{ __('Update your account\'s profile information and email address.') }}
+        @if ($this->user->isSsoManaged()){{ __('Your name. Your email address comes from InfoDot.') }}@else{{ __('Update your account\'s profile information and email address.') }}@endif
     </x-slot>
 
     <x-slot name="form">
@@ -18,7 +18,12 @@
         <!-- Email -->
         <div class="fx-field">
             <x-label for="email" value="{{ __('Email') }}" />
-            <x-input id="email" type="email" wire:model="state.email" required autocomplete="username" />
+            @if ($this->user->isSsoManaged())
+                <x-input id="email" type="email" wire:model="state.email" readonly aria-describedby="email-owner" autocomplete="username" />
+                <p id="email-owner" class="fx-hint">{{ __('This is the address on your InfoDot account. Change it there and it follows you here.') }}</p>
+            @else
+                <x-input id="email" type="email" wire:model="state.email" required autocomplete="username" />
+            @endif
             <x-input-error for="email" />
 
             @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::emailVerification()) && ! $this->user->hasVerifiedEmail())

@@ -230,7 +230,7 @@ class LandingExperienceTest extends TestCase
 
         $this->assertSame('1', trim($page->query('//section[@data-landing]//*[@data-landing-count="accounts"]')->item(0)?->textContent ?? ''));
         $this->assertSame('2', trim($page->query('//section[@data-landing]//*[@data-landing-count="entries"]')->item(0)?->textContent ?? ''));
-        $this->assertSame('2026-03-09', trim($page->query('//section[@data-landing]//*[@data-landing-last]')->item(0)?->textContent ?? ''));
+        $this->assertSame('9 Mar 2026', trim($page->query('//section[@data-landing]//*[@data-landing-last]')->item(0)?->textContent ?? ''));
 
         // The cash figure in the headline is the company's own account only: 5,000.00 opening - 1,200.00 + 3,400.00. The other
         // company's entries and the personal ledger's account are in no figure here.

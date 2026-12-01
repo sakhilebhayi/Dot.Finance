@@ -13,9 +13,9 @@
     <div class="fx-grid fx-grid--lead">
         <x-fx.panel title="The date">
             <x-fx.statement>
-                <x-fx.statement-row label="Due">{{ $deadline->due_date->format('l j F Y') }}</x-fx.statement-row>
-                <x-fx.statement-row label="Before business-day handling">{{ $deadline->base_due_date->format('l j F Y') }}</x-fx.statement-row>
-                @if ($deadline->payment_due_date)<x-fx.statement-row label="Payment outside eFiling">{{ $deadline->payment_due_date->format('l j F Y') }}</x-fx.statement-row>@endif
+                <x-fx.statement-row label="Due">{{ $deadline->due_date->format('j M Y') }}</x-fx.statement-row>
+                <x-fx.statement-row label="Before business-day handling">{{ $deadline->base_due_date->format('j M Y') }}</x-fx.statement-row>
+                @if ($deadline->payment_due_date)<x-fx.statement-row label="Payment outside eFiling">{{ $deadline->payment_due_date->format('j M Y') }}</x-fx.statement-row>@endif
                 <x-fx.statement-row label="Status"><x-fx.pill :kind="$s === 'overdue' ? 'variance' : (in_array($s, ['submitted', 'paid'], true) ? 'ticked' : 'plain')">{{ ucfirst($s) }}</x-fx.pill></x-fx.statement-row>
                 <x-fx.statement-row label="How sure we are of this date">{{ ucfirst($deadline->confidence) }}</x-fx.statement-row>
             </x-fx.statement>
