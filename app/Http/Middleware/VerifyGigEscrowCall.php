@@ -21,10 +21,6 @@ class VerifyGigEscrowCall
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! config('gig_escrow.enabled')) {
-            return response()->json(['error' => 'not_configured'], 503);
-        }
-
         if (strlen($request->getContent()) > (int) config('gig_escrow.max_body_bytes', 16384)) {
             return response()->json(['error' => 'payload_too_large'], 413);
         }
@@ -33,6 +29,11 @@ class VerifyGigEscrowCall
             Log::warning('Gig escrow call refused.', ['reason' => 'not configured, or bad or stale signature', 'path' => $request->path()]);
 
             return response()->json(['error' => 'invalid_request'], 401);
+        }
+
+        // Switched off: a correctly signed call from InfoDot is told so. Checked after the signature, so an unsigned caller only ever sees 401.
+        if (! config('gig_escrow.enabled')) {
+            return response()->json(['error' => 'not_configured'], 503);
         }
 
         if (! $this->paystack->enabled()) {

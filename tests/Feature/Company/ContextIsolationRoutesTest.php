@@ -318,6 +318,10 @@ class ContextIsolationRoutesTest extends TestCase
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\LicenceEntitlementController') {
                 continue;
             }
+            // R-76: the signed gig-escrow API takes an InfoDot gig uuid ({gigRef}), not a ledger row id, and is reached only by InfoDot.
+            if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\GigEscrowController@'.$route->getActionMethod()) {
+                continue;
+            }
             foreach ($route->parameterNames() as $name) {
                 if (! array_key_exists($name, self::BINDINGS)) {
                     $unknown[] = $route->methods()[0].' '.$route->uri().' {'.$name.'}';
