@@ -2,6 +2,7 @@
 
 use App\Console\Commands\GenerateInsights;
 use App\Console\Commands\GenerateRecurringTransactions;
+use App\Console\Commands\GigEscrow\FlushOutbox;
 use App\Console\Commands\Gl\PostPending;
 use App\Console\Commands\Gl\Verify;
 use App\Console\Commands\Intelligence\RunNotifications;
@@ -122,5 +123,12 @@ Schedule::command(BackupCheck::class)
 // R-53: the safety net under the licence confirmation queue. Minutes picked so no other command starts in them.
 Schedule::command(PushOutbox::class)
     ->cron('7,17,27,37,47,57 * * * *')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// R-76: the retry path for gig escrow events to InfoDot. Every event is first delivered inline by the request that made it, so this is
+// only the safety net (and is paused while the host runs essential-only cron). Minutes picked so no other command starts in them.
+Schedule::command(FlushOutbox::class)
+    ->cron('3,13,23,33,43,53 * * * *')
     ->withoutOverlapping()
     ->onOneServer();

@@ -10,7 +10,8 @@ use Throwable;
 /**
  * The real adapter. Endpoints used (paths as recalled from Paystack's public API reference, which could not be fetched
  * by the build agent: see docs/R53_FINANCE.md): POST /plan, POST /transaction/initialize, GET /transaction/verify/:ref,
- * POST /subscription, POST /subscription/disable, POST /refund. Bearer auth with the secret key from the environment.
+ * POST /subscription, POST /subscription/disable, POST /refund, and for R-76 gig escrow GET /bank, POST /transferrecipient,
+ * POST /transfer, GET /transfer/verify/:ref. Bearer auth with the secret key from the environment.
  * Nothing is logged from a request or a response body: they can hold customer details.
  */
 final class HttpPaystackGateway implements PaystackGateway
@@ -79,6 +80,44 @@ final class HttpPaystackGateway implements PaystackGateway
         $data = $this->call('post', '/refund', $body);
 
         return ['status' => (string) ($data['status'] ?? 'pending'), 'refund_id' => isset($data['id']) ? (string) $data['id'] : null];
+    }
+
+    public function listBanks(string $currency): array
+    {
+        $data = $this->call('get', '/bank', ['currency' => $currency, 'perPage' => 100]); // a GET sends these as the query string
+        $banks = [];
+
+        foreach ($data as $bank) {
+            if (is_array($bank) && is_string($bank['name'] ?? null) && isset($bank['code']) && (string) $bank['code'] !== '' && ($bank['active'] ?? true) !== false) {
+                $banks[] = ['name' => $bank['name'], 'code' => (string) $bank['code']];
+            }
+        }
+
+        return $banks;
+    }
+
+    public function createTransferRecipient(string $type, string $name, string $accountNumber, string $bankCode, string $currency): array
+    {
+        $data = $this->call('post', '/transferrecipient', ['type' => $type, 'name' => $name, 'account_number' => $accountNumber, 'bank_code' => $bankCode, 'currency' => $currency]);
+
+        return ['recipient_code' => $this->string($data, 'recipient_code')];
+    }
+
+    public function initiateTransfer(int $amountMinor, string $recipientCode, string $reference, string $reason, string $currency): array
+    {
+        $data = $this->call('post', '/transfer', ['source' => 'balance', 'amount' => $amountMinor, 'recipient' => $recipientCode, 'reference' => $reference, 'reason' => $reason, 'currency' => $currency]);
+
+        return ['transfer_code' => isset($data['transfer_code']) ? (string) $data['transfer_code'] : null, 'status' => (string) ($data['status'] ?? 'pending'), 'reference' => (string) ($data['reference'] ?? $reference)];
+    }
+
+    public function verifyTransfer(string $reference): array
+    {
+        $data = $this->call('get', '/transfer/verify/'.rawurlencode($reference));
+
+        return [
+            'transfer_code' => isset($data['transfer_code']) ? (string) $data['transfer_code'] : null, 'status' => (string) ($data['status'] ?? ''),
+            'reference' => (string) ($data['reference'] ?? $reference), 'amount_minor' => (int) ($data['amount'] ?? 0),
+        ];
     }
 
     // ---- internals ---------------------------------------------------------------------------

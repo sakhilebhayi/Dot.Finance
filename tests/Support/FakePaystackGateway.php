@@ -72,6 +72,34 @@ final class FakePaystackGateway implements PaystackGateway
         return ['status' => 'pending', 'refund_id' => 'rf_fake'.count($this->calls)];
     }
 
+    public function listBanks(string $currency): array
+    {
+        $this->record('listBanks', compact('currency'));
+
+        return [['name' => 'Fake Bank', 'code' => '000']];
+    }
+
+    public function createTransferRecipient(string $type, string $name, string $accountNumber, string $bankCode, string $currency): array
+    {
+        $this->record('createTransferRecipient', compact('type', 'name', 'bankCode', 'currency'));
+
+        return ['recipient_code' => 'RCP_fake'.count($this->calls)];
+    }
+
+    public function initiateTransfer(int $amountMinor, string $recipientCode, string $reference, string $reason, string $currency): array
+    {
+        $this->record('initiateTransfer', compact('amountMinor', 'recipientCode', 'reference', 'reason', 'currency'));
+
+        return ['transfer_code' => 'TRF_fake'.count($this->calls), 'status' => 'pending', 'reference' => $reference];
+    }
+
+    public function verifyTransfer(string $reference): array
+    {
+        $this->record('verifyTransfer', compact('reference'));
+
+        throw new PaystackException('Paystack refused the call (404): Transfer not found', 404);
+    }
+
     // ---- test helpers ------------------------------------------------------------------------
 
     /** Mark a transaction as successfully paid (as a later verify call will say). @param array<string, mixed> $more */
