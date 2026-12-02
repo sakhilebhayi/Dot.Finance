@@ -410,9 +410,9 @@ class JournalPosterTest extends TestCase
         $period = $entry->period_id;
         $cash = $entry->lines->first()->gl_account_id;
 
-        $insertEntry = fn (int $n) => DB::table('journal_entries')->insertGetId([
+        $insertEntry = fn (int $n, int $total = 100) => DB::table('journal_entries')->insertGetId([
             'user_id' => $this->ctx->userId, 'entry_number' => $n, 'entry_date' => '2026-03-12', 'period_id' => $period, 'status' => 'posted',
-            'source_type' => 'manual', 'source_id' => "raw-{$n}", 'source_version' => 1, 'memo' => 'raw', 'currency' => 'ZAR', 'total_cents' => 100,
+            'source_type' => 'manual', 'source_id' => "raw-{$n}", 'source_version' => 1, 'memo' => 'raw', 'currency' => 'ZAR', 'total_cents' => $total,
             'posted_at' => now(), 'entry_hash' => str_repeat('a', 64),
         ]);
         $line = fn (int $entryId, int $no, int $d, int $c) => DB::table('journal_lines')->insert([
@@ -441,6 +441,20 @@ class JournalPosterTest extends TestCase
         try {
             DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
             $this->fail('a one-line entry should be refused');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('does not balance', $e->getMessage());
+        } finally {
+            DB::rollBack();
+        }
+
+        // Balanced, but not to the entry's own total (EA-2, M-10): refused too.
+        DB::beginTransaction();
+        $id = $insertEntry(53, 150);
+        $line($id, 1, 100, 0);
+        $line($id, 2, 0, 100);
+        try {
+            DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+            $this->fail('lines that do not add up to the entry total should be refused');
         } catch (QueryException $e) {
             $this->assertStringContainsString('does not balance', $e->getMessage());
         } finally {

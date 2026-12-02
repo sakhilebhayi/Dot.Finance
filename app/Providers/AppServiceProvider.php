@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\GuardedSqliteConnection;
 use App\Events\Licences\LicencePaymentRecorded;
 use App\Events\Licences\LicenceRefundRecorded;
 use App\Http\Middleware\EnsureCompanyEntitled;
@@ -27,6 +28,7 @@ use App\Support\Ledger\LedgerContextManager;
 use App\Support\Ui\Navigation;
 use App\Support\Ui\StartHere;
 use App\Support\Ui\StateLine;
+use Illuminate\Database\Connection;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -45,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
         // One manager per application: it holds the explicitly named contexts (console, queue)
         // for the duration of their callbacks.
         $this->app->singleton(LedgerContextManager::class);
+
+        // A refused SQLite commit (a deferred key such as the journal balance gate) is rolled back, never left open.
+        Connection::resolverFor('sqlite', fn ($connection, $database, $prefix, $config) => new GuardedSqliteConnection($connection, $database, $prefix, $config));
 
         // Derived balances are computed once per request (flushed on every write).
         $this->app->scoped(AccountBalances::class);

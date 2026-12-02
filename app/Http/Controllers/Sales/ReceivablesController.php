@@ -22,9 +22,10 @@ class ReceivablesController extends SalesController
         $basis = $filters['basis'] ?? 'due';
         $asOf = isset($filters['as_of']) ? CarbonImmutable::parse($filters['as_of']) : CarbonImmutable::today();
         $context = $this->ledger();
+        $credits = $ledger->unappliedCredits($context);
 
         return view('sales.receivables.index', [
-            'ageing' => $ledger->ageing($context, $basis, $asOf), 'reconcile' => $ledger->reconcile($context), 'credits' => $ledger->unappliedCredits($context),
+            'ageing' => $ledger->ageing($context, $basis, $asOf), 'reconcile' => $ledger->reconcile($context, null, $credits), 'credits' => $credits->take(max(1, (int) config('sales.receivables_credit_list_cap', 100))), 'creditCount' => $credits->count(),
             'items' => $ledger->openItems($context, null, 15), 'itemCount' => $ledger->openCount($context), 'basis' => $basis, 'asOf' => $asOf, 'canExport' => Gate::allows('export-reports'),
         ]);
     }
