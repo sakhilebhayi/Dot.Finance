@@ -107,14 +107,60 @@ jobs:
             echo "migrate=no" >> "$GITHUB_OUTPUT"
           fi
 
+  ci-result:
+    name: Reuse a passed CI run for this commit
+    needs: [confirm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      green: ${{ steps.find.outputs.green }}
+    steps:
+      # The deploy installs exactly github.sha. If CI already passed for that commit (the push run on the default branch,
+      # or one still in progress, which is waited for), reuse it instead of running the whole suite a second time.
+      # With no such run, or a failed one, the next job runs CI exactly as before, so nothing untested can ship.
+      - name: Find a passed CI run for this commit
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # Is there a passed CI run for exactly this commit? (deploy.yml: "Reuse a passed CI run for this commit")
+          # Prints green=true|false to $GITHUB_OUTPUT. true only when ci.yml's push run on the default branch for $GITHUB_SHA finished
+          # with conclusion success. A run still in progress is waited for (so CI is not run twice); anything else, or no run at all,
+          # gives green=false and the next job runs CI itself, exactly as before.
+          set -uo pipefail
+          OUT="${GITHUB_OUTPUT:-/dev/stdout}"
+          echo "green=false" >> "$OUT"
+          SHA="$GITHUB_SHA"; REPO="$GITHUB_REPOSITORY"; BRANCH="$DEFAULT_BRANCH"
+          GREEN=false
+          for i in $(seq 1 "${WAIT_ROUNDS:-55}"); do
+            RUN=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&per_page=20" \
+                  --jq "[.workflow_runs[] | select(.head_branch == \"$BRANCH\" and .head_sha == \"$SHA\")] | sort_by(.created_at) | last | \"\(.id // \"\") \(.status // \"\") \(.conclusion // \"\")\"" 2>/dev/null || true)
+            read -r ID STATUS CONCLUSION <<< "$RUN"
+            if [ -z "$ID" ]; then echo "No CI run on $BRANCH for ${SHA:0:7}: CI will run in this workflow."; break; fi
+            if [ "$STATUS" = "completed" ]; then
+              if [ "$CONCLUSION" = "success" ]; then echo "CI run $ID passed for ${SHA:0:7}: reusing it, CI is not run again."; GREEN=true; else echo "CI run $ID for ${SHA:0:7} ended $CONCLUSION: CI will run again in this workflow."; fi
+              break
+            fi
+            echo "CI run $ID for ${SHA:0:7} is $STATUS (round $i): waiting a minute."
+            sleep 60
+          done
+          echo "green=$GREEN" >> "$OUT"
+
+
   checks:
     name: CI gate
-    needs: confirm
+    needs: [confirm, ci-result]
+    if: ${{ needs.ci-result.outputs.green != 'true' }}
     uses: ./.github/workflows/ci.yml
 
   deploy:
     name: ${{ needs.confirm.outputs.mode }} finance.infodot.co.za
-    needs: [confirm, checks]
+    needs: [confirm, ci-result, checks]
+    if: ${{ !cancelled() && needs.confirm.result == 'success' && (needs.ci-result.outputs.green == 'true' || needs.checks.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
