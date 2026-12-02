@@ -35,6 +35,26 @@ final class EssentialCron
         }
     }
 
+    /**
+     * Whether a scheduled command (by its name, or part of it) is skipped by the essential-only order right now. Screens that depend on a
+     * paused job say so (EA-5, F-01) instead of showing a schedule as "Active" while nothing runs.
+     */
+    public static function isPaused(string $commandName): bool
+    {
+        if (! config('dot_cron.essential_only')) {
+            return false;
+        }
+
+        $label = strtolower($commandName);
+        foreach (self::needles() as $needle) {
+            if (str_contains($label, $needle)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function isEssential(Event $event): bool
     {
         $label = strtolower(trim(($event->command ?? '').' '.($event->description ?? '')));

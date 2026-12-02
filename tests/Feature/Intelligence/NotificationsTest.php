@@ -57,7 +57,7 @@ class NotificationsTest extends TestCase
 
         $this->assertNotNull($note);
         $this->assertNull($note->read_at);
-        $this->assertSame('sent', $note->email_status);
+        $this->assertSame('sent', $note->fresh()->email_status); // EA-5: a queued job sends it, so the stored row is the truth
         Mail::assertSent(FinanceNotificationMail::class, fn ($m) => $m->hasTo($this->b['owner']->email) && str_contains($m->envelope()->subject, 'Acme'));
         Mail::assertSent(FinanceNotificationMail::class, 1);
 

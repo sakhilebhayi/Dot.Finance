@@ -10,8 +10,10 @@ use App\Console\Commands\Intelligence\ScanInsights;
 use App\Console\Commands\Licences\PushOutbox;
 use App\Console\Commands\Ops\BackupCheck;
 use App\Console\Commands\PruneImports;
+use App\Console\Commands\PruneReportExports;
 use App\Console\Commands\PublishMetrics;
 use App\Console\Commands\Purchases\GenerateRecurringBills;
+use App\Console\Commands\RetryFailedMail;
 use App\Console\Commands\Sales\CheckReceivables;
 use App\Console\Commands\Sales\ExpireQuotes;
 use App\Console\Commands\Sales\RunRecurring;
@@ -98,6 +100,10 @@ Schedule::command(GenerateRecurringBills::class)
 // period), quotes past their date, and the proof that receivables still equal the books (a difference exits non-zero).
 Schedule::command(RunRecurring::class)->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 Schedule::command(ExpireQuotes::class)->dailyAt('01:45')->withoutOverlapping()->onOneServer();
+// EA-5 (F-04, E-04): report exports are financial files and were never pruned; failed reminder and notification emails are queued again.
+// Neither is on the essential cron list, so both stay paused under the owner order until the cron is restarted.
+Schedule::command(PruneReportExports::class)->dailyAt('04:31')->withoutOverlapping()->onOneServer();
+Schedule::command(RetryFailedMail::class)->hourlyAt(9)->withoutOverlapping()->onOneServer();
 Schedule::command(SendReminders::class)->dailyAt((string) config('sales.reminders.time', '07:30'))->withoutOverlapping()->onOneServer();
 Schedule::command(CheckReceivables::class)->dailyAt('02:50')->withoutOverlapping()->onOneServer();
 // --- end sales ---
