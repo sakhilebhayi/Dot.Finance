@@ -13,7 +13,7 @@ class LicencePayment extends Model
 
     protected function casts(): array
     {
-        return ['amount_minor' => 'integer', 'refunded_minor' => 'integer', 'paid_at' => 'datetime', 'period_start' => 'datetime', 'period_end' => 'datetime'];
+        return ['amount_minor' => 'integer', 'refunded_minor' => 'integer', 'refund_ids' => 'array', 'paid_at' => 'datetime', 'period_start' => 'datetime', 'period_end' => 'datetime'];
     }
 
     /** @return BelongsTo<LicenceBatch, $this> */

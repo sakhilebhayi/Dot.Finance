@@ -209,6 +209,18 @@ class CsvImportTest extends TestCase
         $this->assertSame(100_000 - 4_550 + 150_000 - 1_225, Account::withBalance()->findOrFail($account->id)->balanceCents());
     }
 
+    public function test_a_trailing_minus_or_dr_cr_marker_imports_with_its_sign(): void
+    {
+        [$user, $account] = $this->fixture();
+        $token = $this->upload($user, $account, "date,description,amount\n2026-04-02,Rent,1200.00-\n2026-04-03,Card fee,35.00 DR\n2026-04-04,Refund,20.00 CR\n");
+
+        $this->store($user, $token)->assertRedirect(route('transactions.index'));
+
+        $rows = Transaction::orderBy('date')->get();
+        $this->assertSame(['expense', 'expense', 'income'], $rows->pluck('type')->all());
+        $this->assertSame([120_000, 3_500, 2_000], $rows->pluck('amount_cents')->all());
+    }
+
     public function test_store_refuses_to_run_without_an_explicit_date_format_when_it_is_ambiguous(): void
     {
         [$user, $account] = $this->fixture();

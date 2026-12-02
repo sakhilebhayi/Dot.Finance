@@ -7,6 +7,8 @@ use App\Models\Accounting\JournalEntry;
 use App\Models\Accounting\LedgerSetting;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Services\Accounting\Exceptions\MissingFxRate;
+use App\Services\Accounting\Exceptions\PeriodClosed;
 use App\Services\Accounting\Exceptions\UnpostableSource;
 use App\Support\Ledger\LedgerContext;
 use Carbon\CarbonImmutable;
@@ -69,7 +71,7 @@ class GlSync
             return;
         }
 
-        $this->guarded(fn () => $this->syncTransaction($context, $transaction));
+        $this->guarded(fn () => $this->syncTransaction($context, $transaction), $context, $transaction->date);
     }
 
     /** After a transfer group changed (both legs created, or a leg deleted). */
@@ -79,7 +81,8 @@ class GlSync
             return;
         }
 
-        $this->guarded(fn () => $this->syncTransfer($context, $group));
+        $date = Transaction::query()->forContext($context)->where('transfer_group', $group)->min('date');
+        $this->guarded(fn () => $this->syncTransfer($context, $group), $context, $date !== null ? CarbonImmutable::parse($date) : null);
     }
 
     /** After an account's opening balance or date changed: its opening entry and every row the cut-off may have moved. */
@@ -276,12 +279,29 @@ class GlSync
         return $map;
     }
 
-    /** Run a dual-write step: an unpostable source is logged for the sweeper, everything else propagates. */
-    private function guarded(callable $step): void
+    /**
+     * Run a dual-write step: an unpostable source is logged for the sweeper, everything else propagates.
+     *
+     * A row that is merely waiting for an exchange rate may be deferred only when its date is open: a row dated in a
+     * closed month could never be journalled later, so it is refused here, as any other write into that month is
+     * (EA-1, M-02).
+     */
+    private function guarded(callable $step, ?LedgerContext $context = null, mixed $date = null): void
     {
         try {
             $step();
         } catch (UnpostableSource $e) {
+            if ($e instanceof MissingFxRate && $context !== null && $date !== null) {
+                $closed = LedgerSetting::query()->forContext($context)->value('books_closed_through');
+                $on = CarbonImmutable::parse($date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date);
+
+                $closedOn = $closed !== null ? CarbonImmutable::parse((string) $closed) : null;
+
+                if ($closedOn !== null && $on->lte($closedOn)) {
+                    throw new PeriodClosed("The books are closed through {$closedOn->toDateString()}: {$on->toDateString()} falls in a closed period.", 0, $e);
+                }
+            }
+
             Log::warning('GL posting deferred: '.$e->getMessage());
         }
     }

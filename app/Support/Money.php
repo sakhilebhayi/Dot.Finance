@@ -186,8 +186,26 @@ final class Money
             $value = trim($m[1]);
         }
 
+        // A sign written after the number ("1,200.00-", "35.00 DR", "35.00CR", "35.00+") or a
+        // DR/CR marker before it ("DR 35.00") is a sign, never stray text to discard (EA-1, M-01).
+        // DR (debit, money out) is negative; CR (credit, money in) is positive. A second,
+        // conflicting sign on the same amount is refused rather than guessed.
+        $marker = null;
+        if (preg_match('/^(.*[\d)])\s*(DR|CR|-|\+)$/isu', $value, $m) === 1) {
+            [$marker, $value] = [$m[2], trim($m[1])];
+        } elseif (preg_match('/^(DR|CR)(?![A-Za-z])\s*(.+)$/isu', $value, $m) === 1) {
+            [$marker, $value] = [$m[1], trim($m[2])];
+        }
+        if ($marker !== null) {
+            if ($negative || preg_match('/^\(.*\)$/u', $value) === 1 || preg_match('/^[^\d.,]*([+\-]|(?:DR|CR)(?![A-Za-z]))/iu', $value) === 1) {
+                throw new InvalidArgumentException("Amount has more than one sign: {$raw}");
+            }
+            $negative = in_array(strtoupper($marker), ['DR', '-'], true);
+        }
+
         // currency symbols / codes / stray text around the number
         $value = preg_replace('/^[^\d+\-.,]+/u', '', $value);
+        $value = preg_replace('/^([+\-])\s*[^\d.,\s+\-]+\s*(?=\d)/u', '$1', $value); // "-R1,200.00"
         $value = preg_replace('/[^\d]+$/u', '', $value);
         $value = preg_replace('/^([+\-])\s+/u', '$1', $value);
 

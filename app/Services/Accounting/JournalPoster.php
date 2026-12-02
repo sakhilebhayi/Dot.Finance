@@ -76,6 +76,8 @@ class JournalPoster
             $postedBy = $request->postedByUserId ?? Auth::id();
             $now = now();
             $total = $request->totalDebits();
+            $memo = mb_substr($request->memo, 0, 500);
+            $hash = $this->hash($previousHash, $context, $number, $request, $accountIds, $settings->base_currency, $memo, $total, $reversesEntryId);
 
             $entry = JournalEntry::create($context->ownerAttributes() + [
                 'entry_number' => $number,
@@ -86,14 +88,15 @@ class JournalPoster
                 'source_type' => $request->sourceType,
                 'source_id' => (string) $request->sourceId,
                 'source_version' => $request->sourceVersion,
-                'memo' => mb_substr($request->memo, 0, 500),
+                'memo' => $memo,
                 'currency' => $settings->base_currency,
                 'total_cents' => $total,
                 'posted_by_user_id' => $postedBy,
                 'posted_at' => $now,
                 'posting_rule_version' => $settings->posting_rule_version,
                 'prev_hash' => $previousHash,
-                'entry_hash' => $this->hash($previousHash, $context, $number, $request, $accountIds, $settings->base_currency),
+                'entry_hash' => $hash,
+                'hash_version' => JournalHasher::CURRENT,
             ]);
 
             $rows = [];
@@ -268,16 +271,21 @@ class JournalPoster
     }
 
     /** @param list<int> $accountIds */
-    private function hash(?string $previous, LedgerContext $context, int $number, PostingRequest $request, array $accountIds, string $currency): string
+    private function hash(?string $previous, LedgerContext $context, int $number, PostingRequest $request, array $accountIds, string $currency, string $memo, int $total, ?int $reverses): string
     {
         $lines = [];
         foreach (array_values($request->lines) as $i => $l) {
-            $lines[] = implode(':', [$accountIds[$i], $l->debitCents, $l->creditCents, $l->txnCurrency, $l->txnAmountCents, $l->fxRateE8, $l->cashAccountId, $l->categoryId]);
+            $lines[] = [
+                'account' => (int) $accountIds[$i], 'debit' => $l->debitCents, 'credit' => $l->creditCents, 'txn_currency' => $l->txnCurrency,
+                'txn_amount' => $l->txnAmountCents, 'fx_rate' => $l->fxRateE8, 'cash_account' => $l->cashAccountId, 'category' => $l->categoryId,
+                'party' => $l->partyId, 'tax_code' => $l->taxCodeId, 'dimension' => $l->dimension,
+                'description' => $l->description !== null ? mb_substr($l->description, 0, 255) : null,
+            ];
         }
 
-        return hash('sha256', implode('|', [
-            $previous ?? '', $context->key(), $number, $request->entryDate->toDateString(), $request->sourceType, $request->sourceId,
-            $request->sourceVersion, $currency, implode(',', $lines),
-        ]));
+        return JournalHasher::compute(JournalHasher::CURRENT, $previous, $context->key(), [
+            'number' => $number, 'date' => $request->entryDate->toDateString(), 'source_type' => $request->sourceType, 'source_id' => (string) $request->sourceId,
+            'source_version' => $request->sourceVersion, 'currency' => $currency, 'memo' => $memo, 'total' => $total, 'reverses' => $reverses,
+        ], $lines);
     }
 }
