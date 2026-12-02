@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForecastController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\LedgerContextController;
+use App\Http\Controllers\Privacy\PersonalDataExportController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\SearchController;
@@ -66,6 +67,9 @@ Route::middleware([
     // Which ledger is active: the person's own, or one of their companies. Validated against
     // what they belong to (see LedgerContextManager); the active one is kept in the session.
     Route::post('/ledger/context', [LedgerContextController::class, 'update'])->name('ledger.context.switch');
+
+    // EA-7 (D-02): the person downloads everything held about them. POST only, throttled, built on the spot and never stored.
+    Route::post('/profile/my-data', PersonalDataExportController::class)->middleware('throttle:3,60')->name('privacy.export');
 
     // Finance domain: every route below is bound to a model by id (route
     // model binding) and, for the show/edit/update/destroy actions, gated

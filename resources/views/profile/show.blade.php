@@ -6,6 +6,19 @@
     <x-fx.page-head title="Profile and settings" :sub="$managedByInfoDot ? 'Your name and the way you sign in. InfoDot keeps your sign-in details.' : 'Your sign-in details, security and the devices you are signed in on.'" />
 
     <div class="fx-settings-stack">
+        {{-- EA-7 (D-02): the person's right of access (POPIA s23): everything held about them, as a file. --}}
+        <x-action-section>
+            <x-slot name="title">Download my data</x-slot>
+            <x-slot name="description">A copy of what Dot.Finance holds about you.</x-slot>
+            <x-slot name="content">
+                <p class="fx-lede">A JSON file with your profile, the companies you belong to, and what you entered in your own books and activity. A company's own books are not in it: they belong to the company, and its owner can export them. Passwords and values kept encrypted are left out.</p>
+                <form method="POST" action="{{ route('privacy.export') }}" class="fx-formactions">
+                    @csrf
+                    <button type="submit" class="fx-btn fx-btn--primary">Download my data</button>
+                </form>
+            </x-slot>
+        </x-action-section>
+
         @if (Laravel\Fortify\Features::canUpdateProfileInformation())
             @livewire('profile.update-profile-information-form')
         @endif

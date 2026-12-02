@@ -251,6 +251,7 @@ return [
     'POST /planning/budgets/{planBudget}/version' => 'OMAB',
     'POST /planning/dimensions' => 'OMAB',
     'POST /planning/scenarios' => 'OMAB',
+    'POST /profile/my-data' => 'OMABPV',
     'POST /purchases/bank-changes/{detail}/approve' => 'OMP',
     'POST /purchases/bank-changes/{detail}/reject' => 'OMP',
     'POST /purchases/bills' => 'OMAB',
