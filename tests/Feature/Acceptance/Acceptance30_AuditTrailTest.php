@@ -177,7 +177,7 @@ class Acceptance30_AuditTrailTest extends AcceptanceCase
         $this->asMember($this->memberAs('viewer'))->get(route('audit.index'))->assertForbidden();
         $this->asMember($this->memberAs('bookkeeper'))->get(route('audit.index'))->assertForbidden();
 
-        $row = FinanceAuditLog::withoutGlobalScopes()->where('team_id', $this->company->id)->firstOrFail();
+        $row = FinanceAuditLog::withoutGlobalScopes()->where('team_id', $this->company->id)->orderBy('id')->firstOrFail(); // the first row written, not whichever PostgreSQL returns first
         foreach ([fn () => $row->update(['action' => 'edited']), fn () => $row->delete(), fn () => FinanceAuditLog::query()->forContext($this->ledger)->update(['action' => 'x']), fn () => FinanceAuditLog::query()->forContext($this->ledger)->delete()] as $attempt) {
             try {
                 $attempt();
