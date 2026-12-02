@@ -3,11 +3,16 @@
 use App\Sso\FinanceProvisioner;
 
 /*
- * Dot.Finance's own choices for the shared sign-in package (packages/dot-sso-client). Everything else, including
- * DOTSSO_ENABLED (default false), comes from the package's defaults and the host .env. The session guard is the package
- * default (`web`), which matters here: the signed-in routes use `auth:sanctum`.
+ * Dot.Finance's own choices for the shared sign-in package (packages/dot-sso-client). Everything else comes from the
+ * package's defaults and the host .env. The session guard is the package default (`web`), which matters here: the
+ * signed-in routes use `auth:sanctum`.
  */
 return [
+    // EA-3 (S-04): central sign-in is forced on in production, so a host .env that loses the line cannot fall back to local
+    // password login for books of record. Elsewhere DOTSSO_ENABLED decides (default off). The operator's break-glass is
+    // DOTSSO_ALLOW_LOCAL_LOGIN, which stays a deliberate host decision.
+    'enabled' => env('APP_ENV') === 'production' ? true : (bool) env('DOTSSO_ENABLED', false),
+
     'provisioner' => FinanceProvisioner::class,
 
     // Finance has always created an account for a person InfoDot vouches for (INFODOT_PROVISION_USERS), so that stays.

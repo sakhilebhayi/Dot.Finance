@@ -147,7 +147,7 @@ return [
         // Accounts are created by InfoDot at first sign-in; public sign-up is closed unless ALLOW_REGISTRATION=true.
         ...(env('ALLOW_REGISTRATION', false) ? [Features::registration()] : []),
         Features::resetPasswords(),
-        // Features::emailVerification(),
+        Features::emailVerification(), // EA-3 (S-10): the `verified` middleware on the money routes needs the verification routes to send people to
         Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([

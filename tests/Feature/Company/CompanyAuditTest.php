@@ -120,7 +120,8 @@ class CompanyAuditTest extends TestCase
         $this->companyAccount($theirs, ['name' => 'Their private account']);
 
         $this->inCompany($owner, $mine)->get(route('audit.index'))->assertOk()->assertDontSee('Their private account');
-        $this->get(route('audit.index', ['context' => $theirs->id]))->assertNotFound();
+        $this->get(route('audit.index', ['context' => $theirs->id]))->assertOk()->assertDontSee('Their private account'); // EA-3: a GET names nothing
+        $this->post(route('ledger.context.switch'), ['context' => $theirs->id])->assertNotFound();
     }
 
     public function test_the_log_can_be_filtered_to_one_member(): void

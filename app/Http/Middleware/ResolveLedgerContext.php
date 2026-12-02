@@ -12,10 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Settles which ledger a signed-in request is about BEFORE route-model binding runs, so
  * every id in the URL is looked up inside that ledger only.
  *
- *  - A GET carrying ?context=personal or ?context=<company team id> (a deep link) names the
- *    ledger for this request and the rest of the session. A context the person may not use
- *    is a 404: nothing is shown and nothing is changed.
- *  - Otherwise the session's choice is used. If it is stale (the person left that company
+ *  - Only the session's choice is used. It is changed by POST /ledger/context (the switcher), never by
+ *    a GET: a link on another site must not be able to move a person into a different set of books
+ *    (EA-3, S-08). A ?context= on a GET is ignored.
+ *  - The session's choice is used. If it is stale (the person left that company
  *    since), the session falls back to the personal ledger and says so, rather than showing
  *    nothing or, worse, someone else's data.
  */
@@ -28,16 +28,6 @@ class ResolveLedgerContext
         $user = $request->user();
 
         if ($user === null) {
-            return $next($request);
-        }
-
-        if ($request->isMethodSafe() && $request->query->has('context')) {
-            $named = $this->contexts->resolve($user, $request->query->all()['context']);
-
-            abort_if($named === null, 404);
-
-            $this->contexts->remember($named);
-
             return $next($request);
         }
 

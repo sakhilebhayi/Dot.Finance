@@ -132,10 +132,14 @@ class PaymentController extends SalesController
         return $this->attempt(fn () => app(ReceiptService::class)->reverse($this->ledger(), $request->user(), $payment, $data['reason']), 'Reversed. The posting was reversed, the cash row removed and the invoices owe again.');
     }
 
-    /** Give money back out of a customer credit (an unapplied payment or credit note). Needs the right to approve payments. */
+    /**
+     * Give money back out of a customer credit (an unapplied payment or credit note). Money out of a bank account, so it
+     * needs the right to record payments (EA-3, S-01) and, when an approval policy for payments covers the amount, it is
+     * refused here until that approval exists (ReceiptService::refund).
+     */
     public function refund(Request $request): RedirectResponse
     {
-        $this->allow('approve-payment');
+        $this->allow('record-payment');
         $data = $request->validate([
             'source_payment_id' => ['nullable', 'integer'], 'source_document_id' => ['nullable', 'integer'], 'amount' => ['required', new MoneyAmount], 'cash_account_id' => ['required', 'integer'],
             'paid_on' => ['required', 'date_format:Y-m-d'], 'reference' => ['nullable', 'string', 'max:100'], 'reason' => ['required', 'string', 'max:255'], 'idempotency_key' => ['required', 'string', 'max:80'],
