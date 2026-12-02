@@ -186,6 +186,7 @@ return [
     'GET /transactions/import/{token}' => 'OMAB',
     'GET /transactions/{transaction}/edit' => 'OMAB',
     'GET /transfers/create' => 'OMAB',
+    'GET /up/scheduler' => 'OMABPV',
     'POST /accounting/chart' => 'OMA',
     'POST /accounting/chart/{glAccount}/activate' => 'OMA',
     'POST /accounting/chart/{glAccount}/deactivate' => 'OMA',

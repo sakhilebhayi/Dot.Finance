@@ -239,10 +239,24 @@ jobs:
 
           # ---- rollback copy, outside every web root; the newest three are kept
           BACKUP="$HOME/dot-finance-$MODE-$STAMP.tgz"
-          tar czf "$BACKUP" --exclude=./vendor --exclude=./node_modules --exclude=./storage/logs --exclude=./public/build --exclude=./public/build.incoming .
+          tar czf "$BACKUP" --exclude=./vendor --exclude=./node_modules --exclude=./storage/logs --exclude=./public/build --exclude=./public/build.incoming --exclude='./database/*.sqlite' --exclude='./database/*.sqlite-wal' --exclude='./database/*.sqlite-shm' .
           chmod 600 "$BACKUP"
           ls -1t "$HOME"/dot-finance-*.tgz | tail -n +4 | xargs -r rm -f
-          echo "== Rollback copy: $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH]"
+          echo "== Rollback copy: $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH; the SQLite file is copied separately, after maintenance mode starts, as $BACKUP.sqlite]"
+
+          # ---- EA-6 (O-11): the SQLite file is copied AFTER maintenance mode starts, with its write-ahead log folded in, never by the tar above
+          # (which ran while the site was live and could capture a half-written file). The newest three copies are kept, outside every web root.
+          sqlite_copy() {
+            grep -qE '^DB_CONNECTION=sqlite' .env || return 0
+            DBFILE="$(grep -E '^DB_DATABASE=' .env | head -1 | cut -d= -f2- | tr -d '"' || true)"
+            [ -n "$DBFILE" ] || DBFILE="database/database.sqlite"
+            case "$DBFILE" in /*) ;; *) DBFILE="$DEPLOY_PATH/$DBFILE" ;; esac
+            [ -f "$DBFILE" ] || { echo "::warning::SQLite file $DBFILE not found: no database copy taken"; return 0; }
+            $PHP -r '$p = new PDO("sqlite:".$argv[1]); $p->exec("PRAGMA wal_checkpoint(TRUNCATE)");' "$DBFILE" || echo "::warning::could not checkpoint the write-ahead log"
+            cp -p "$DBFILE" "$BACKUP.sqlite" && chmod 600 "$BACKUP.sqlite"
+            ls -1t "$HOME"/dot-finance-*.tgz.sqlite 2>/dev/null | tail -n +4 | xargs -r rm -f
+            echo "== SQLite copy (maintenance mode, log folded in): $BACKUP.sqlite ($(du -h "$BACKUP.sqlite" | cut -f1))"
+          }
 
           # ---- keep the application folder from being served over HTTP
           # 2026-10-20: platforms whose pipeline never wrote this file served their
@@ -296,6 +310,7 @@ jobs:
               echo "::error::$DEPLOY_PATH is not a git checkout yet. Run drift.yml, read it, then run this workflow once with confirm=adopt."; exit 1
             fi
             $PHP artisan down --retry=30 || true
+            sqlite_copy
             git init -q
             git remote add origin "$REPO_URL"
             git fetch -q origin main
@@ -321,6 +336,7 @@ jobs:
             fi
             git fetch -q origin main
             $PHP artisan down --retry=30 || true
+            sqlite_copy
             git reset --hard origin/main
             git checkout -q -B main origin/main
           fi
@@ -617,8 +633,14 @@ jobs:
           esac
           BAD=0
           for P in .env .env.bak-secrets artisan composer.json composer.lock database/database.sqlite storage/logs/laravel.log vendor/autoload.php phpunit.xml; do
-            CODE=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$SITE_URL/$KEY/$P" || true)
-            if [ "$CODE" = "200" ]; then echo "EXPOSED 200 /$KEY/$P"; BAD=1; else echo "${CODE:-000} /$KEY/$P"; fi
+            # EA-6 (O-13): a 200 only counts as exposed when what came back is not a web page. The host's bot protection answers GitHub's
+            # runners with an HTML page and a 200 for any path (from outside the same paths are 403 or 404), which used to turn a good
+            # deploy red. A real .env, .sqlite, .log, .json or .php file is never served as text/html.
+            OUT=$(curl -s -o /dev/null -m 15 -w '%{http_code} %{content_type}' "$SITE_URL/$KEY/$P" || true)
+            CODE="${OUT%% *}"; TYPE="${OUT#* }"
+            if [ "$CODE" = "200" ] && ! printf '%s' "$TYPE" | grep -qi 'text/html'; then echo "EXPOSED 200 ($TYPE) /$KEY/$P"; BAD=1
+            elif [ "$CODE" = "200" ]; then echo "200 (a web page, not the file: bot protection or the app) /$KEY/$P"
+            else echo "${CODE:-000} /$KEY/$P"; fi
           done
           [ "$BAD" -eq 0 ] || { echo "::error::The application folder /$KEY/ is readable over HTTP (see the 200 lines above)."; exit 1; }
           echo "== Nothing in /$KEY/ is readable over HTTP."

@@ -1,9 +1,10 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
 
 parameters:
     level: 5
     paths:
         - app
-    excludePaths:
-        - app/Console/Kernel.php
+    # EA-6 (Q-01): the old exclusion named a file that no longer exists, so analysis stopped at once and the gate never ran.
+    # The baseline lists today's findings so that nothing NEW gets in; it may only shrink (regenerate it only after fixing some).

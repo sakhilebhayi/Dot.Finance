@@ -56,6 +56,7 @@ class AuthorisationMatrixTest extends TestCase
         'sales.share.show' => 'public share link (token)',
         'sales.share.pdf' => 'public share link (token)',
         'cookies' => 'cookie policy',
+        'up.scheduler' => 'liveness probe for the scheduler and queue worker (ages and counts only), read by the watchdog workflow',
     ];
 
     private User $me;

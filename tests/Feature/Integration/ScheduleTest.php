@@ -24,6 +24,11 @@ class ScheduleTest extends TestCase
     {
         $at = [];
         foreach ($this->events() as $event) {
+            // The two liveness heartbeats (every minute, every five) are the watchdog's pulse, not work: they are meant to run alongside anything.
+            if (str_contains((string) $event->description, 'heartbeat')) {
+                continue;
+            }
+
             $cron = new CronExpression($event->expression);
             $run = CarbonImmutable::parse('2026-11-01 00:00:00')->subMinute();
             // a whole week covers every daily and weekly expression

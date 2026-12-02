@@ -13,6 +13,7 @@ use App\Http\Controllers\InsightController;
 use App\Http\Controllers\LedgerContextController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\SchedulerProbeController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionImportController;
@@ -40,6 +41,9 @@ Route::post('/csp-report', CspReportController::class)
 Route::get('/', function () {
     return view('welcome');
 });
+
+// EA-6 (O-02): the scheduler and queue liveness probe, read by .github/workflows/scheduler-watchdog.yml. Public and read-only: ages and counts only.
+Route::get('/up/scheduler', SchedulerProbeController::class)->middleware('throttle:60,1')->name('up.scheduler');
 
 // Cookie Policy — Jetstream's termsAndPrivacyPolicy feature covers terms.show/policy.show
 // natively (registered at /terms-of-service and /privacy-policy, reading resources/markdown/

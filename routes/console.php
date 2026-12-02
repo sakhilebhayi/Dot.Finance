@@ -17,8 +17,10 @@ use App\Console\Commands\Sales\ExpireQuotes;
 use App\Console\Commands\Sales\RunRecurring;
 use App\Console\Commands\Sales\SendReminders;
 use App\Console\Commands\Tax\RefreshCalendar;
+use App\Jobs\QueueHeartbeat;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -118,6 +120,10 @@ Schedule::command(BackupCheck::class)
     ->dailyAt('08:15')
     ->withoutOverlapping()
     ->onOneServer();
+// EA-6 (O-02): the two heartbeats the watchdog reads (their names match the 'heartbeat' entry of config/dot_cron.php 'always', so they run
+// under the essential-only order too).
+Schedule::call(fn () => Cache::forever('dot.scheduler_heartbeat', now()->toIso8601String()))->everyMinute()->name('scheduler-heartbeat')->withoutOverlapping()->onOneServer();
+Schedule::job(new QueueHeartbeat)->everyFiveMinutes()->name('queue-heartbeat')->withoutOverlapping()->onOneServer();
 // --- end ops ---
 
 // R-53: the safety net under the licence confirmation queue. Minutes picked so no other command starts in them.

@@ -10,11 +10,60 @@ on:
     branches: [main]
   pull_request:
 
+# EA-6 (O-07, O-12): the group includes the event, so a push to main and the deploy's own call of this workflow never cancel each other
+# (they used to share one group); only a newer run on the same pull request cancels an older one. Jobs get read-only repository access.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
+  # EA-6 (Q-01): style and static analysis. PHPStan runs at level 5 against a baseline of the findings that existed on 2 Dec 2026, so a
+  # NEW finding fails the run while the old ones are burned down. The baseline may only shrink: regenerate it only after fixing some.
+  code-quality:
+    name: Pint and PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan key:generate
+      - name: Pint
+        run: ./vendor/bin/pint --test
+      - name: PHPStan
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=3G
+
+  # EA-6 (O-09): a known advisory in either lock file fails the run. Dependabot opens the upgrade.
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist --no-scripts
+      - name: composer audit
+        run: composer audit --locked --no-interaction
+      - name: npm audit (runtime dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -60,7 +109,7 @@ jobs:
           BROADCAST_CONNECTION: log
         run: ./vendor/bin/phpunit --colors=never
 
-  # The suite again on PostgreSQL, the production engine. SQLite cannot show row locks, deferred constraint triggers,
+  # The suite again on PostgreSQL (the second engine the code must work on; production runs SQLite, see docs). SQLite cannot show row locks, deferred constraint triggers,
   # partial unique indexes or the append-only journal triggers behaving as they do in production, and the accounting
   # layer depends on all four. The same tests run; the concurrency tests (real processes racing on row locks) only
   # run here.
