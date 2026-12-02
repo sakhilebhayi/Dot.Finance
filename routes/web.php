@@ -13,6 +13,7 @@ use App\Http\Controllers\InsightController;
 use App\Http\Controllers\LedgerContextController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\Sales\ReminderUnsubscribeController;
 use App\Http\Controllers\SchedulerProbeController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TransactionController;
@@ -44,6 +45,15 @@ Route::get('/', function () {
 
 // EA-6 (O-02): the scheduler and queue liveness probe, read by .github/workflows/scheduler-watchdog.yml. Public and read-only: ages and counts only.
 Route::get('/up/scheduler', SchedulerProbeController::class)->middleware('throttle:60,1')->name('up.scheduler');
+
+// EA-5 (E-08): a customer stops payment reminders from the link in the email. Signed, public, throttled; GET asks, POST does it (also what a
+// mail client's one-click unsubscribe sends). No sign-in and no CSRF token: the signature is the proof, and it only switches reminders off.
+Route::get('/reminders/unsubscribe/{party}', [ReminderUnsubscribeController::class, 'show'])
+    ->where('party', '[0-9]+')->middleware(['throttle:20,1'])->name('reminders.unsubscribe');
+Route::post('/reminders/unsubscribe/{party}', [ReminderUnsubscribeController::class, 'stop'])
+    ->where('party', '[0-9]+')->middleware(['throttle:20,1'])
+    ->withoutMiddleware(['Illuminate\Foundation\Http\Middleware\PreventRequestForgery', 'Illuminate\Foundation\Http\Middleware\VerifyCsrfToken', 'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken'])
+    ->name('reminders.unsubscribe.stop');
 
 // Cookie Policy — Jetstream's termsAndPrivacyPolicy feature covers terms.show/policy.show
 // natively (registered at /terms-of-service and /privacy-policy, reading resources/markdown/

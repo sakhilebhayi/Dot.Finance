@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 
 /** A payment reminder for one invoice: before it is due, on the day, or after. Plain wording, no pressure tactics. */
 class SalesReminderMail extends Mailable
@@ -20,6 +21,7 @@ class SalesReminderMail extends Mailable
         public ?string $viewUrl,
         public ?string $paymentInstructions,
         public ?string $replyToAddress = null,
+        public ?string $unsubscribeUrl = null,
     ) {}
 
     public function envelope(): Envelope
@@ -31,6 +33,15 @@ class SalesReminderMail extends Mailable
         };
 
         return new Envelope(subject: $subject.' ('.$this->businessName.')', replyTo: $this->replyToAddress ? [new Address($this->replyToAddress)] : []);
+    }
+
+    /** EA-5 (E-08): a one-click way to stop reminders, for mail clients that offer it (RFC 8058) and for the person reading. */
+    public function headers(): Headers
+    {
+        return $this->unsubscribeUrl === null ? new Headers : new Headers(text: [
+            'List-Unsubscribe' => '<'.$this->unsubscribeUrl.'>',
+            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        ]);
     }
 
     public function content(): Content
