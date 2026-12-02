@@ -6,7 +6,7 @@
         @foreach ($rows as $row)
             <tr>
                 <td data-label="Account" class="is-lead"><a class="fx-link fx-cell-main" href="{{ route('bank.reconciliation.index') }}">{{ $row['name'] }}</a></td>
-                <td data-label="Reconciled to">@if ($row['reconciled_to'])<span class="fx-date">{{ $row['reconciled_to'] }}</span>@else<span class="fx-cell-sub">Never</span>@endif</td>
+                <td data-label="Reconciled to">@if ($row['reconciled_to'])<span class="fx-date">{{ fx_date($row['reconciled_to']) }}</span>@else<span class="fx-cell-sub">Never</span>@endif</td>
                 <td data-label="Lines needing a decision" class="is-num">@if ($row['open'] > 0)<x-fx.pill kind="variance">{{ $row['open'] }}</x-fx.pill>@else<x-fx.pill kind="ticked">0</x-fx.pill>@endif</td>
             </tr>
         @endforeach

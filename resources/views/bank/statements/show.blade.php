@@ -1,7 +1,7 @@
 <x-app-layout title="Statement">
 @php $cur = $statement->currency; @endphp
 
-<x-fx.page-head :title="$statement->original_name" :sub="$statement->account->name.' ('.$cur.'), '.$statement->date_from->toDateString().' to '.$statement->date_to->toDateString()">
+<x-fx.page-head :title="$statement->original_name" :sub="$statement->account->name.' ('.$cur.'), '.fx_date($statement->date_from).' to '.fx_date($statement->date_to)">
     <x-slot name="actions">
         @if ($canWork && ! $draft)
         <form method="POST" action="{{ route('bank.reconciliation.start') }}" class="fx-cluster">
@@ -47,7 +47,7 @@
         <tbody>
         @foreach ($lines as $line)
             <tr>
-                <td data-label="Date"><span class="fx-date">{{ $line->posted_on->toDateString() }}</span></td>
+                <td data-label="Date"><span class="fx-date">{{ fx_date($line->posted_on) }}</span></td>
                 <td data-label="Description" class="is-lead"><span class="fx-cell-main">{{ $line->description }}</span>@if ($line->reference)<div class="fx-cell-sub">{{ $line->reference }}</div>@endif</td>
                 <td data-label="State">
                     @if ($line->isReconciled())<x-fx.pill kind="ticked">Reconciled</x-fx.pill>

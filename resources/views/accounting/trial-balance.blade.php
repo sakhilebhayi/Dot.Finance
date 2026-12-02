@@ -29,7 +29,7 @@
     <x-fx.icon :name="$balanced && $eq['holds'] ? 'circle-check' : 'circle-alert'" :class="$balanced && $eq['holds'] ? 'fx-tick-draw' : ''" />
     <div>
         <strong>Books are {{ $balanced ? 'in balance' : 'OUT OF BALANCE' }}@if(! $eq['holds']) and the accounting equation does not hold @endif.</strong>
-        Total debits {{ $balanced ? 'equal' : 'do not equal' }} total credits as of {{ \Carbon\Carbon::parse($asOf)->format('j F Y') }}.@if($settings->books_closed_through) Closed through {{ $settings->books_closed_through->toDateString() }}.@endif
+        Total debits {{ $balanced ? 'equal' : 'do not equal' }} total credits as of {{ \Carbon\Carbon::parse($asOf)->format('j M Y') }}.@if($settings->books_closed_through) Closed through {{ $settings->books_closed_through->toDateString() }}.@endif
     </div>
 </div>
 

@@ -19,7 +19,7 @@
             @foreach ($rows as $row)
                 <tr>
                     <td data-label="Period" class="is-lead">{{ $row['label'] }}<span class="fx-cell-sub">{{ $row['period']['start']->format('j M Y') }} to {{ $row['period']['end']->format('j M Y') }}</span></td>
-                    <td data-label="Due">@if($row['deadline']){{ $row['deadline']->due_date->format('D j M Y') }}@else <span class="fx-hint">not in the calendar</span>@endif</td>
+                    <td data-label="Due">@if($row['deadline']){{ $row['deadline']->due_date->format('j M Y') }}@else <span class="fx-hint">not in the calendar</span>@endif</td>
                     <td data-label="Return">
                         @if ($row['return'])
                             <x-fx.pill :kind="in_array($row['return']->status, ['submitted', 'paid'], true) ? 'ticked' : 'plain'">{{ $row['return']->statusLabel() }}</x-fx.pill>

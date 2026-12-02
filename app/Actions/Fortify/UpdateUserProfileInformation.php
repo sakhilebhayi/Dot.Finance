@@ -17,6 +17,11 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     public function update(User $user, array $input): void
     {
+        // InfoDot owns the email of an account it made: whatever is posted, the address stays as it is (the form shows it read-only).
+        if ($user->isSsoManaged()) {
+            $input['email'] = $user->email;
+        }
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],

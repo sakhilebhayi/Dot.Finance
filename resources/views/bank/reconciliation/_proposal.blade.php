@@ -4,14 +4,14 @@
         @foreach ($proposal['line_ids'] as $id)
         @php $line = $lines[$id]; @endphp
         <span class="fx-cell-main">{{ $line->description }}</span>
-        <div class="fx-cell-sub"><span class="fx-date">{{ substr((string) $line->posted_on, 0, 10) }}</span>, <x-fx.money :cents="(int) $line->amount_cents" :currency="$cur" :signed="true" :quiet="true" /></div>
+        <div class="fx-cell-sub"><span class="fx-date">{{ fx_date($line->posted_on) }}</span>, <x-fx.money :cents="(int) $line->amount_cents" :currency="$cur" :signed="true" :quiet="true" /></div>
         @endforeach
     </td>
     <td data-label="In your books">
         @foreach ($proposal['entry_ids'] as $id)
         @php $entry = $entries[$id]; @endphp
         <span class="fx-cell-main">{{ $entry->description }}</span>
-        <div class="fx-cell-sub"><span class="fx-date">{{ substr((string) $entry->date, 0, 10) }}</span>, <x-fx.money :cents="(int) $entry->signed" :currency="$cur" :signed="true" :quiet="true" /></div>
+        <div class="fx-cell-sub"><span class="fx-date">{{ fx_date($entry->date) }}</span>, <x-fx.money :cents="(int) $entry->signed" :currency="$cur" :signed="true" :quiet="true" /></div>
         @endforeach
     </td>
     <td data-label="Why"><span class="fx-cell-sub">{{ $proposal['reason'] }}</span></td>

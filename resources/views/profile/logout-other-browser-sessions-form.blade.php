@@ -1,6 +1,6 @@
 <x-action-section>
     <x-slot name="title">
-        {{ __('Browser Sessions') }}
+        {{ __('Browser sessions') }}
     </x-slot>
 
     <x-slot name="description">
@@ -41,7 +41,7 @@
 
         <div class="fx-formactions">
             <x-button wire:click="confirmLogout" wire:loading.attr="disabled">
-                {{ __('Log Out Other Browser Sessions') }}
+                {{ __('Log out other browser sessions') }}
             </x-button>
 
             <x-action-message on="loggedOut">
@@ -52,7 +52,7 @@
         <!-- Log Out Other Devices Confirmation Modal -->
         <x-dialog-modal wire:model.live="confirmingLogout">
             <x-slot name="title">
-                {{ __('Log Out Other Browser Sessions') }}
+                {{ __('Log out other browser sessions') }}
             </x-slot>
 
             <x-slot name="content">
@@ -78,7 +78,7 @@
                 <x-button
                             wire:click="logoutOtherBrowserSessions"
                             wire:loading.attr="disabled">
-                    {{ __('Log Out Other Browser Sessions') }}
+                    {{ __('Log out other browser sessions') }}
                 </x-button>
             </x-slot>
         </x-dialog-modal>

@@ -50,11 +50,22 @@ class EcosystemErrorPagesTest extends TestCase
         $this->get('/_test-only-error-render/500')->assertSee('mailto:help@example.test', false)->assertSee('Dot.Finance%20problem%20500', false);
     }
 
+    public function test_a_409_says_why_the_page_refused(): void
+    {
+        $this->app['router']->get('/_test-only-conflict', fn () => abort(409, 'Only a draft or rejected plan can be edited. Make a new version.'));
+
+        $this->get('/_test-only-conflict')->assertStatus(409)
+            ->assertSee('Only a draft or rejected plan can be edited. Make a new version.')
+            ->assertSee('Report this problem')
+            ->assertDontSee('Whoops');
+    }
+
     public static function errorCodes(): array
     {
         return [
             '404 not found' => [404, "We couldn't find that page"],
             '403 forbidden' => [403, "You don't have access to this"],
+            '409 conflict' => [409, "That can't be done in its current state"],
             '419 page expired' => [419, 'Your session timed out'],
             '429 too many requests' => [429, 'Slow down a little'],
             '500 server error' => [500, 'Something went wrong on our end'],

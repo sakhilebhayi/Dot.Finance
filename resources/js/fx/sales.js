@@ -154,8 +154,18 @@ const wireEditor = (form) => {
         if (status) status.textContent = `Worked out by the server. Rounding: ${data.label.rounding ?? 'none (no VAT)'}.`;
     };
 
+    // EA-4 (U-04): an untouched form has nothing to work out. Say what comes next in the form's own words instead of showing the
+    // server's raw "The party id field is required." as soon as the page opens.
+    const needsCustomer = () => { const party = form.elements.namedItem('party_id'); return !!party && 'value' in party && party.value === ''; };
+    const PROMPT = 'Choose a customer and the figures are worked out here.';
+
     const run = async () => {
         controller?.abort();
+        if (needsCustomer()) {
+            sequence++;
+            if (status) status.textContent = PROMPT;
+            return;
+        }
         controller = new AbortController();
         const mine = ++sequence;
         const body = new FormData(form);
@@ -168,6 +178,8 @@ const wireEditor = (form) => {
             if (mine !== sequence) return;
             if (response.ok && data?.ok) {
                 render(data);
+            } else if (status && response.status === 422) {
+                status.textContent = 'Fill in the details above and the figures are worked out here.';
             } else if (status) {
                 status.textContent = data?.message ?? 'The totals could not be worked out just now. Saving still works; the server will work them out again.';
             }

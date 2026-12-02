@@ -1,3 +1,4 @@
+import './fx/a11y';
 import './fx/search';
 import './fx/command';
 import './fx/dialogs';

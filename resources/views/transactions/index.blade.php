@@ -59,7 +59,7 @@
         <tbody>
             @foreach ($transactions as $tx)
             <tr>
-                <td data-label="Date"><span class="fx-date">{{ $tx->date->format('Y-m-d') }}</span></td>
+                <td data-label="Date"><span class="fx-date">{{ fx_date($tx->date) }}</span></td>
                 <td data-label="Description" class="is-lead">
                     <span class="fx-cell-main">{{ $tx->description }}</span>
                     @if ($tx->isRecurring())

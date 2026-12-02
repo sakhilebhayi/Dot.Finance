@@ -14,7 +14,7 @@
     <header class="fxd-head">
         <h1 id="fxd-title">Command centre</h1>
         <div class="fxd-head__sub">
-            <span data-landing-date>{{ now()->format('l, j F Y').'. '.($company ? $activeLedger->label() : 'Your own ledger').'. '.now()->format('F Y').' to date.' }}</span>
+            <span data-landing-date>{{ now()->format('j M Y').'. '.($company ? $activeLedger->label() : 'Your own ledger').'. '.now()->format('F Y').' to date.' }}</span>
             <nav class="fxd-back" aria-label="Dot ecosystem">
                 <a href="{{ $infodot }}/home">InfoDot</a>
                 <a href="{{ $infodot }}/platforms">Platforms</a>
@@ -63,7 +63,7 @@
                 <span class="fxd-say__net">{{ now()->format('F') }} so far: <x-fx.money :cents="$leadRow['net_cents']" :currency="$lead" :signed="true" /> net.</span>
                 @endif
             </h2>
-            <p class="fxd-say__facts">@if ($accountCount > 0)<span class="fx-fig" data-landing-count="accounts">{{ number_format($accountCount) }}</span> {{ $accountCount === 1 ? 'account' : 'accounts' }}@else no accounts yet @endif and @if ($entryCount > 0)<span class="fx-fig" data-landing-count="entries">{{ number_format($entryCount) }}</span> {{ $entryCount === 1 ? 'entry' : 'entries' }}@else no entries yet @endif@if ($lastEntry), the last dated <span class="fx-fig fx-date" data-landing-last>{{ $lastEntry->date->format('Y-m-d') }}</span>@endif. Every figure here traces back to the entries behind it; the tick beside it opens those rows.</p>
+            <p class="fxd-say__facts">@if ($accountCount > 0)<span class="fx-fig" data-landing-count="accounts">{{ number_format($accountCount) }}</span> {{ $accountCount === 1 ? 'account' : 'accounts' }}@else no accounts yet @endif and @if ($entryCount > 0)<span class="fx-fig" data-landing-count="entries">{{ number_format($entryCount) }}</span> {{ $entryCount === 1 ? 'entry' : 'entries' }}@else no entries yet @endif@if ($lastEntry), the last dated <span class="fx-fig fx-date" data-landing-last>{{ fx_date($lastEntry->date) }}</span>@endif. Every figure here traces back to the entries behind it; the tick beside it opens those rows.</p>
             @endif
         </div>
         @if ($showSplit)

@@ -5,7 +5,7 @@
     $sel = $selectedAccount;
     $selFacts = $accountFacts[$sel->id] ?? null;
     $selN = $selFacts ? (int) $selFacts->entries : 0;
-    $selLast = $selFacts && $selFacts->last_date ? \Illuminate\Support\Carbon::parse($selFacts->last_date)->format('Y-m-d') : 'None yet';
+    $selLast = $selFacts && $selFacts->last_date ? \Illuminate\Support\Carbon::parse($selFacts->last_date)->format('j M Y') : 'None yet';
     $selB = $sel->balanceCents();
     $selBal = $sel->type === 'credit'
         ? ($selB < 0 ? 'Owed '.$full(-$selB, $sel->currency) : ($selB > 0 ? 'Credit balance '.$full($selB, $sel->currency) : 'Nothing owed'))

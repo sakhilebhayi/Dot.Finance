@@ -575,9 +575,17 @@
     container: fxt / inline-size;
 }
 
-.fx-tablewrap--scroll {
+.fx-tablewrap--scroll,
+.fx-tablewrap--wide {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+}
+
+/* A cell's body: one flexible child, so a card-mode row (label left, content right) wraps its content instead of pushing the page sideways. */
+.fx-cellbody {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .fx-table {
@@ -1671,4 +1679,11 @@ dialog.fx-command {
     details[data-fx-collapse-mobile]:not([data-active='1'])[open]:not([data-fx-ready]) > :not(summary) {
         display: none;
     }
+}
+
+/* A field the person may read but not change (their InfoDot email): sunk, not editable-looking, still full contrast. */
+.fx-input[readonly] {
+    background: var(--sunk);
+    color: var(--ink-2);
+    cursor: default;
 }

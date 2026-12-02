@@ -9,7 +9,7 @@
         <tbody>
             @foreach ($recentTransactions as $tx)
             <tr>
-                <td class="fxd-date"><span class="fx-date">{{ $tx->date->format('Y-m-d') }}</span></td>
+                <td class="fxd-date"><span class="fx-date">{{ fx_date($tx->date) }}</span></td>
                 <td class="fxd-desc"><span class="fxd-name">{{ $tx->description }}</span>@if ($tx->isTransfer())<span class="fxd-meta"> Transfer {{ $tx->transfer_direction === 'out' ? 'out' : 'in' }}</span>@endif<span class="fxd-meta fxd-cat-inline">{{ $tx->category?->name }}</span></td>
                 <td class="fxd-cat">{{ $tx->category?->name ?? '—' }}</td>
                 <td class="is-num"><x-fx.money :cents="$tx->signedCents() !== 0 ? $tx->signedCents() : $tx->amount_cents" :currency="$tx->currency" :signed="$tx->signedCents() !== 0" /></td>

@@ -61,6 +61,16 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    /**
+     * Whether this person signed in through InfoDot, which owns their identity: their email, password, two-step sign-in and the
+     * devices they are signed in on. Such an account holds a random local password nobody knows, so the local password, two-factor,
+     * browser-session and delete-account controls would only ever dead-end.
+     */
+    public function isSsoManaged(): bool
+    {
+        return ! empty($this->infodot_user_uuid);
+    }
+
     protected function casts(): array
     {
         return [

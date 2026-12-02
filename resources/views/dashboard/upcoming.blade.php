@@ -7,7 +7,7 @@
         <li class="fxd-up fxd-row-link">
             <span>
                 <a href="{{ route('recurring.index') }}" class="fxd-name">{{ $rule->description }}</a>
-                <span class="fxd-meta">{{ $rule->type === 'income' ? 'money in' : 'money out' }}, due <span class="fx-date">{{ $rule->next_occurrence_date->format('Y-m-d') }}</span></span>
+                <span class="fxd-meta">{{ $rule->type === 'income' ? 'money in' : 'money out' }}, due <span class="fx-date">{{ fx_date($rule->next_occurrence_date) }}</span></span>
                 @if ($overdue)<x-fx.pill kind="variance">Past its date</x-fx.pill>@endif
             </span>
             <x-fx.money :cents="$rule->type === 'income' ? $rule->amount_cents : -$rule->amount_cents" :currency="$rule->currency" :signed="true" />

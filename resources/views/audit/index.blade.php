@@ -56,7 +56,7 @@
                     @endphp
                     <tr>
                         <td data-label="When" class="fx-fig">
-                            {{ $entry->created_at->format('Y-m-d H:i') }}
+                            {{ $entry->created_at->format('j M Y H:i') }}
                             <div class="fx-cell-sub">@if($entry->actor === 'system')
                                 automatic
                             @elseif($activeLedger?->isCompany())
@@ -73,7 +73,7 @@
                             {{ $entry->subject_label }}
                             @if($entry->context)<div class="fx-cell-sub">{{ $entry->context }}</div>@endif
                         </td>
-                        <td data-label="What changed">
+                        <td data-label="What changed"><div class="fx-cellbody">
                             @if($isImport)
                                 <span class="fx-fig">{{ $n('imported') }}</span> imported,
                                 <span class="fx-fig">{{ $n('skipped_duplicates') }}</span> already imported,
@@ -110,7 +110,7 @@
                                 </details>
                                 @endif
                             @endif
-                        </td>
+                        </div></td>
                     </tr>
                     @endforeach
                 </tbody>

@@ -43,7 +43,7 @@
             <tr>
                 <th scope="row"><span class="fx-cell-main">{{ $a['name'] }}</span> <span class="fx-hint">{{ $a['currency'] }}</span></th>
                 <td class="is-num"><x-fx.money :cents="$a['opening_cents']" :currency="$a['currency']" /></td>
-                <td class="fx-date">{{ $a['opening_date'] ?? 'no start date' }}</td>
+                <td class="fx-date">{{ fx_date($a['opening_date'] ?? 'no start date') }}</td>
                 <td class="is-num fx-fig">{{ $a['transactions_counted'] }}</td>
                 <td class="is-num"><x-fx.money :cents="$a['derived_cents']" :currency="$a['currency']" /></td>
                 <td class="is-num"><x-fx.money :cents="$a['recomputed_cents']" :currency="$a['currency']" :ticked="$ties" /></td>

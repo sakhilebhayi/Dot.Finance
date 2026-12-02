@@ -5,7 +5,7 @@
     $zero = $isDraft ? ($difference === 0) : true;
 @endphp
 
-<x-fx.page-head :title="($isDraft ? 'Reconcile ' : 'Reconciled: ').$account->name" :sub="'Statement to '.$session->statement_date->toDateString().', closing balance '.\App\Support\Money::format($session->statement_closing_cents, $cur)">
+<x-fx.page-head :title="($isDraft ? 'Reconcile ' : 'Reconciled: ').$account->name" :sub="'Statement to '.fx_date($session->statement_date).', closing balance '.\App\Support\Money::format($session->statement_closing_cents, $cur)">
     <x-slot name="actions">
         <x-fx.button :href="route('bank.reconciliation.report', $session)" icon="file-text">Reconciliation report</x-fx.button>
     </x-slot>
@@ -46,12 +46,12 @@
 
         @if ($isDraft && $session->statement_opening_cents !== null && $broughtForward !== null)
             @if ($session->statement_opening_cents === $broughtForward)
-            <p class="fx-hint">The opening balance agrees: the statement and your books both start at {{ \App\Support\Money::format($broughtForward, $cur) }}@if ($session->baseline_date), and entries before {{ $session->baseline_date->toDateString() }} are taken as already agreed with the bank, because this is the first reconciliation of the account @endif.</p>
+            <p class="fx-hint">The opening balance agrees: the statement and your books both start at {{ \App\Support\Money::format($broughtForward, $cur) }}@if ($session->baseline_date), and entries before {{ fx_date($session->baseline_date) }} are taken as already agreed with the bank, because this is the first reconciliation of the account @endif.</p>
             @else
             <div class="fx-alert" role="status"><x-fx.icon name="circle-alert" /><p>The statement opens at {{ \App\Support\Money::format($session->statement_opening_cents, $cur) }} but your books hold {{ \App\Support\Money::format($broughtForward, $cur) }} before it, {{ \App\Support\Money::format(abs($session->statement_opening_cents - $broughtForward), $cur) }} {{ $session->statement_opening_cents > $broughtForward ? 'less' : 'more' }} than the bank. Something before this statement is missing or wrong in your books, or the account's opening balance needs adjusting. The difference above carries this.</p></div>
             @endif
         @elseif ($isDraft && $session->baseline_date)
-        <p class="fx-hint">Entries before {{ $session->baseline_date->toDateString() }} are taken as already agreed with the bank, because this is the first reconciliation of the account. Give the statement's opening balance to check that.</p>
+        <p class="fx-hint">Entries before {{ fx_date($session->baseline_date) }} are taken as already agreed with the bank, because this is the first reconciliation of the account. Give the statement's opening balance to check that.</p>
         @endif
     </x-fx.panel>
 
@@ -177,7 +177,7 @@
                     @foreach (collect($lines)->reject(fn ($l) => false)->take($shown) as $line)
                         <tr>
                             <td data-label="Tick"><x-fx.check name="line_ids[]" :id="'bank-hand-line-'.$line->id" :value="$line->id"><span class="sr-only">{{ $line->description }}</span></x-fx.check></td>
-                            <td data-label="Line" class="is-lead"><span class="fx-cell-main">{{ $line->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ substr((string) $line->posted_on, 0, 10) }}</span></div></td>
+                            <td data-label="Line" class="is-lead"><span class="fx-cell-main">{{ $line->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ fx_date($line->posted_on) }}</span></div></td>
                             <td data-label="Amount" class="is-num"><x-fx.money :cents="(int) $line->amount_cents" :currency="$cur" :signed="true" /></td>
                         </tr>
                     @endforeach
@@ -195,7 +195,7 @@
                     @foreach ($outstanding as $entry)
                         <tr>
                             <td data-label="Tick"><x-fx.check name="entry_ids[]" :id="'bank-hand-entry-'.$entry->id" :value="$entry->id"><span class="sr-only">{{ $entry->description }}</span></x-fx.check></td>
-                            <td data-label="Entry" class="is-lead"><span class="fx-cell-main">{{ $entry->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ $entry->date }}</span></div></td>
+                            <td data-label="Entry" class="is-lead"><span class="fx-cell-main">{{ $entry->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ fx_date($entry->date) }}</span></div></td>
                             <td data-label="Amount" class="is-num"><x-fx.money :cents="$entry->signed" :currency="$cur" :signed="true" /></td>
                         </tr>
                     @endforeach
@@ -224,10 +224,10 @@
             @php $m = $row['match']; @endphp
             <tr>
                 <td data-label="On the statement" class="is-lead">
-                    @forelse ($row['lines'] as $l)<span class="fx-cell-main">{{ $l->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ substr((string) $l->posted_on, 0, 10) }}</span>, <x-fx.money :cents="(int) $l->amount_cents" :currency="$cur" :signed="true" :quiet="true" /></div>@empty<span class="fx-cell-sub">No statement line: an accepted difference.</span>@endforelse
+                    @forelse ($row['lines'] as $l)<span class="fx-cell-main">{{ $l->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ fx_date($l->posted_on) }}</span>, <x-fx.money :cents="(int) $l->amount_cents" :currency="$cur" :signed="true" :quiet="true" /></div>@empty<span class="fx-cell-sub">No statement line: an accepted difference.</span>@endforelse
                 </td>
                 <td data-label="In your books">
-                    @foreach ($row['entries'] as $e)<span class="fx-cell-main">{{ $e->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ substr((string) $e->date, 0, 10) }}</span></div>@endforeach
+                    @foreach ($row['entries'] as $e)<span class="fx-cell-main">{{ $e->description }}</span><div class="fx-cell-sub"><span class="fx-date">{{ fx_date($e->date) }}</span></div>@endforeach
                 </td>
                 <td data-label="How"><x-fx.pill kind="plain">{{ ['auto' => 'Matched for you', 'manual' => 'By hand', 'rule' => 'By a rule', 'created' => 'Entry created', 'transfer' => 'Transfer', 'variance' => 'Difference accepted'][$m->method] ?? $m->method }}</x-fx.pill><div class="fx-cell-sub">{{ $m->reason }}</div></td>
                 @if ($isDraft && $canWork)
@@ -254,7 +254,7 @@
         <tbody>
         @foreach ($events as $event)
             <tr>
-                <td data-label="When"><span class="fx-date">{{ $event->created_at?->format('Y-m-d H:i') }}</span></td>
+                <td data-label="When"><span class="fx-date">{{ fx_date($event->created_at?->format('j M Y H:i')) }}</span></td>
                 <td data-label="Who">{{ $event->actor->name ?? 'System' }}</td>
                 <td data-label="What happened" class="is-lead">{{ ['started' => 'Started the reconciliation', 'matched' => 'Matched', 'matched_in_bulk' => 'Accepted several matches', 'unmatched' => 'Un-matched', 'adjustment' => 'Added an adjustment', 'completed' => 'Completed', 'reopened' => 'Reopened'][$event->event] ?? $event->event }}@if ($event->event === 'reopened' && ! empty($event->data['reason']))<div class="fx-cell-sub">{{ $event->data['reason'] }}</div>@endif</td>
             </tr>

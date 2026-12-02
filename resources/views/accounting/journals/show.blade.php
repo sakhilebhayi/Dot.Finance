@@ -26,7 +26,7 @@
     </header>
 
     <dl class="fx-kv fx-voucher__meta">
-        <div><dt>Date</dt><dd><span class="fx-figure">{{ $entry->entry_date->toDateString() }}</span> <span class="fx-sub">(<x-fx.gloss term="accounting_period">period</x-fx.gloss> {{ $entry->period?->label() }})</span></dd></div>
+        <div><dt>Date</dt><dd><span class="fx-figure">{{ fx_date($entry->entry_date) }}</span> <span class="fx-sub">(<x-fx.gloss term="accounting_period">period</x-fx.gloss> {{ $entry->period?->label() }})</span></dd></div>
         <div><dt>Memo</dt><dd>{{ $entry->memo }}</dd></div>
         <div>
             <dt>Source</dt>

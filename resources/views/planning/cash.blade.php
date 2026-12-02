@@ -27,7 +27,7 @@
     <p class="rp-lead"><x-fx.money :cents="$lowest['balance_cents']" :currency="$cur" :lead="true" :variance="$lowest['balance_cents'] < $buffer || $lowest['balance_cents'] < 0" /></p>
     <p>
         @if ($lowest['date'] === $base['today'] && $base['shortage'] === null) The balance is not projected to go lower than it is today.
-        @else Projected for {{ \Carbon\CarbonImmutable::parse($lowest['date'])->format('l j M Y') }}.@endif
+        @else Projected for {{ \Carbon\CarbonImmutable::parse($lowest['date'])->format('j M Y') }}.@endif
         @if ($base['shortage'])
             <strong>Projected shortage:</strong> the balance is projected to fall below {{ $buffer > 0 ? 'your buffer of '.\App\Support\Money::format($buffer, $cur) : 'zero' }} on {{ \Carbon\CarbonImmutable::parse($base['shortage']['date'])->format('j M Y') }}, to {{ \App\Support\Money::format($base['shortage']['balance_cents'], $cur) }}.
         @else No shortage is projected on what is known today.@endif

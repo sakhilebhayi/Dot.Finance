@@ -28,7 +28,7 @@
                 <td data-label="Account">{{ $rule->account?->name ?? '—' }}</td>
                 <td data-label="Amount" class="is-num"><x-fx.money :cents="$rule->type === 'income' ? $rule->amount_cents : -$rule->amount_cents" :currency="$rule->currency" :signed="true" /></td>
                 <td data-label="Repeats">{{ $rule->cadenceLabel() }}@if ($rule->end_date)<div class="fx-cell-sub">until {{ $rule->end_date->format('j M Y') }}</div>@endif</td>
-                <td data-label="Next" class="fx-date">{{ $rule->next_occurrence_date?->format('Y-m-d') ?? '—' }}</td>
+                <td data-label="Next" class="fx-date">{{ fx_date($rule->next_occurrence_date?->format('Y-m-d') ?? '—') }}</td>
                 <td data-label="Status">
                     @if ($status === 'active')<x-fx.pill icon="repeat">Active</x-fx.pill>
                     @elseif ($status === 'paused')<x-fx.pill icon="pause">Paused</x-fx.pill>

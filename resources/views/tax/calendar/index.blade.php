@@ -30,7 +30,7 @@
                 <tr>
                     <td data-label="What" class="is-lead"><a class="fx-link" href="{{ route('tax.calendar.show', $d) }}">{{ $d->label() }}</a>@if($d->adjustment_note)<span class="fx-cell-sub">{{ \Illuminate\Support\Str::limit($d->adjustment_note, 110) }}</span>@endif</td>
                     <td data-label="Period">{{ $d->periodText() }}</td>
-                    <td data-label="Due"><span class="fx-cellbody">{{ $d->due_date->format('D j M Y') }}@if($d->payment_due_date && ! $d->payment_due_date->equalTo($d->due_date))<span class="fx-cell-sub">payment outside eFiling {{ $d->payment_due_date->format('D j M') }}</span>@endif</span></td>
+                    <td data-label="Due"><span class="fx-cellbody">{{ $d->due_date->format('j M Y') }}@if($d->payment_due_date && ! $d->payment_due_date->equalTo($d->due_date))<span class="fx-cell-sub">payment outside eFiling {{ $d->payment_due_date->format('D j M') }}</span>@endif</span></td>
                     <td data-label="Status"><x-fx.pill :kind="$s === 'overdue' ? 'variance' : (in_array($s, ['submitted', 'paid'], true) ? 'ticked' : 'plain')">{{ ucfirst($s) }}</x-fx.pill></td>
                     <td data-label="How sure">{{ ucfirst($d->confidence) }}</td>
                 </tr>
@@ -43,7 +43,7 @@
     <x-fx.panel title="Public holidays used" meta="Derived from the Public Holidays Act, not from a published list">
         @if ($holidays->isEmpty())<p class="fx-hint">No holidays on record for the coming months.</p>@else
         <p class="fx-hint">{{ $holidays->first()->note }} {{ $holidays->every(fn ($h) => $h->verified) ? 'These are verified.' : 'They are NOT verified.' }}</p>
-        <ul class="fx-list">@foreach ($holidays as $h)<li>{{ $h->holiday_date->format('D j F Y') }}, {{ $h->name }}</li>@endforeach</ul>
+        <ul class="fx-list">@foreach ($holidays as $h)<li>{{ $h->holiday_date->format('j M Y') }}, {{ $h->name }}</li>@endforeach</ul>
         @endif
     </x-fx.panel>
     @include('tax._footer')
