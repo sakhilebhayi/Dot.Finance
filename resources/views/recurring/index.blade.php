@@ -5,6 +5,7 @@
 </x-fx.page-head>
 
 <x-fx.flash />
+<x-fx.paused-jobs command="finance:generate-recurring-transactions" what="Repeating income and expenses" class="mb-4" />
 
 <x-fx.panel flush>
     @if ($rules->count() > 0)

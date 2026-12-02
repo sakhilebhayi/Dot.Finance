@@ -2,6 +2,7 @@
 
 namespace App\Services\Sales;
 
+use App\Jobs\SendTrackedMail;
 use App\Mail\SalesReminderMail;
 use App\Models\Sales\SalesDocument;
 use App\Models\Sales\SalesPartyPref;
@@ -15,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Payment reminders on a schedule: N days before the due date, on it, and N days after. Safe to run any number of
@@ -165,20 +167,82 @@ final class Reminders
             return 'skipped_no_email';
         }
 
+        // EA-5 (E-04, E-05): the row says "queued" before anything is sent, and a job sends it (with retries). The page or the scheduler
+        // run no longer waits on the mail server, and a transient failure no longer loses the reminder.
+        $log->forceFill(['outcome' => 'queued', 'handled_at' => null])->save();
         try {
-            $creator = User::find($document->issued_by);
-            $url = $creator !== null ? $this->links->forDocument($document, $creator)['url'] : null;
-            Mail::to($party->email)->send(new SalesReminderMail($document, $stage, $offset, $owed, $profile->displayName() ?: 'Your supplier', $url, $this->manual->instructions($document), $profile->email));
+            SendTrackedMail::dispatch('reminder', $log->id, $context->ownerAttributes()['user_id'] ?? null, $context->ownerAttributes()['team_id'] ?? null);
         } catch (\Throwable $e) {
-            report($e);
-            $log->forceFill(['outcome' => 'failed', 'detail' => mb_substr($e->getMessage(), 0, 250), 'handled_at' => now()])->save();
-
-            return 'failed';
+            report($e); // a queue that runs jobs on the spot throws a failed send back here; the job has already marked the row failed
         }
 
-        $log->forceFill(['outcome' => 'handed_to_mailer', 'handled_at' => now()])->save();
-        SalesTrail::event($document, 'reminder_sent', null, ['stage' => $stage, 'offset_days' => $offset, 'state' => 'handed to the mailer']);
+        return $log->fresh()->outcome === 'failed' ? 'failed' : 'handed_to_mailer';
+    }
 
-        return 'handed_to_mailer';
+    /** Sends one queued reminder (called by SendTrackedMail inside the ledger). A mail error is thrown so the job retries it. */
+    public function deliver(int $logId): void
+    {
+        $log = SalesReminder::query()->whereKey($logId)->first();
+        if ($log === null || ! in_array($log->outcome, ['queued', 'failed'], true)) {
+            return; // already sent, or no longer ours
+        }
+
+        $document = SalesDocument::query()->with('party')->find($log->document_id);
+        $party = $document?->party;
+        if ($document === null || $party === null || blank($party->email) || $this->optedOut($party)) {
+            $log->forceFill(['outcome' => $party !== null && $this->optedOut($party) ? 'skipped_opt_out' : 'skipped_no_email', 'handled_at' => now()])->save();
+
+            return;
+        }
+
+        $owed = $this->engine->openBalance($document);
+        if ($owed <= 0) {
+            $log->forceFill(['outcome' => 'skipped_paid', 'handled_at' => now()])->save();
+
+            return;
+        }
+
+        $context = $document->ledgerContext();
+        $profile = $this->profiles->for($context);
+        $creator = User::find($document->issued_by);
+        $url = $creator !== null ? $this->links->forDocument($document, $creator)['url'] : null;
+
+        Mail::to($party->email)->send(new SalesReminderMail($document, $log->stage, (int) $log->offset_days, $owed, $profile->displayName() ?: 'Your supplier', $url, $this->manual->instructions($document), $profile->email, $this->unsubscribeUrl($party)));
+
+        $log->forceFill(['outcome' => 'handed_to_mailer', 'detail' => null, 'handled_at' => now()])->save();
+        SalesTrail::event($document, 'reminder_sent', null, ['stage' => $log->stage, 'offset_days' => $log->offset_days, 'state' => 'handed to the mailer']);
+    }
+
+    /** The retries are used up: the row is failed, with a plain reason (never the mail server's own text, E-09). */
+    public function markFailed(int $logId, \Throwable $e): void
+    {
+        report($e);
+        SalesReminder::query()->whereKey($logId)->update(['outcome' => 'failed', 'detail' => 'The mail server did not accept it ('.class_basename($e).'). It will be tried again by finance:mail:retry.', 'handled_at' => now()]);
+    }
+
+    /** Puts reminders that failed in the last few days back in the queue, once the cause is fixed. @return int how many */
+    public function retryFailed(int $days = 3): int
+    {
+        $count = 0;
+        foreach (LedgerContext::owningRowsIn('sales_reminders') as $context) {
+            LedgerContext::run($context, function () use ($context, $days, &$count) {
+                $rows = SalesReminder::query()->forContext($context)->where('outcome', 'failed')->where('handled_at', '>=', now()->subDays($days))->get();
+                foreach ($rows as $row) {
+                    $row->forceFill(['outcome' => 'queued'])->save();
+                    SendTrackedMail::dispatch('reminder', $row->id, $context->ownerAttributes()['user_id'] ?? null, $context->ownerAttributes()['team_id'] ?? null);
+                    $count++;
+                }
+            });
+        }
+
+        return $count;
+    }
+
+    /** A signed link that stops reminders to this customer (E-08). */
+    public function unsubscribeUrl(Party $party): string
+    {
+        $owner = $party->ledgerContext()->ownerAttributes();
+
+        return URL::signedRoute('reminders.unsubscribe', ['party' => $party->id, 'u' => $owner['user_id'], 't' => $owner['team_id']]);
     }
 }

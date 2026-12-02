@@ -3,6 +3,7 @@
 namespace App\Services\Intelligence;
 
 use App\Enums\Capability;
+use App\Jobs\SendTrackedMail;
 use App\Mail\FinanceNotificationMail;
 use App\Models\Intelligence\FinanceNotification;
 use App\Models\Intelligence\NotificationPreference;
@@ -81,12 +82,13 @@ final class FinanceNotifier
         }
 
         if ($prefs['email'] && config('intelligence.notifications.email_enabled')) {
+            // EA-5 (E-04, E-05): queued, not sent inside this run. The row stays "none" (waiting) until the job marks it sent or failed
+            // (the table's check allows none, sent, failed and skipped), and a failed job's retries are tracked by the job itself.
             try {
-                Mail::to($recipient->email)->send(new FinanceNotificationMail($note, $context->label()));
-                $note->forceFill(['emailed_at' => now(), 'email_status' => 'sent'])->save();
+                SendTrackedMail::dispatch('notification', $note->id, $context->ownerAttributes()['user_id'] ?? null, $context->ownerAttributes()['team_id'] ?? null);
             } catch (\Throwable $e) {
-                Log::warning('Notification e-mail failed.', ['error' => class_basename($e)]);
-                $note->forceFill(['email_status' => 'failed'])->save();
+                // A queue that runs jobs on the spot throws a failed send back here; the job has already marked the row failed.
+                report($e);
             }
         } else {
             $note->forceFill(['email_status' => 'skipped'])->save();
@@ -105,5 +107,49 @@ final class FinanceNotifier
         if ($note->read_at === null) {
             $note->forceFill(['read_at' => now()])->save();
         }
+    }
+
+    /** Sends one queued notification email (called by SendTrackedMail inside the ledger). A mail error is thrown so the job retries. */
+    public function deliverMail(int $noteId): void
+    {
+        $note = FinanceNotification::query()->whereKey($noteId)->first();
+        if ($note === null || ! in_array($note->email_status, ['none', 'failed'], true)) {
+            return;
+        }
+
+        $recipient = User::find($note->recipient_id);
+        if ($recipient === null || blank($recipient->email)) {
+            $note->forceFill(['email_status' => 'skipped'])->save();
+
+            return;
+        }
+
+        $context = $note->ledgerContext();
+        Mail::to($recipient->email)->send(new FinanceNotificationMail($note, $context->label()));
+        $note->forceFill(['emailed_at' => now(), 'email_status' => 'sent'])->save();
+    }
+
+    public function markMailFailed(int $noteId, \Throwable $e): void
+    {
+        Log::warning('Notification e-mail failed.', ['error' => class_basename($e)]);
+        FinanceNotification::query()->whereKey($noteId)->update(['email_status' => 'failed']);
+    }
+
+    /** Puts notification emails that failed in the last few days back in the queue. @return int how many */
+    public function retryFailed(int $days = 3): int
+    {
+        $count = 0;
+        foreach (LedgerContext::owningRowsIn('finance_notifications') as $context) {
+            LedgerContext::run($context, function () use ($context, $days, &$count) {
+                $rows = FinanceNotification::query()->forContext($context)->where('email_status', 'failed')->where('updated_at', '>=', now()->subDays($days))->get();
+                foreach ($rows as $row) {
+                    $row->forceFill(['email_status' => 'none'])->save();
+                    SendTrackedMail::dispatch('notification', $row->id, $context->ownerAttributes()['user_id'] ?? null, $context->ownerAttributes()['team_id'] ?? null);
+                    $count++;
+                }
+            });
+        }
+
+        return $count;
     }
 }

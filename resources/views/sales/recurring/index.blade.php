@@ -5,6 +5,7 @@
 </x-fx.page-head>
 @include('sales._tabs')
 <x-fx.flash />
+<x-fx.paused-jobs command="sales:run-recurring" what="Repeating invoices" class="mb-4" />
 <x-fx.panel flush>
 @if ($templates->isNotEmpty())
 <x-fx.table caption="Repeating invoice templates">
