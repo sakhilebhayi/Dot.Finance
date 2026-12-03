@@ -187,8 +187,8 @@ final class Reminders
             return; // already sent, or no longer ours
         }
 
-        $document = SalesDocument::query()->with('party')->find($log->document_id);
-        $party = $document?->party;
+        $document = SalesDocument::query()->find($log->document_id);
+        $party = $document !== null ? Party::query()->find($document->party_id) : null;
         if ($document === null || $party === null || blank($party->email) || $this->optedOut($party)) {
             $log->forceFill(['outcome' => $party !== null && $this->optedOut($party) ? 'skipped_opt_out' : 'skipped_no_email', 'handled_at' => now()])->save();
 
