@@ -95,6 +95,7 @@ class LedgerScopeGuardTest extends TestCase
             'Services/Bank/ReconciliationService.php' => 'releases or locks the rows of one session (ids read through the scoped session and its matches)',
             'Services/Bank/ReconciliationReport.php' => 'counts the rows of one session by match id',
             'Services/Bank/ReconciliationBalances.php' => 'journal balance of one cash account with an explicit owner condition',
+            'Services/Privacy/PersonalDataExport.php' => 'the person\'s own export reads every table that carries their id (about sixty), generically, so a table added later is included without a scoped model per table; company rows are excluded (team_id is null only)',
             'Services/Bank/ExceptionClassifier.php' => 'reads held lines of the session account and of the ledger\'s other accounts (ids from scoped Account queries)',
             'Services/Bank/LineActions.php' => 'bumps the use counter of one bank rule already loaded through a scoped model',
             'Http/Controllers/Bank/StatementController.php' => 'existence checks on the lines of one statement the route already bound through the scope',
