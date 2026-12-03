@@ -201,18 +201,27 @@ final class DeadlineGenerator
 
     private function itr12(TaxProfile $p, RuleSession $rules, CarbonImmutable $asOf, callable $emit, array &$result): void
     {
-        $rule = $rules->find('itr12.filing_season', $asOf, '2026');
-        if ($rule === null) {
-            $result['skipped'][] = 'ITR12: no filing-season dates are on record.';
-
-            return;
+        // EA-8 (M-06): the filing season is looked up for each tax year around today (the one that has just ended, the current one and the next),
+        // not for one year written into the code. A season whose dates SARS has announced and a practitioner has loaded as a rule is picked up
+        // with no code change; a year with no rule on record is skipped and said so.
+        $found = 0;
+        foreach ([$asOf->year - 1, $asOf->year, $asOf->year + 1] as $year) {
+            $rule = $rules->find('itr12.filing_season', $asOf, (string) $year);
+            if ($rule === null) {
+                continue;
+            }
+            $found++;
+            $spec = $rule->json();
+            $provisionalLike = $p->provisional_taxpayer || $p->legal_entity === 'trust';
+            $base = CarbonImmutable::parse($provisionalLike ? $spec['provisional_and_trusts_due'] : $spec['non_provisional_due']);
+            $end = CarbonImmutable::parse($spec['tax_year_end']);
+            $due = new DueDate($base, $base, null, ['SARS announces the filing season each year; this is the season for the tax year ending '.$end->format('j F Y').'.'], $rule->confidence);
+            $emit('itr12', $end->subYear()->addDay(), $end, 'Personal return for the tax year ending '.$end->format('j F Y'), $due, $rules);
         }
-        $spec = $rule->json();
-        $provisionalLike = $p->provisional_taxpayer || $p->legal_entity === 'trust';
-        $base = CarbonImmutable::parse($provisionalLike ? $spec['provisional_and_trusts_due'] : $spec['non_provisional_due']);
-        $end = CarbonImmutable::parse($spec['tax_year_end']);
-        $due = new DueDate($base, $base, null, ['SARS announces the filing season each year; this is the 2026 season.'], $rule->confidence);
-        $emit('itr12', $end->subYear()->addDay(), $end, 'Personal return for the tax year ending '.$end->format('j F Y'), $due, $rules);
+
+        if ($found === 0) {
+            $result['skipped'][] = 'ITR12: no filing-season dates are on record for this year or the next.';
+        }
     }
 
     private function coida(RuleSession $rules, DueDates $dueDates, CarbonImmutable $asOf, callable $emit, array &$result): void
@@ -225,7 +234,7 @@ final class DeadlineGenerator
                 return;
             }
             [$m, $d] = array_map('intval', explode('-', $rule->json()['window_end_md']));
-            $due = $dueDates->fixed(CarbonImmutable::create($y, $m, $d), $rule->confidence, 'The window repeats the 2026 one; the Compensation Fund announces each year\'s. A reminder only: COIDA is not a SARS tax.');
+            $due = $dueDates->fixed(CarbonImmutable::create($y, $m, $d), $rule->confidence, 'The window repeats the latest one on record; the Compensation Fund announces each year\'s. A reminder only: COIDA is not a SARS tax.');
             $emit('coida_roe', CarbonImmutable::create($y - 1, 3, 1), CarbonImmutable::create($y, 2, 1)->endOfMonth()->startOfDay(), "Return of earnings for the year ending February {$y}", $due, $rules);
         }
     }

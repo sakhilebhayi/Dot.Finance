@@ -26,6 +26,22 @@ enum ApprovalSubject: string
         };
     }
 
+    /**
+     * Whether the product actually stops the action until it is approved. A manual journal and a period close are posted and closed directly by
+     * the person with the capability; a policy for them would be a promise nothing keeps (EA-9, S-2), so none can be created. Their own gate is
+     * the capability itself (PostJournal, ClosePeriod), held only by the roles that should have it.
+     */
+    public function enforced(): bool
+    {
+        return ! in_array($this, [self::Journal, self::PeriodClose], true);
+    }
+
+    /** @return list<self> the kinds a policy can be written for */
+    public static function enforcedCases(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $s) => $s->enforced()));
+    }
+
     public function plural(): string
     {
         return match ($this) {

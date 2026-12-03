@@ -178,7 +178,9 @@ final class Money
             throw new InvalidArgumentException("Unknown number format: {$locale}");
         }
 
-        $value = trim($raw);
+        // EA-9 (F-1): a minus drawn as a Unicode dash (the true minus sign, an en or em dash, a hyphen variant, a fullwidth minus) is a minus. The
+        // currency clean-up below used to throw it away as stray text, so a debit of "−100.00" was read as a credit of 100.00.
+        $value = preg_replace('/[\x{2010}-\x{2015}\x{2212}\x{FE58}\x{FE63}\x{FF0D}]/u', '-', trim($raw)) ?? trim($raw);
         $negative = false;
 
         if (preg_match('/^\((.*)\)$/u', $value, $m) === 1) {

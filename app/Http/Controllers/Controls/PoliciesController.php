@@ -25,8 +25,8 @@ class PoliciesController extends ControlsBaseController
 
         return view('controls.policies', [
             'policies' => ApprovalPolicy::query()->orderBy('subject_type')->orderBy('id')->get(),
-            'presets' => ApprovalPresets::all(),
-            'subjects' => ApprovalSubject::cases(),
+            'presets' => array_filter(ApprovalPresets::all(), fn (array $p) => $p['subject']->enforced()),
+            'subjects' => ApprovalSubject::enforcedCases(),
             'roles' => FinanceRole::cases(),
             'currency' => Account::query()->orderBy('id')->value('currency') ?? 'ZAR',
             'canManage' => $this->authorizeAny(Capability::ViewFinance)->can(Capability::ManageApprovals),

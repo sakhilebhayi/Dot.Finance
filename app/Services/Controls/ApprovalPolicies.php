@@ -75,6 +75,9 @@ final class ApprovalPolicies
     {
         $this->authorise($actor, $context);
         $preset = ApprovalPresets::all()[$key] ?? throw new ControlsViolation('invalid', 'Unknown preset.');
+        if (! $preset['subject']->enforced()) {
+            throw new ControlsViolation('invalid', 'That preset is not available: the action it names is not held back for approval. Limit who holds the right instead.');
+        }
 
         $threshold = $preset['takes_amount'] ? ($thresholdCents ?? $preset['default_cents']) : null;
         $currency = $preset['takes_amount'] ? ($currency ?? 'ZAR') : null;
@@ -114,6 +117,9 @@ final class ApprovalPolicies
     private function attributes(array $data): array
     {
         $subject = ApprovalSubject::tryFrom((string) ($data['subject_type'] ?? '')) ?? throw new ControlsViolation('invalid', 'Choose what the policy covers.');
+        if (! $subject->enforced()) {
+            throw new ControlsViolation('invalid', $subject->label().' cannot have an approval policy: it is posted directly by the person who holds the right to, and a policy would not stop it. Limit who holds that right instead.');
+        }
         $capability = Capability::tryFrom((string) ($data['approver_capability'] ?? '')) ?? $subject->defaultCapability();
 
         if (! in_array($capability, ApprovalSubject::approverCapabilities(), true)) {

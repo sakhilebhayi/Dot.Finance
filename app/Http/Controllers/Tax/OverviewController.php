@@ -7,12 +7,13 @@ use App\Models\Tax\TaxCorrespondence;
 use App\Models\Tax\TaxDeadline;
 use App\Services\Tax\ObligationEngine;
 use App\Services\Tax\TaxReminder;
+use App\Services\Tax\TaxRuleWatch;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 
 class OverviewController extends TaxController
 {
-    public function __invoke(ObligationEngine $engine, TaxReminder $reminders): View
+    public function __invoke(ObligationEngine $engine, TaxReminder $reminders, TaxRuleWatch $watch): View
     {
         $this->access();
         $ctx = $this->ctx();
@@ -29,6 +30,7 @@ class OverviewController extends TaxController
             'correspondence' => TaxCorrespondence::query()->forContext($ctx)->where('status', 'open')->orderBy('response_due_on')->limit(5)->get(),
             'undelivered' => $reminders->undelivered($ctx)->count(),
             'canManage' => $this->can(Capability::ManageTax),
+            'ruleWatch' => $watch->expiring($today),
         ]);
     }
 }
