@@ -36,6 +36,26 @@ final class Reminders
         private readonly SalesProfiles $profiles,
     ) {}
 
+    /** How many days late an overdue reminder may still be sent for the day it was due to go out. */
+    public const CATCH_UP_DAYS = 2;
+
+    /**
+     * A reminder day missed within the catch-up window: [stage, the reminder day's offset], else [null, 0].
+     *
+     * @param  list<int>  $after
+     * @return array{0: ?string, 1: int}
+     */
+    private function caughtUp(int $delta, array $after): array
+    {
+        for ($k = 1; $k <= self::CATCH_UP_DAYS; $k++) {
+            if ($delta - $k > 0 && in_array($delta - $k, $after, true)) {
+                return ['after_due', $delta - $k];
+            }
+        }
+
+        return [null, 0];
+    }
+
     /** Every ledger that has switched reminders on. @return array<string, array<string, int>> ledger key => counts */
     public function runAll(?CarbonImmutable $today = null): array
     {
@@ -63,10 +83,14 @@ final class Reminders
 
             // Only an invoice due today, $before days from now, or a reminder-day ago can be sent a reminder today: the query asks
             // for exactly those due dates instead of reading every open invoice.
+            // EA-9 (E-1): an overdue reminder whose day was missed (the scheduler paused, the host down) is still sent within CATCH_UP_DAYS: the
+            // log's unique key means it goes once, and the email states the days actually late. Before-due and on-due notices are not caught up:
+            // a later overdue notice covers them.
             $dueDates = array_values(array_unique(array_merge(
                 [$today->toDateString()],
                 $before > 0 ? [$today->addDays($before)->toDateString()] : [],
                 array_map(fn (int $d) => $today->subDays($d)->toDateString(), $after),
+                collect($after)->flatMap(fn (int $d) => array_map(fn (int $k) => $today->subDays($d + $k)->toDateString(), range(1, self::CATCH_UP_DAYS)))->all(),
             )));
             $documents = SalesDocument::query()->forContext($context)->open()->whereIn('due_date', $dueDates)->with('party')->lazyById(500);
 
@@ -76,7 +100,7 @@ final class Reminders
                     $delta === 0 => ['on_due', 0],
                     $before > 0 && $delta === -$before => ['before_due', $before],
                     $delta > 0 && in_array($delta, $after, true) => ['after_due', $delta],
-                    default => [null, 0],
+                    default => $this->caughtUp($delta, $after),
                 };
                 if ($stage === null) {
                     continue;
@@ -207,7 +231,9 @@ final class Reminders
         $creator = User::find($document->issued_by);
         $url = $creator !== null ? $this->links->forDocument($document, $creator)['url'] : null;
 
-        Mail::to($party->email)->send(new SalesReminderMail($document, $log->stage, (int) $log->offset_days, $owed, $profile->displayName() ?: 'Your supplier', $url, $this->manual->instructions($document), $profile->email, $this->unsubscribeUrl($party)));
+        $late = $log->stage === 'after_due' && $document->due_date !== null ? max((int) $log->offset_days, (int) CarbonImmutable::parse($document->due_date->toDateString())->diffInDays(CarbonImmutable::today(), false)) : (int) $log->offset_days;
+
+        Mail::to($party->email)->send(new SalesReminderMail($document, $log->stage, $late, $owed, $profile->displayName() ?: 'Your supplier', $url, $this->manual->instructions($document), $profile->email, $this->unsubscribeUrl($party)));
 
         $log->forceFill(['outcome' => 'handed_to_mailer', 'detail' => null, 'handled_at' => now()])->save();
         SalesTrail::event($document, 'reminder_sent', null, ['stage' => $log->stage, 'offset_days' => $log->offset_days, 'state' => 'handed to the mailer']);
@@ -217,7 +243,7 @@ final class Reminders
     public function markFailed(int $logId, \Throwable $e): void
     {
         report($e);
-        SalesReminder::query()->whereKey($logId)->update(['outcome' => 'failed', 'detail' => 'The mail server did not accept it ('.class_basename($e).'). It will be tried again by finance:mail:retry.', 'handled_at' => now()]);
+        SalesReminder::query()->whereKey($logId)->update(['outcome' => 'failed', 'detail' => 'The mail server did not accept it ('.class_basename($e).'). It is tried again when the schedule runs finance:mail:retry, or send the reminder again from the invoice.', 'handled_at' => now()]);
     }
 
     /** Puts reminders that failed in the last few days back in the queue, once the cause is fixed. @return int how many */

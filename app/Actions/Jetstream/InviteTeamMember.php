@@ -6,7 +6,6 @@ use App\Models\Team;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -31,22 +30,22 @@ class InviteTeamMember implements InvitesTeamMembers
 
         InvitingTeamMember::dispatch($team, $email, $role);
 
-        // EA-5 (E-07): the invitation row and its email are one step. If the mail cannot be sent the row is rolled back and the person is told,
-        // instead of a 500 and an invitation nobody received.
-        DB::transaction(function () use ($team, $email, $role): void {
-            $invitation = $team->teamInvitations()->create([
-                'email' => $email,
-                'role' => $role,
-            ]);
+        // EA-5 (E-07), EA-9 (E-3): the invitation row is saved first and committed, then the email is sent OUTSIDE the transaction (an SMTP wait
+        // inside one holds SQLite's write lock). If the mail cannot be sent the row is removed again and the person is told, instead of a 500 and
+        // an invitation nobody received.
+        $invitation = $team->teamInvitations()->create([
+            'email' => $email,
+            'role' => $role,
+        ]);
 
-            try {
-                Mail::to($email)->send(new TeamInvitation($invitation));
-            } catch (\Throwable $e) {
-                report($e);
+        try {
+            Mail::to($email)->send(new TeamInvitation($invitation));
+        } catch (\Throwable $e) {
+            report($e);
+            $invitation->delete();
 
-                throw ValidationException::withMessages(['email' => __('The invitation could not be sent just now. Nothing was saved; try again in a few minutes.')]);
-            }
-        });
+            throw ValidationException::withMessages(['email' => __('The invitation could not be sent just now. Nothing was saved; try again in a few minutes.')]);
+        }
     }
 
     /**

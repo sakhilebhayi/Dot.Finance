@@ -174,5 +174,5 @@ require __DIR__.'/tax.php';
 // --- end tax ---
 
 // --- tax ---
-require __DIR__.'/tax.php';
+
 // --- end tax ---

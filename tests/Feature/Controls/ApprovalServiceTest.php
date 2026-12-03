@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controls;
 
+use App\Enums\ApprovalSubject;
 use App\Enums\FinanceRole;
 use App\Events\ApprovalDecided;
 use App\Exceptions\Controls\ControlsViolation;
@@ -77,12 +78,29 @@ class ApprovalServiceTest extends TestCase
 
     public function test_a_policy_without_a_threshold_covers_every_amount_and_an_inactive_one_covers_none(): void
     {
-        $policy = app(ApprovalPolicies::class)->create($this->people['owner'], $this->ctx(), ['subject_type' => 'journal']);
-        $this->assertTrue(ApprovalService::requiresApproval('journal', 1, 'ZAR', $this->ctx()));
-        $this->assertTrue(ApprovalService::requiresApproval('journal', 0, null, $this->ctx()));
+        $policy = app(ApprovalPolicies::class)->create($this->people['owner'], $this->ctx(), ['subject_type' => 'payment']);
+        $this->assertTrue(ApprovalService::requiresApproval('payment', 1, 'ZAR', $this->ctx()));
+        $this->assertTrue(ApprovalService::requiresApproval('payment', 0, null, $this->ctx()));
 
         app(ApprovalPolicies::class)->update($this->people['owner'], $this->ctx(), $policy, ['is_active' => false]);
-        $this->assertFalse(ApprovalService::requiresApproval('journal', 1, 'ZAR', $this->ctx()));
+        $this->assertFalse(ApprovalService::requiresApproval('payment', 1, 'ZAR', $this->ctx()));
+    }
+
+    public function test_a_policy_cannot_be_written_for_an_action_the_product_does_not_hold_back(): void
+    {
+        // EA-9 (S-2): a manual journal and a period close are posted directly, so a policy for them would be a promise nothing keeps.
+        foreach (['journal', 'period_close'] as $kind) {
+            try {
+                app(ApprovalPolicies::class)->create($this->people['owner'], $this->ctx(), ['subject_type' => $kind]);
+                $this->fail("a {$kind} policy must be refused");
+            } catch (ControlsViolation $e) {
+                $this->assertStringContainsString('cannot have an approval policy', $e->getMessage());
+            }
+        }
+
+        $this->assertFalse(ApprovalSubject::Journal->enforced());
+        $this->assertTrue(ApprovalSubject::Bill->enforced());
+        $this->assertNotContains(ApprovalSubject::PeriodClose, ApprovalSubject::enforcedCases());
     }
 
     public function test_the_gate_is_confined_to_the_ledger_and_refuses_to_guess_without_one(): void

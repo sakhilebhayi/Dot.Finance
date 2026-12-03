@@ -13,6 +13,9 @@
             <div class="fx-line__main">
                 <p class="fx-line__title">{{ $policy->name }} @unless ($policy->is_active) <x-fx.pill kind="plain" icon="pause">off</x-fx.pill> @else <x-fx.pill kind="plain" icon="shield-check">on</x-fx.pill> @endunless</p>
                 <p class="fx-line__sub">{{ $policy->summary() }}@if ($policy->allow_self_approval) Self-approval allowed while the ledger has one member. @endif</p>
+                @unless ($policy->subject_type->enforced())
+                    <p class="fx-line__sub" role="note"><strong>Not enforced.</strong> This action is posted directly by the person who holds the right to, so this policy does not stop it. Limit who holds the right in Roles, then remove this policy.</p>
+                @endunless
             </div>
             @if ($canManage)
             <div class="fx-line__side">

@@ -135,7 +135,7 @@
             @if ($d->written_off_cents)<x-fx.statement-row label="Written off"><x-fx.money :cents="-$d->written_off_cents" :currency="$ccy" /></x-fx.statement-row>@endif
             <x-fx.statement-row label="Owing" kind="total"><x-fx.money :cents="$owing" :currency="$ccy" :variance="$owing > 0 && $d->isOverdue()" /></x-fx.statement-row>
         </x-fx.statement>
-        @if ($d->isOverdue())<p class="sx-hint sx-hint--variance">{{ (int) $d->due_date->diffInDays(now()) }} days past the due date.</p>@endif
+        @if ($d->isOverdue())<p class="sx-hint sx-hint--variance">{{ ($late = (int) $d->due_date->diffInDays(now())) }} {{ $late === 1 ? 'day' : 'days' }} past the due date.</p>@endif
         @if ($owing > 0 && $canPay)<div class="sx-cta"><x-fx.button variant="primary" icon="hand-coins" :href="route('sales.payments.create', ['document' => $d->id])">Record a payment</x-fx.button></div>@endif
     </x-fx.panel>
     @endif

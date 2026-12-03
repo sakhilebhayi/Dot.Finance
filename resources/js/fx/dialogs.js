@@ -40,7 +40,8 @@ if (confirmDialog && typeof confirmDialog.showModal === 'function') {
         message.textContent = form.dataset.fxConfirm;
         go.textContent = form.dataset.fxConfirmLabel || 'Confirm';
         confirmDialog.showModal();
-        go.focus();
+        // EA-9 (A-2): the safe choice has focus, so Enter twice cancels. The destructive button is one Tab away.
+        (confirmDialog.querySelector('[data-fx-dialog-close]') || go).focus();
     });
 
     go.addEventListener('click', () => {

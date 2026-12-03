@@ -8,7 +8,7 @@
 
 <br />
 
-![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white) ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white) ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-production-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
 <br /><br />
 
@@ -35,7 +35,7 @@ Every ledger row (accounts, categories, budgets, transactions, recurring rules, 
 
 A database rule enforces "exactly one of the two" on every ledger table, and the models enforce the same plus: a row never moves to another owner; a transaction takes the context of its account; a category or budget may only be used with records of its own context; a transfer's two accounts must be in one context. Every write path (controllers, CSV import, the recurring scheduler, transfers) goes through those checks.
 
-**The active context.** A switcher in the app shell lists *Personal* and every company you belong to. The choice is kept in your session, and `?context=personal` or `?context=<company team id>` opens a page in a given ledger (a deep link). It is always validated against what you belong to: a company you are not in is a 404, and a stale choice (you were removed from that company) falls back to your personal ledger with a note. Dashboard, transactions, reports, forecast, reconciliation, weekly summaries, CSV import and the audit page all show the active ledger only.
+**The active context.** A switcher in the app shell lists *Personal* and every company you belong to. The choice is kept in your session. A link cannot switch it: `?context=` is deliberately ignored, so a pasted or phished link can never open a page in another ledger; use the switcher. It is always validated against what you belong to: a company you are not in is a 404, and a stale choice (you were removed from that company) falls back to your personal ledger with a note. Dashboard, transactions, reports, forecast, reconciliation, weekly summaries, CSV import and the audit page all show the active ledger only.
 
 **Fail closed.** One scope class, `LedgerContextScope`, confines every ledger query. With no signed-in person, no context, or a company the person is not in, it returns no rows. Console commands, the scheduler and queued jobs have no signed-in person, so they name a context on purpose:
 
@@ -132,7 +132,7 @@ Page markup opts in through a few classes defined in the layout: `page-pad` (pag
 | Framework | Laravel 13 |
 | Language | PHP 8.3+ (developed on 8.5) |
 | Frontend | Blade, Alpine.js 3, Tailwind CSS (Jetstream's navigation menu uses Livewire 3) |
-| Database | PostgreSQL (shared across the Dot Ecosystem); tests run on SQLite |
+| Database | **SQLite in production** (WAL, one file); PostgreSQL is the second engine the code and CI support (the suite runs on both) |
 | Auth | Laravel Jetstream + Sanctum (also used for ecosystem SSO) |
 
 ## Quick Start
@@ -148,7 +148,7 @@ php artisan migrate
 php artisan serve
 ```
 
-> **Ecosystem SSO:** point `DB_*` at the shared Dot Ecosystem PostgreSQL instance. Users authenticated elsewhere in the ecosystem gain access here via a Sanctum handoff token at `/auth/ecosystem`.
+> **Ecosystem SSO:** Users authenticated elsewhere in the ecosystem gain access here via a Sanctum handoff token at `/auth/ecosystem`.
 
 ## Upgrading an existing install
 

@@ -9,13 +9,13 @@
 
     {{-- EA-8 (M-06): tax tables going out of date are said out loud, before a calculation stops. --}}
     @if (! empty($ruleWatch))
-        <div class="fx-alert" role="status">
+        <div class="fx-alert" role="status" style="min-width:0">
             <x-fx.icon name="clock" />
-            <div>
+            <div style="min-width:0">
                 <p><strong>Some tax tables end soon and nothing takes over yet.</strong> Calculations that need them will stop at the end date until the next tables are loaded. @if ($canManage)Ask your tax practitioner to confirm next year's tables; they are added as data, not code.@endif</p>
                 <ul>
                     @foreach (array_slice($ruleWatch, 0, 6) as $w)
-                        <li>{{ $w['key'] }}@if ($w['qualifier'] !== '') [{{ $w['qualifier'] }}]@endif: valid to {{ \Carbon\CarbonImmutable::parse($w['valid_to'])->format('j F Y') }} ({{ $w['days_left'] < 0 ? 'ended' : $w['days_left'].' days left' }})</li>
+                        <li style="overflow-wrap:anywhere">{{ $w['label'] }}@if ($w['qualifier'] !== '') [{{ $w['qualifier'] }}]@endif: valid to {{ \Carbon\CarbonImmutable::parse($w['valid_to'])->format('j F Y') }} ({{ $w['days_left'] < 0 ? 'ended' : $w['days_left'].' days left' }})</li>
                     @endforeach
                 </ul>
             </div>

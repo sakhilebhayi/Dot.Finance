@@ -116,16 +116,21 @@ final class NotificationRules
             return 0;
         }
 
-        $total = array_sum(array_column($overdue, 'open_cents'));
-        $currency = $overdue[0]['currency'];
+        // EA-9 (E-2): amounts in different currencies are never added together. Each currency is totalled on its own and the message lists them.
+        $byCurrency = [];
+        foreach ($overdue as $row) {
+            $byCurrency[$row['currency']] = ($byCurrency[$row['currency']] ?? 0) + (int) $row['open_cents'];
+        }
+        ksort($byCurrency);
+        $amounts = implode(' and ', array_map(fn (string $cur, int $cents) => Money::format($cents, $cur), array_keys($byCurrency), $byCurrency));
         $week = $asOf->format('o-\WW');
         $sent = 0;
 
         foreach ($this->notifier->recipientsWith($context, Capability::IssueInvoice) as $user) {
             $note = $this->notifier->send(
                 $context, $user, 'overdue_summary',
-                count($overdue).' overdue '.(count($overdue) === 1 ? 'invoice' : 'invoices').', '.Money::format($total, $currency),
-                'This week '.count($overdue).' '.(count($overdue) === 1 ? 'invoice is' : 'invoices are').' past due, '.Money::format($total, $currency).' in all.',
+                count($overdue).' overdue '.(count($overdue) === 1 ? 'invoice' : 'invoices').', '.$amounts,
+                'This week '.count($overdue).' '.(count($overdue) === 1 ? 'invoice is' : 'invoices are').' past due, '.$amounts.(count($byCurrency) > 1 ? ' (each currency on its own)' : ' in all').'.',
                 fx_route(['sales.invoices.index', 'invoices.index']),
                 'overdue:'.$week,
                 'warning',

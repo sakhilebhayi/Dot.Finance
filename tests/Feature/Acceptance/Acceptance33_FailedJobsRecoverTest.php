@@ -3,6 +3,7 @@
 namespace Tests\Feature\Acceptance;
 
 use App\Jobs\Reporting\GenerateReportExport;
+use App\Mail\SalesReminderMail;
 use App\Models\Accounting\JournalEntry;
 use App\Models\Accounting\JournalLine;
 use App\Models\Intelligence\FinanceNotification;
@@ -208,6 +209,26 @@ class Acceptance33_FailedJobsRecoverTest extends AcceptanceCase
         $this->assertSame(0, $second['created']);
         $bills = Bill::query()->forContext($this->ledger)->orderBy('bill_date')->get();
         $this->assertSame(['2026-09-01', '2026-10-01', '2026-11-01'], $bills->map(fn ($b) => $b->bill_date->toDateString())->all(), 'one per period, no gap, no duplicate');
+    }
+
+    public function test_an_overdue_reminder_whose_day_was_missed_is_still_sent_once_within_the_catch_up_window(): void
+    {
+        // EA-9 (E-1): the scheduler did not run on day 7 after the due date. Two days later the 7-day reminder still goes, once, and says how late the invoice really is.
+        $invoice = $this->issueInvoice($this->acme, [['description' => 'Job', 'quantity' => '1', 'unit_cents' => 100_000, 'tax_code' => 'ZA_VAT_STD']], '2026-11-01');
+        $dueOn = CarbonImmutable::parse($invoice->due_date->toDateString());
+        Mail::fake();
+
+        $missed = $dueOn->addDays(7 + Reminders::CATCH_UP_DAYS);
+        $first = LedgerContext::run($this->ledger, fn () => app(Reminders::class)->runFor($this->ledger, $missed));
+        $this->assertSame(1, $first['handed_to_mailer'], 'caught up');
+
+        $again = LedgerContext::run($this->ledger, fn () => app(Reminders::class)->runFor($this->ledger, $missed->addDay()));
+        $this->assertSame(0, $again['handed_to_mailer'], 'once only: the log row is the guard');
+
+        $tooLate = LedgerContext::run($this->ledger, fn () => app(Reminders::class)->runFor($this->ledger, $dueOn->addDays(7 + Reminders::CATCH_UP_DAYS + 1)));
+        $this->assertSame(0, $tooLate['handed_to_mailer'], 'past the window nothing is invented');
+
+        Mail::assertSent(SalesReminderMail::class, fn ($m) => $m->offsetDays >= 7);
     }
 
     public function test_a_reminder_run_whose_mail_server_is_down_logs_the_failure_and_never_mails_twice(): void

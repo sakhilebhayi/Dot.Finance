@@ -29,7 +29,7 @@ class SalesReminderMail extends Mailable
         $subject = match ($this->stage) {
             'before_due' => 'Invoice '.$this->document->number.' falls due on '.$this->document->due_date->format('j M Y'),
             'on_due' => 'Invoice '.$this->document->number.' is due today',
-            default => 'Invoice '.$this->document->number.' is '.$this->offsetDays.' days past due',
+            default => 'Invoice '.$this->document->number.' is '.$this->offsetDays.($this->offsetDays === 1 ? ' day' : ' days').' past due',
         };
 
         return new Envelope(subject: $subject.' ('.$this->businessName.')', replyTo: $this->replyToAddress ? [new Address($this->replyToAddress)] : []);

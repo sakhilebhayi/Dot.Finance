@@ -19,7 +19,7 @@ final class TaxRuleWatch
     public const WARN_DAYS = 120;
 
     /**
-     * @return list<array{kind: string, key: string, qualifier: string, valid_to: string, days_left: int, state: string}> soonest first
+     * @return list<array{kind: string, key: string, label: string, qualifier: string, valid_to: string, days_left: int, state: string}> soonest first
      */
     public function expiring(?CarbonImmutable $today = null, int $days = self::WARN_DAYS, string $jurisdiction = 'ZA'): array
     {
@@ -59,11 +59,19 @@ final class TaxRuleWatch
         return $out;
     }
 
-    /** @return array{kind: string, key: string, qualifier: string, valid_to: string, days_left: int, state: string} */
+    /** A rule key in words a person can read: "coida.min_assessment_domestic_cents" becomes "Coida min assessment domestic". */
+    public static function label(string $key): string
+    {
+        $words = trim(preg_replace('/\s+/', ' ', str_replace(['.', '_', '-'], ' ', preg_replace('/_(cents|bp)$/', '', $key))) ?? $key);
+
+        return ucfirst($words);
+    }
+
+    /** @return array{kind: string, key: string, label: string, qualifier: string, valid_to: string, days_left: int, state: string} */
     private function row(string $kind, string $key, string $qualifier, CarbonImmutable $end, CarbonImmutable $today): array
     {
         $left = (int) $today->diffInDays($end, false);
 
-        return ['kind' => $kind, 'key' => $key, 'qualifier' => $qualifier, 'valid_to' => $end->toDateString(), 'days_left' => $left, 'state' => $left < 0 ? 'ended, nothing takes over' : 'ends soon, nothing takes over'];
+        return ['kind' => $kind, 'key' => $key, 'label' => self::label($key), 'qualifier' => $qualifier, 'valid_to' => $end->toDateString(), 'days_left' => $left, 'state' => $left < 0 ? 'ended, nothing takes over' : 'ends soon, nothing takes over'];
     }
 }

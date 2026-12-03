@@ -25,7 +25,14 @@ class VerifyGigEscrowCall
             return response()->json(['error' => 'payload_too_large'], 413);
         }
 
-        if (! LicenceSignature::valid($request, config('gig_escrow.infodot_secret'), (int) config('gig_escrow.tolerance_seconds', 300))) {
+        // EA-9 (S-1): a signature that names the method and path ("{time}.{METHOD}.{path}.{body}") cannot be replayed against another gig. InfoDot
+        // may send either form while it moves over; GIG_ESCROW_REQUIRE_PATH_BINDING=true (once InfoDot signs every call that way) refuses the old one.
+        $secret = config('gig_escrow.infodot_secret');
+        $tolerance = (int) config('gig_escrow.tolerance_seconds', 300);
+        $bound = LicenceSignature::valid($request, $secret, $tolerance, bindPath: true);
+        $legacy = ! $bound && ! config('gig_escrow.require_path_binding') && LicenceSignature::valid($request, $secret, $tolerance);
+
+        if (! $bound && ! $legacy) {
             Log::warning('Gig escrow call refused.', ['reason' => 'not configured, or bad or stale signature', 'path' => $request->path()]);
 
             return response()->json(['error' => 'invalid_request'], 401);
