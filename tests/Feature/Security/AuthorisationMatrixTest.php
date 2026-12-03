@@ -56,6 +56,7 @@ class AuthorisationMatrixTest extends TestCase
         'sales.share.show' => 'public share link (token)',
         'sales.share.pdf' => 'public share link (token)',
         'cookies' => 'cookie policy',
+        'up.scheduler' => 'liveness probe for the scheduler and queue worker (ages and counts only), read by the watchdog workflow',
         'reminders.unsubscribe.stop' => 'the same link, confirmed (a mail client sends it as a one-click unsubscribe)',
         'reminders.unsubscribe' => 'a customer stops payment reminders from a signed link in the email (the signature is the proof; a bad one is a 404)',
     ];

@@ -1,5 +1,32 @@
 # Dot.Finance: backup and restore
 
+## 0. Production runs SQLite (read this first, EA-6)
+
+The rest of this document was written when PostgreSQL was assumed to be the production engine. **It is not: production is one SQLite file**
+(`database/database.sqlite`, WAL mode), confirmed from InfoDot's backup inventory. The PostgreSQL sections below stay true for the second engine
+the code supports and is tested on, but they are not how production is backed up. For production:
+
+| What | How | Where | Evidence |
+|---|---|---|---|
+| Nightly encrypted archive of the database, `.env` (with `APP_KEY`) and uploads | InfoDot `backups.yml` (host tool `dot-backup`), key `finance` | `~/dot-backups` on the same host (**no off-host copy yet**) | `mode=verify` decrypts and checks it |
+| A copy at every deploy | `deploy.yml` copies the SQLite file **after** maintenance mode starts, with the write-ahead log folded in (`PRAGMA wal_checkpoint(TRUNCATE)`), as `~/dot-finance-<mode>-<time>.tgz.sqlite`; the code and files go in the matching `.tgz`. The newest three are kept | the host's home folder, outside every web root | printed in the deploy log |
+| The key | `APP_KEY` inside the archive's `.env` | and one more copy in a password manager (**owner**) | restore-test: `env=yes` |
+
+**Restore from the nightly archive** (the real procedure is InfoDot's `docs/programme/BACKUPS.md`): put the site in maintenance mode, decrypt the
+newest `finance` archive, replace `database/database.sqlite` (and delete any `-wal` and `-shm` files beside it), restore `.env` only if the
+key was lost, run `php artisan migrate --status` to see the schema matches the code, run `php artisan finance:gl:verify` (the journal's hash chain), then
+`php artisan up`. **Restore from a deploy copy:** the same, using `~/dot-finance-*.tgz.sqlite` as the database file.
+
+**Restore test, recorded 2 December 2026** (InfoDot `backups.yml` `mode=restore-test`, key `finance`; it restores into a scratch folder, never over the
+app, and deletes it): archive `finance-20261202-054551.tar.gz.enc`, 113,376 bytes, restored and decrypted in **6.78 s**, integrity check 4.81 s,
+`integrity=ok`, 107 tables, 425 rows, `.env` present. This proves the archive restores and the database is sound; it does **not** prove the
+journal's hash chain or a full application boot on the restored copy, and the database was small. Repeat it after any change to the backup tool and
+once a quarter, and run the PostgreSQL drill below for the second engine.
+
+**Still owner decisions:** an off-host copy of `~/dot-backups` (everything above sits on the host it protects), and the nightly backup itself, which the
+essential-only cron order has paused (InfoDot's own schedule keeps the archive going; the app's own `finance:ops:backup-check` watchdog is paused).
+
+
 Written for the owner and for whoever is on call. Everything here was run (see "What was demonstrated") except where it says
 **not verified**. The two scripts are `scripts/ops/backup.sh` and `scripts/ops/restore-drill.sh`; the watchdog is
 `php artisan finance:ops:backup-check`.

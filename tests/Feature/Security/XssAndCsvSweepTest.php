@@ -88,7 +88,7 @@ class XssAndCsvSweepTest extends TestCase
     private function getRoutes(): array
     {
         return array_values(array_filter($this->appRoutes(), fn (LaravelRoute $r) => in_array('GET', $r->methods(), true) && $r->getName() !== null
-            && ! in_array($r->getName(), ['ecosystem.auth', 'sales.share.show', 'sales.share.pdf', 'attachments.show', 'reports.exports.download'], true)));
+            && ! in_array($r->getName(), ['ecosystem.auth', 'sales.share.show', 'sales.share.pdf', 'attachments.show', 'reports.exports.download', 'up.scheduler'], true)));
     }
 
     private function stageBankFiles(): void

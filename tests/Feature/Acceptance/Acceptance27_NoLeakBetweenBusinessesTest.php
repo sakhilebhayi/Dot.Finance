@@ -87,7 +87,7 @@ class Acceptance27_NoLeakBetweenBusinessesTest extends AcceptanceCase
     /** @return list<string> names of GET routes that take no id */
     private function indexRoutes(): array
     {
-        $skip = ['register', 'cookies', 'sales.profile.logo.show', 'accounting.setup', 'accounting.setup.review', 'reports.drill'];
+        $skip = ['register', 'cookies', 'up.scheduler', 'sales.profile.logo.show', 'accounting.setup', 'accounting.setup.review', 'reports.drill'];
         $names = [];
         foreach (app('router')->getRoutes() as $route) {
             $name = $route->getName();

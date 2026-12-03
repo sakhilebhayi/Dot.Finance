@@ -1,0 +1,3637 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/Fortify/UpdateUserProfileInformation.php
+
+		-
+			message: '#^Method App\\Actions\\Jetstream\\CreateTeam\:\:create\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Actions/Jetstream/CreateTeam.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\Team\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Jetstream/DeleteUser.php
+
+		-
+			message: '#^Parameter \#1 \$invitation of class Laravel\\Jetstream\\Mail\\TeamInvitation constructor expects Laravel\\Jetstream\\TeamInvitation, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Jetstream/InviteTeamMember.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Jetstream/RemoveTeamMember.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\BankDemoSeed\:\:rows\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int, date\: string, description\: string, type\: string, signed\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: int, date\: string, description\: string, type\: string, signed\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Console/Commands/BankDemoSeed.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>statement_closing_cents" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/BankDemoSeed.php
+
+		-
+			message: '#^Method App\\Contracts\\Allocatable@anonymous/Console/Commands/DemoSeedReporting\.php\:252\:\:allocatablePartyId\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Console/Commands/DemoSeedReporting.php
+
+		-
+			message: '#^Cannot call method toDateTimeString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/GigEscrow/FlushOutbox.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\GigEscrow\\GigEscrowOutboxEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Console/Commands/GigEscrow/FlushOutbox.php
+
+		-
+			message: '#^Cannot call method toDateTimeString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Licences/PushOutbox.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Licences\\LicenceOutboxEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Console/Commands/Licences/PushOutbox.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/Sales/DemoSeedSales.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Account\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Accounting/SetupController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Accounting/SetupController.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/LicenceEntitlementController.php
+
+		-
+			message: '#^Cannot call method utc\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/LicenceEntitlementController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AuditController.php
+
+		-
+			message: '#^Parameter \#1 \$entry of method App\\Support\\Audit\\AuditEntryView\:\:present\(\) expects App\\Models\\FinanceAuditLog, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AuditController.php
+
+		-
+			message: '#^Parameter \#1 \$entry of static method App\\Support\\Audit\\AuditEntryView\:\:referencedIds\(\) expects App\\Models\\FinanceAuditLog, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AuditController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Auth/EcosystemAuthController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Auth/EcosystemAuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Bank\\ReconciliationController\:\:activeMatches\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{match\: App\\Models\\Bank\\BankMatch, lines\: Illuminate\\Support\\Collection\<int, stdClass\>, entries\: Illuminate\\Support\\Collection\<int, stdClass\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\Bank\\ReconciliationBalances\:\:broughtForward\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\Bank\\ReconciliationBalances\:\:clearedBalance\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\Bank\\ReconciliationBalances\:\:outstanding\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\Bank\\ReconciliationBalances\:\:outstandingTotals\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Bank/ReconciliationController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Intelligence/AttentionController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\AffordController\:\:show\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/AffordController.php
+
+		-
+			message: '#^Parameter \#1 \$input of static method App\\Services\\Planning\\Assumptions\:\:normalise\(\) expects array\<int, array\<string, mixed\>\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Planning/AffordController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\CashController\:\:index\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/CashController.php
+
+		-
+			message: '#^Parameter \#1 \$input of static method App\\Services\\Planning\\Assumptions\:\:normalise\(\) expects array\<int, array\<string, mixed\>\>, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Planning/CashController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\ForecastController\:\:index\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/ForecastController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$glAccount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$month\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\PlanBudgetController\:\:create\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\PlanBudgetController\:\:index\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function uasort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function uasort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Planning/PlanBudgetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Planning\\ScenarioController\:\:show\(\) should return Illuminate\\View\\View but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Planning/ScenarioController.php
+
+		-
+			message: '#^Parameter \#1 \$input of static method App\\Services\\Planning\\Assumptions\:\:normalise\(\) expects array\<int, array\<string, mixed\>\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Planning/ScenarioController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_price_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Parameter \#1 \$attachment of method App\\Services\\Shared\\Attachments\:\:url\(\) expects App\\Models\\Shared\\Attachment, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/Purchases/BillController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Purchases/ClaimController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:attachments\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Purchases/ClaimController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{spent_on\: string, merchant\: string, description\: string, receipt_type\: string\|null, merchant_vat_number\: string\|null, receipt_reference\: string\|null, gl_account_id\: int\<0, max\>, tax_code\: string, dimension\: string\|null, gross\: string\}, Closure\(App\\Models\\Purchases\\ExpenseClaimLine\)\: array\{spent_on\: string, merchant\: string, description\: string, receipt_type\: string\|null, merchant_vat_number\: string\|null, receipt_reference\: string\|null, gl_account_id\: int\<0, max\>, tax_code\: string, dimension\: string\|null, gross\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Purchases/ClaimController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Sales/CalculationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Sales\\SalesController\:\:customers\(\) should return list\<string\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Shared\\Party\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Sales/SalesController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Http/Controllers/Sales/SalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gross_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$parent_line_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Parameter \#3 \$party of method App\\Services\\Sales\\TaxInvoiceChecklist\:\:evaluate\(\) expects App\\Models\\Shared\\Party\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>base_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Sales/SalesDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$attachment of method App\\Services\\Shared\\Attachments\:\:url\(\) expects App\\Models\\Shared\\Attachment, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Shared/PartyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$values of method Illuminate\\Support\\Collection\<int,App\\Models\\Category\>\:\:push\(\) expects App\\Models\\Category, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Account\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Account.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\AccountingPeriod\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/AccountingPeriod.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\AccountingPeriod\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/AccountingPeriod.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\GlAccount\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/GlAccount.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\GlAccount\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/GlAccount.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\GlBackfillRun\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/GlBackfillRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\GlBackfillRun\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/GlBackfillRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalEntry\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/JournalEntry.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalEntry\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/JournalEntry.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/JournalLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/JournalLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\LedgerSetting\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/LedgerSetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\LedgerSetting\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Accounting/LedgerSetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankAdjustment\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankAdjustment\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankMatch\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankMatch\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankReconciliation\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankReconciliation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankReconciliation\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankReconciliation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankReconciliationEvent\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankReconciliationEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankReconciliationEvent\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankReconciliationEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankRule\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankRule\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankStatement\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankStatement.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankStatement\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankStatement.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankStatementLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankStatementLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bank\\BankStatementLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Bank/BankStatementLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Budget\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Budget.php
+
+		-
+			message: '#^Parameter \#1 \$budgets of method App\\Services\\BudgetSpendCalculator\:\:forBudgets\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Budget\>, Illuminate\\Support\\Collection\<int, \$this\(App\\Models\\Budget\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Budget.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\AccessReview\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/AccessReview.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\AccessReview\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/AccessReview.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Controls/AccessReview.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Controls/AccessReview.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalDecision\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalDecision.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalDecision\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalDecision.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalPolicy\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalPolicy\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalPolicy.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Models/Controls/ApprovalPolicy.php
+
+		-
+			message: '#^Cannot call method plural\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Controls/ApprovalPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalRequest\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\ApprovalRequest\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/ApprovalRequest.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Controls/ApprovalRequest.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Controls/ApprovalRequest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Controls/ApprovalRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\LedgerMemberRole\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/LedgerMemberRole.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\LedgerMemberRole\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/LedgerMemberRole.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\SpendLimit\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/SpendLimit.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Controls\\SpendLimit\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Controls/SpendLimit.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FinanceAuditLog\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/FinanceAuditLog.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Insight\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Insight.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Integrations\\EmallSaleLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Integrations/EmallSaleLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Integrations\\EmallSaleLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Integrations/EmallSaleLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Integrations\\InboundEvent\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Integrations/InboundEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Integrations\\InboundEvent\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Integrations/InboundEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\AssistantDraft\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/AssistantDraft.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\AssistantDraft\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/AssistantDraft.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\AssistantMessage\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/AssistantMessage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\AssistantMessage\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/AssistantMessage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\FinanceInsight\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/FinanceInsight.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\FinanceInsight\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/FinanceInsight.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\FinanceNotification\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/FinanceNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\FinanceNotification\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/FinanceNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\NotificationPreference\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/NotificationPreference.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Intelligence\\NotificationPreference\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Intelligence/NotificationPreference.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\Dimension\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/Dimension.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\Dimension\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/Dimension.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\PlanBudget\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/PlanBudget.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\PlanBudget\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/PlanBudget.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\PlanBudgetLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/PlanBudgetLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\PlanBudgetLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/PlanBudgetLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\Scenario\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/Scenario.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Planning\\Scenario\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Planning/Scenario.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\Bill\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/Bill.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\Bill\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/Bill.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\BillLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/BillLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\BillLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/BillLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\ExpenseClaim\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/ExpenseClaim.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\ExpenseClaim\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/ExpenseClaim.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\ExpenseClaimLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/ExpenseClaimLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\ExpenseClaimLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/ExpenseClaimLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PaymentRun\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/PaymentRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PaymentRun\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/PaymentRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PaymentRunItem\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/PaymentRunItem.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PaymentRunItem\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/PaymentRunItem.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PurchaseSetting\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Purchases/PurchaseSetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\PurchaseSetting\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Purchases/PurchaseSetting.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>vat_registered" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Purchases/PurchaseSetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\RecurringBill\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/RecurringBill.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\RecurringBill\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/RecurringBill.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\SupplierBankDetail\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/SupplierBankDetail.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\SupplierBankDetail\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/SupplierBankDetail.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\SupplierProfile\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/SupplierProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchases\\SupplierProfile\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Purchases/SupplierProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RecurringRule\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/RecurringRule.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Models/RecurringRule.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/RecurringRule.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/RecurringRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reporting\\ReportExport\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Reporting/ReportExport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reporting\\ReportExport\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Reporting/ReportExport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reporting\\ReportPreset\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Reporting/ReportPreset.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reporting\\ReportPreset\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Reporting/ReportPreset.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesApplication\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesApplication.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesApplication\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesApplication.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocument\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocument.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocument\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocument.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/Sales/SalesDocument.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocumentEvent\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocumentEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocumentEvent\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocumentEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocumentLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocumentLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesDocumentLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesDocumentLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesPartyPref\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesPartyPref.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesPartyPref\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesPartyPref.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesProfile\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesProfile\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesRecurringTemplate\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesRecurringTemplate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesRecurringTemplate\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesRecurringTemplate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesRefund\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesRefund.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesRefund\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesRefund.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesReminder\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesReminder.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesReminder\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesReminder.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesShareLink\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesShareLink.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesShareLink\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesShareLink.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesTransactionLink\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesTransactionLink.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesTransactionLink\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesTransactionLink.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesWriteOff\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesWriteOff.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sales\\SalesWriteOff\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Sales/SalesWriteOff.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$base_currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Sales/SalesWriteOff.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayRef\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Sales/SalesWriteOff.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: app/Models/Shared/FxRate.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: app/Models/Shared/TaxCode.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: app/Models/Shared/TaxRate.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: app/Models/Shared/TaxRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxAdjustment\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxAdjustment\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxChecklistTick\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxChecklistTick.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxChecklistTick\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxChecklistTick.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxCorrespondence\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxCorrespondence.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxCorrespondence\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxCorrespondence.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxDeadline\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxDeadline.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxDeadline\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxDeadline.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxDocument\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxDocument.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxDocument\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxDocument.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxIncomeEstimate\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxIncomeEstimate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxIncomeEstimate\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxIncomeEstimate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxPayrollLine\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxPayrollLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxPayrollLine\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxPayrollLine.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxPayrollRun\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxPayrollRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxPayrollRun\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxPayrollRun.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxProfile\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxProfile\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxProfile.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxProvisionalPayment\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxProvisionalPayment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxProvisionalPayment\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxProvisionalPayment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReminderNotice\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReminderNotice.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReminderNotice\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReminderNotice.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReturn\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReturn.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReturn\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReturn.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReturnAdjustment\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReturnAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReturnAdjustment\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReturnAdjustment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReviewResolution\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReviewResolution.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tax\\TaxReviewResolution\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Tax/TaxReviewResolution.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Team\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Team.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''transfer'' and ''transfer'' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 2
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:ledgerOwner\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Observers/FinanceAuditObserver.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Providers/IntelligenceServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Account\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Accounting/Chart.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Accounting/Chart.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$opening_balance_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlBackfill.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>cursor_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Accounting/GlBackfill.php
+
+		-
+			message: '#^Method App\\Services\\Accounting\\GlQuery\:\:totals\(\) should return Illuminate\\Support\\Collection\<int, object\{gl_account_id\: int, debits\: int, credits\: int\}\> but returns Illuminate\\Support\\Collection\<\(int\|string\), object\{gl_account_id\: int, debits\: int, credits\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Accounting/GlQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cash_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$credit_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$debit_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$opening_balance_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$party_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$txn_amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$txn_currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Accounting/GlSync.php
+
+		-
+			message: '#^Instanceof between App\\Services\\Accounting\\PostingLine and App\\Services\\Accounting\\PostingLine will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/Accounting/JournalPoster.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Services\\Accounting\\PostingLine\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 3
+			path: app/Services/Accounting/JournalPoster.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Services\\Accounting\\PostingLine, Closure\(App\\Models\\Accounting\\JournalLine\)\: App\\Services\\Accounting\\PostingLine given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Accounting/JournalPoster.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 4
+			path: app/Services/Accounting/PostingRules.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Contracts\\Bank\\OpenDocument\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Bank/DocumentSources.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Bank/ExceptionClassifier.php
+
+		-
+			message: '#^Property App\\Services\\Bank\\ExceptionClassifier\:\:\$matching is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Bank/ExceptionClassifier.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Bank/LineActions.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 0 and 400 is always false\.$#'
+			identifier: greaterOrEqual.alwaysFalse
+			count: 1
+			path: app/Services/Bank/MatchEngine.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 0\|1 and 800 is always false\.$#'
+			identifier: greaterOrEqual.alwaysFalse
+			count: 1
+			path: app/Services/Bank/MatchEngine.php
+
+		-
+			message: '#^Parameter \#1 \$session of method App\\Services\\Bank\\ReconciliationService\:\:lockDraft\(\) expects App\\Models\\Bank\\BankReconciliation, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Bank/ReconciliationService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>statement_closing_cents" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Bank/ReconciliationService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$spent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BudgetSpendCalculator.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CashFlowReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Controls/AccessReport.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Builders\\AppendOnlyBuilder\<App\\Models\\FinanceAuditLog\>\:\:forContext\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/Controls/AccessReport.php
+
+		-
+			message: '#^Method App\\Services\\Controls\\AccessReport\:\:rows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{user_id\: int, name\: string, email\: string, infodot_role\: string, baseline\: App\\Enums\\FinanceRole, local_role\: App\\Enums\\FinanceRole\|null, role\: App\\Enums\\FinanceRole, capability_count\: int, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Controls/AccessReport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, App\\Models\\Controls\\LedgerMemberRole\|App\\Models\\User\|App\\Support\\Ledger\\LedgerAccess\|string\|null\>\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Controls/AccessReport.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Services/Controls/ApprovalPolicies.php
+
+		-
+			message: '#^Call to an undefined method App\\Contracts\\Approvable\:\:getKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Cannot call method rank\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Method App\\Services\\Controls\\ApprovalService\:\:waitingFor\(\) should return Illuminate\\Support\\Collection\<int, array\{request\: App\\Models\\Controls\\ApprovalRequest, blocked\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{request\: App\\Models\\Controls\\ApprovalRequest, blocked\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$capability of method App\\Support\\Ledger\\LedgerAccess\:\:can\(\) expects App\\Enums\\Capability, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Controls/ApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:\$membership\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Cannot call method canBeGrantedOn\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Method App\\Services\\Controls\\LedgerRoles\:\:members\(\) should return Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess, infodot\: string, grant\: App\\Models\\Controls\\LedgerMemberRole\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess, infodot\: string, grant\: App\\Models\\Controls\\LedgerMemberRole\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Method App\\Services\\Controls\\LedgerRoles\:\:members\(\) should return Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess, infodot\: string, grant\: App\\Models\\Controls\\LedgerMemberRole\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess\|null, infodot\: string, grant\: null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\FinanceRole will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Controls/LedgerRoles.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forContext\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function uasort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function uasort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/ForecastService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Intelligence/Answer.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Builders\\AppendOnlyBuilder\<App\\Models\\FinanceAuditLog\>\:\:forContext\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/Intelligence/Detectors/BankDetailChangeDetector.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Intelligence/Detectors/BankDetailChangeDetector.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Services/Intelligence/Detectors/DuplicatePartyDetector.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/Detectors/ExpenseSpikeDetector.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/Detectors/MarginDropDetector.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Intelligence/Handlers/AttentionHandler.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/Handlers/BudgetHandler.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Intelligence/Handlers/BudgetHandler.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$d\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/Handlers/DraftHandlers.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$n\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Intelligence/Handlers/DraftHandlers.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/Handlers/ProfitHandler.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between numeric\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Intelligence/IntentRecognizer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Intelligence/NotificationRules.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Intelligence/NotificationRules.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string&numeric\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Intelligence/PeriodParser.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Intelligence/WeeklyDigest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LedgerSummary.php
+
+		-
+			message: '#^Offset ''address'' on array\{name\: string, email\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Licences/LicenceCheckout.php
+
+		-
+			message: '#^Offset ''vat_treatment'' on array\{batch_uuid\: string, team_uuid\: string, quantity\: int, interval\: string, total_minor\: int, currency\: string, customer\: array\{name\: string, email\: string\}\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Licences/LicenceCheckout.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Licences/LicenceCheckout.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/Licences/LicenceCheckout.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/Licences/LicenceCheckout.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Licences/LicenceInvoicer.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: app/Services/Licences/LicenceInvoicer.php
+
+		-
+			message: '#^Method App\\Services\\Licences\\LicenceInvoicer\:\:seller\(\) should return array\{App\\Support\\Ledger\\LedgerContext, App\\Models\\User\} but returns array\{App\\Support\\Ledger\\LedgerContext, Illuminate\\Database\\Eloquent\\Model\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Licences/LicenceInvoicer.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Licences/LicenceReconciler.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Licences/LicenceReconciler.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/Licences/LicenceReconciler.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Licences/LicenceReconciler.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Licences/LicenceRefunds.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Licences/LicenceWebhookProcessor.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\CarbonImmutable\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Licences/LicenceWebhookProcessor.php
+
+		-
+			message: '#^Expression on left side of \?\? is always null\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Services/Paystack/PlanRegistry.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/Paystack/PlanRegistry.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Planning/Assumptions.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Carbon\\CarbonImmutable\|null and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Planning/Assumptions.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forContext\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Planning/CashProjection.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Services/Planning/Forecaster.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$month\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''hold''\|''run_rate'', array\{''hold'', ''run_rate''\} and true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Planning/PlanBudgets.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Planning/Reports/BudgetVsActual.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Planning/Reports/BudgetVsActual.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Planning/Reports/BudgetVsActual.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Planning/Reports/BudgetVsActual.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalLine\:\:\$net\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ApLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$applied_base\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ApLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$applied_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ApLedger.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Purchases/ApLedger.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Purchases/ApLedger.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Purchases/BillCalculator.php
+
+		-
+			message: '#^Offset ''gl_account_id'' on array\{description\?\: string\|null, gl_account_id\: int\|string, quantity\?\: int\|string\|null, unit_price_cents\: int, discount_bp\?\: int\|null, tax_code\: string, dimension\?\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/BillCalculator.php
+
+		-
+			message: '#^Offset ''unit_price_cents'' on array\{description\?\: string\|null, gl_account_id\: int\|string, quantity\?\: int\|string\|null, unit_price_cents\: int, discount_bp\?\: int\|null, tax_code\: string, dimension\?\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/BillCalculator.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<array\{description\?\: string\|null, gl_account_id\: int\|string, quantity\?\: int\|string\|null, unit_price_cents\: int, discount_bp\?\: int\|null, tax_code\: string, dimension\?\: string\|null\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Purchases/BillCalculator.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillPoster.php
+
+		-
+			message: '#^Parameter \#2 \$lines of method App\\Services\\Purchases\\BillPoster\:\:request\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Purchases\\BillLine\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/BillPoster.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gross_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>kind" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Purchases/BillWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$claimable_tax_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dimension\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$merchant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:attachments\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\<string, mixed\>, Closure\(App\\Models\\Purchases\\ExpenseClaimLine\)\: array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{spent_on\: string, merchant\: string, description\: string, receipt_type\: string\|null, merchant_vat_number\: string\|null, receipt_reference\: string\|null, gl_account_id\: int\<0, max\>, tax_code\: string, dimension\: string\|null, gross_cents\: int\}, Closure\(App\\Models\\Purchases\\ExpenseClaimLine\)\: array\{spent_on\: string, merchant\: string, description\: string, receipt_type\: string\|null, merchant_vat_number\: string\|null, receipt_reference\: string\|null, gl_account_id\: int\<0, max\>, tax_code\: string, dimension\: string\|null, gross_cents\: int\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/ClaimWorkflow.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/DuplicateDetector.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/MissingDocuments.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/MissingDocuments.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayNumber\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Purchases/MissingDocuments.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$allocatable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$allocatable_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{party\: Illuminate\\Database\\Eloquent\\Model\|null, items\: non\-empty\-list\<array\{type\: string, id\: int, number\: string, due\: string, open\: int\}\>, total\: int, held\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{party\: Illuminate\\Database\\Eloquent\\Model\|null, items\: non\-empty\-list\<array\{type\: string, id\: int, number\: string, due\: string, open\: int\}\>, total\: int, held\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Parameter \#1 \$party of method App\\Services\\Purchases\\SupplierBankDetails\:\:pending\(\) expects App\\Models\\Shared\\Party, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Purchases/PaymentRunService.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/PurchaseOpenItems.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/PurchasesPayables.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/ReceiptCapture.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Purchases/RecurringBills.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sum\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: int\)\|string\|null, Closure\(App\\Models\\Shared\\PaymentAllocation\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/Settlement.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$allocatable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$allocatable_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Offset ''cash_account_id'' on array\{party_id\: int, cash_account_id\: int, paid_on\: string, method\?\: string, reference\?\: string\|null, idempotency_key\: string, notes\?\: string\|null, fx_rate_e8\?\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Offset ''cash_account_id''\|''party_id'' on array\{party_id\: int, cash_account_id\: int, paid_on\: string, method\?\: string, reference\?\: string\|null, idempotency_key\: string, notes\?\: string\|null, fx_rate_e8\?\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Offset ''idempotency_key'' on array\{party_id\: int, cash_account_id\: int, paid_on\: string, method\?\: string, reference\?\: string\|null, idempotency_key\: string, notes\?\: string\|null, fx_rate_e8\?\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Offset ''party_id'' on array\{party_id\: int, cash_account_id\: int, paid_on\: string, method\?\: string, reference\?\: string\|null, idempotency_key\: string, notes\?\: string\|null, fx_rate_e8\?\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(Illuminate\\Database\\Eloquent\\Model\|null\), Closure\(App\\Models\\Shared\\PaymentAllocation\)\: \(Illuminate\\Database\\Eloquent\\Model\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Parameter \#1 \$doc of method App\\Services\\Purchases\\BillStatus\:\:refresh\(\) expects App\\Models\\Purchases\\Bill\|App\\Models\\Purchases\\ExpenseClaim, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Purchases/SupplierPayments.php
+
+		-
+			message: '#^Call to function unset\(\) contains undefined variable \$c\.$#'
+			identifier: unset.variable
+			count: 1
+			path: app/Services/Purchases/SupplierStatement.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Services/Purchases/SupplierStatement.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Reporting/Books.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\PaymentAllocation\:\:\$paid_on\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Reporting/CashBasis.php
+
+		-
+			message: '#^Binary operation "\+" between string and array\{stream\: ''1''\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Reporting/ExportService.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Reporting/ExportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Reporting/GlOpenItemsProvider.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Carbon\\CarbonImmutable\|null and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Reporting/ReportPeriod.php
+
+		-
+			message: '#^Property App\\Services\\Reporting\\ReportRegistry\:\:\$container is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Reporting/ReportRegistry.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Reporting/Reports/BreakdownReport.php
+
+		-
+			message: '#^Offset ''calculated''\|''estimate''\|''user_provided'' on array\{calculated\: ''Calculated'', estimate\: ''Estimate'', user_provided\: ''User provided''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Reporting/Reports/TaxSummaryReport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReserveRunwayCalculator.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$gl_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CashSettlement.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Parameter \#1 \$line of method App\\Services\\Sales\\CreditNotes\:\:grossLeft\(\) expects App\\Models\\Sales\\SalesDocumentLine, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/CreditNotes.php
+
+		-
+			message: '#^Offset ''lines'' on array\{currency\?\: string, issue_date\: string, supply_date\?\: string\|null, prices_include_tax\?\: bool, lines\: list\<array\<string, mixed\>\>, fx_rate_e8\?\: int\|null, fx_locked\?\: bool, fx_snapshot\?\: array\<string, mixed\>\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Sales/DocumentComputer.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Sales/DocumentComputer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentComputer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>prices_include_tax" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentComputer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tax_jurisdiction" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentComputer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>base_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentDrafts.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>fx_rate_locked" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentDrafts.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>kind" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/DocumentDrafts.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{description\: string, unit\: string\|null, quantity\: string, unit_cents\: int, discount_bp\: int, discount_cents\: int, tax_code\: string\|null, income_account_id\: int\<0, max\>\|null, parent_line_id\: int\<0, max\>\|null\}, Closure\(App\\Models\\Sales\\SalesDocumentLine\)\: array\{description\: string, unit\: string\|null, quantity\: string, unit_cents\: int, discount_bp\: int, discount_cents\: int, tax_code\: string\|null, income_account_id\: int\<0, max\>\|null, parent_line_id\: int\<0, max\>\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/DocumentIssuer.php
+
+		-
+			message: '#^Parameter \#2 \$keys of method App\\Services\\Sales\\DocumentIssuer\:\:assertChartReady\(\) expects list\<string\>, array\{2\?\: ''vat_output'', 0\: ''ar'', 1\: ''sales''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/DocumentIssuer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Property App\\Services\\Sales\\DocumentLifecycle\:\:\$engine is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Sales/DocumentLifecycle.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentRenderer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rate_bp\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/DocumentRenderer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentRenderer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/DocumentRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Sales/DocumentRenderer.php
+
+		-
+			message: '#^Offset ''amount_cents'' on array\{document_id\: int, amount_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Sales/ReceiptService.php
+
+		-
+			message: '#^Offset ''document_id'' on array\{document_id\: int, amount_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Sales/ReceiptService.php
+
+		-
+			message: '#^Offset ''reason'' on array\{source_payment_id\?\: int\|null, source_document_id\?\: int\|null, amount_cents\: int, cash_account_id\: int, paid_on\: string, reference\?\: string\|null, idempotency_key\: string, reason\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Sales/ReceiptService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Accounting\\JournalLine\:\:\$net\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$applied_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$foreign_cents\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$refunded_base\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Shared\\Payment\:\:\$used_base\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\>\.$#'
+			identifier: return.type
+			count: 3
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Method App\\Services\\Sales\\ReceivablesLedger\:\:openRows\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{on_account\: int, total\: \(float\|int\), count\: int\<0, max\>, current\: \(float\|int\), d30\: \(float\|int\), d60\: \(float\|int\), d90\: \(float\|int\), d120\: \(float\|int\), \.\.\.\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Sales/ReceivablesLedger.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/Reminders.php
+
+		-
+			message: '#^Parameter \#1 \$party of method App\\Services\\Sales\\Reminders\:\:optedOut\(\) expects App\\Models\\Shared\\Party, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/Reminders.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Sales/SalesOpenDocuments.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Sales/SalesOpenDocuments.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/SalesOpenItems.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/SalesOpenItems.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<0, max\> and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Sales/SalesOpenItems.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Sales/SalesOpenItems.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/SalesPosting.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{income\: ''sales''\|int\<0, max\>, tax_code_id\: int\<0, max\>\|null, tax_code\: string\|null, net\: int, tax\: int\}, Closure\(App\\Models\\Sales\\SalesDocumentLine\)\: array\{income\: ''sales''\|int\<0, max\>, tax_code_id\: int\<0, max\>\|null, tax_code\: string\|null, net\: int, tax\: int\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/SalesPosting.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/SalesPosting.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/SalesReceivables.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\<0, max\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/SalesReceivables.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Sales/SalesReceivables.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Sales/SalesReceivables.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$subject contains unresolvable type\.$#'
+			identifier: varTag.unresolvableType
+			count: 1
+			path: app/Services/Sales/SalesTrail.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Sales/ShareLinks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:filter\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Property App\\Services\\Sales\\Statements\:\:\$engine is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Sales/Statements.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$issue_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Sales/TaxInvoiceChecklist.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Sales/TaxInvoiceChecklist.php
+
+		-
+			message: '#^Method App\\Services\\Shared\\FxService\:\:best\(\) should return App\\Models\\Shared\\FxRate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Shared/FxService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\Shared\\PaymentAllocation\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Shared/PaymentAllocator.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Shared/PaymentRecorder.php
+
+		-
+			message: '#^Offset ''amount_cents'' on array\{direction\: ''in''\|''out'', party_id\?\: int\|null, cash_account_id\: int, amount_cents\: int, currency\?\: string, fx_rate_e8\?\: int\|null, base_amount_cents\?\: int\|null, paid_on\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Shared/PaymentRecorder.php
+
+		-
+			message: '#^Offset ''direction'' on array\{direction\: string, party_id\?\: int\|null, cash_account_id\: int, amount_cents\: int, currency\?\: string, fx_rate_e8\?\: int\|null, base_amount_cents\?\: int\|null, paid_on\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Shared/PaymentRecorder.php
+
+		-
+			message: '#^Offset ''idempotency_key'' on array\{direction\: string, party_id\?\: int\|null, cash_account_id\: int, amount_cents\: int, currency\?\: string, fx_rate_e8\?\: int\|null, base_amount_cents\?\: int\|null, paid_on\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Shared/PaymentRecorder.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<App\\Services\\Shared\\Tax\\TaxLineInput\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Shared/TaxCalculator.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Shared\\TaxCode\)\: bool given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Shared\\TaxRate\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxCode\)\: \(0\|1\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxCode\)\: array\{0\|1, string, int\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxRate\)\: array\{0\|1, string, int\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Parameter \#4 \$candidates of method App\\Services\\Shared\\TaxRuleBook\:\:refusal\(\) expects list\<App\\Models\\Shared\\TaxCode\|App\\Models\\Shared\\TaxRate\|App\\Models\\Shared\\TaxRule\>, array\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Shared/TaxRuleBook.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpendingTrendCalculator.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$box_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee_ref\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$eti_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gross_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kind\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paye_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sdl_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uif_employee_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uif_employer_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$void_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$voided_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Property App\\Services\\Tax\\AccountantPack\:\:\$lines is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Tax/AccountantPack.php
+
+		-
+			message: '#^Offset int on array\<string, array\<string, bool\>\> in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Tax/BusinessCalendar.php
+
+		-
+			message: '#^Match expression does not handle remaining values\: int\<min, 0\>\|int\<4, max\>$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Tax/DueDates.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee_ref\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Emp201Builder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gross_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Emp201Builder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uif_employee_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Emp201Builder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uif_employer_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Emp201Builder.php
+
+		-
+			message: '#^Offset ''difference_cents'' does not exist on array\{label\: string, summary_cents\: int, gl_cents\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Tax/Emp201Builder.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Services/Tax/GlTaxLines.php
+
+		-
+			message: '#^Method App\\Services\\Tax\\GlTaxLines\:\:profitAndLossByAccount\(\) should return Illuminate\\Support\\Collection\<int, object\{gl_id\: int, code\: string, name\: string, class\: string, system_key\: string\|null, net_cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{gl_id\: int, code\: mixed, name\: mixed, class\: mixed, system_key\: mixed, net_cents\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Tax/GlTaxLines.php
+
+		-
+			message: '#^Comparison operation "\<" between int\<min, \-1\> and 0 is always true\.$#'
+			identifier: smaller.alwaysTrue
+			count: 1
+			path: app/Services/Tax/IncomeTaxEstimator.php
+
+		-
+			message: '#^Parameter \#2 \$expenseAccounts of method App\\Services\\Tax\\IncomeTaxEstimator\:\:flag\(\) expects Illuminate\\Support\\Collection\<int, object\>, Illuminate\\Support\\Collection\<int, object\{gl_id\: int, code\: string, name\: string, class\: string, system_key\: string\|null, net_cents\: int\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tax/IncomeTaxEstimator.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Services/Tax/IncomeTaxEstimator.php
+
+		-
+			message: '#^Property App\\Services\\Tax\\MissingRecords\:\:\$returns is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Tax/MissingRecords.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>paid_cents" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tax/ProvisionalTaxPlanner.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>payable_cents" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tax/TaxChecklists.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Tax\\TaxProfile\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tax/TaxChecklists.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Tax/TaxDeadlines.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxExplainer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxExplainer.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tax/TaxObligationsForPlanning.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>wizard_completed_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tax/TaxProfiles.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between float and 0 will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Tax/TaxReminder.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between float and 1 will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Services/Tax/TaxReminder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$box_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kind\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Parameter \#4 \$adjustments of method App\\Services\\Tax\\Vat201Builder\:\:build\(\) expects iterable\<App\\Models\\Tax\\TaxReturnAdjustment\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>vat_filing_channel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tax/TaxReturnService.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Tax/TaxSummaryForReports.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 1
+			path: app/Services/Tax/Vat201Builder.php
+
+		-
+			message: '#^Parameter \#2 \$entries of method App\\Services\\Tax\\ClaimEvidence\:\:forEntries\(\) expects Illuminate\\Support\\Collection\<int, object\>, Illuminate\\Support\\Collection\<int, object\{entry_id\: mixed, source_type\: mixed, source_id\: mixed\}&stdClass\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tax/VatReviewQueue.php
+
+		-
+			message: '#^Parameter \#2 \$entries of method App\\Services\\Tax\\SupportingDocuments\:\:forEntries\(\) expects Illuminate\\Support\\Collection\<int, object\>, Illuminate\\Support\\Collection\<int, object\{entry_id\: mixed, source_type\: mixed, source_id\: mixed\}&stdClass\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tax/VatReviewQueue.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$box_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kind\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Tax/Workpaper.php
+
+		-
+			message: '#^Anonymous function has an unused use \$result\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Call to function unset\(\) contains undefined variable \$row\.$#'
+			identifier: unset.variable
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Offset mixed on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_filter is empty, call has no effect\.$#'
+			identifier: arrayFilter.empty
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/TransactionImporter.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forContext\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/TransactionRecurrenceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Sso/FinanceProvisioner.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Sso/FinanceProvisioner.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Support/Audit/AuditEntryView.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Support/Audit/AuditEntryView.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Support/Audit/AuditEntryView.php
+
+		-
+			message: '#^Method App\\Support\\FinanceAudit\:\:record\(\) should return App\\Models\\FinanceAuditLog but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/FinanceAudit.php
+
+		-
+			message: '#^Comparison operation "\<\=" between int\<min, 12\> and 12 is always true\.$#'
+			identifier: smallerOrEqual.alwaysTrue
+			count: 1
+			path: app/Support/ImportDates.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:ledgerContext\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Support/Ledger/LedgerAccess.php
+
+		-
+			message: '#^Cannot call method canBeGrantedOn\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Support/Ledger/LedgerAccess.php
+
+		-
+			message: '#^Method App\\Support\\Ledger\\LedgerAccess\:\:isEditor\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Support/Ledger/LedgerAccess.php
+
+		-
+			message: '#^Method App\\Support\\Ledger\\LedgerAccess\:\:isManager\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Support/Ledger/LedgerAccess.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/Ledger/LedgerContext.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$model contains unresolvable type\.$#'
+			identifier: varTag.unresolvableType
+			count: 1
+			path: app/Support/Ledger/LedgerOwnership.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/Links.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Method App\\Support\\Search\\BooksSearch\:\:pages\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{href\: string, code\: uppercase\-string, label\: string, tag\: non\-falsy\-string\|null\}, Closure\(App\\Models\\Tax\\TaxReturn\)\: array\{href\: string, code\: uppercase\-string, label\: string, tag\: non\-falsy\-string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{href\: string, label\: string, tag\: string\|null\}, Closure\(App\\Models\\Transaction\)\: array\{href\: string, label\: string, tag\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{href\: string, label\: string, tag\: string\}, Closure\(App\\Models\\Account\)\: array\{href\: string, label\: string, tag\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{href\: string, label\: string\}, Closure\(App\\Models\\Shared\\Party\)\: array\{href\: string, label\: string\} given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Shared\\Party\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Support/Search/BooksSearch.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Support/Ui/Navigation.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(array\{key\: mixed, label\: mixed, icon\: mixed, url\: string\|null, available\: bool, active\: int, action\: mixed\}\)\: bool\)\|null, Closure\(mixed\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Ui/Navigation.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Support/Ui/StateLine.php

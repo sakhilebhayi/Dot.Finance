@@ -15,6 +15,7 @@ use App\Http\Controllers\Privacy\PersonalDataExportController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\Sales\ReminderUnsubscribeController;
+use App\Http\Controllers\SchedulerProbeController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionImportController;
@@ -42,6 +43,9 @@ Route::post('/csp-report', CspReportController::class)
 Route::get('/', function () {
     return view('welcome');
 });
+
+// EA-6 (O-02): the scheduler and queue liveness probe, read by .github/workflows/scheduler-watchdog.yml. Public and read-only: ages and counts only.
+Route::get('/up/scheduler', SchedulerProbeController::class)->middleware('throttle:60,1')->name('up.scheduler');
 
 // EA-5 (E-08): a customer stops payment reminders from the link in the email. Signed, public, throttled; GET asks, POST does it (also what a
 // mail client's one-click unsubscribe sends). No sign-in and no CSRF token: the signature is the proof, and it only switches reminders off.
