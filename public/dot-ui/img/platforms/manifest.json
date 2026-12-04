@@ -1,7 +1,7 @@
 {
-  "source": "InfoDot origin/main bf2b27e, resources/img/apps/<key>.png, copied byte for byte. Never redraw, recolour or replace.",
+  "source": "InfoDot origin/main 704653d (Dot.Assets added in 3b6c72e), resources/img/apps/<key>.png, copied byte for byte. Never redraw, recolour or replace.",
   "key_to_file": "<key>.png",
-  "excluded": "discontinued platforms and internal bridge services (memory, dopemine, brain, assets), none of which InfoDot lists in its switcher",
+  "excluded": "discontinued platforms and internal bridge services (memory, dopemine, brain), none of which InfoDot lists in its switcher",
   "platforms": {
     "agents": {
       "file": "agents.png",
@@ -12,6 +12,12 @@
     "analytics": {
       "file": "analytics.png",
       "sha256": "d1b18b5c5d3326aa90519f65216aa4f241e279b372fe251f4dbfa4bf0768e4a9",
+      "width": 200,
+      "height": 150
+    },
+    "assets": {
+      "file": "assets.png",
+      "sha256": "8eebabbcd2e29e3ffe40bf987d48645b6d91a827c543f825fa60ed8aadd5e22e",
       "width": 200,
       "height": 150
     },
