@@ -42,8 +42,11 @@
 @endphp
 @if (! $inline)
 <div {{ $attributes->class(['dh-account']) }} data-dh-menu data-dh-account>
-    <button type="button" class="dh-account__btn" data-dh-menu-trigger aria-expanded="false" aria-controls="{{ $id }}" aria-label="{{ $name ? $label.': '.$name : $label }}">
+    {{-- 0.6.2: the name is hidden text inside the button, not an aria-label, so the visible initials never contradict
+         the label (WCAG 2.5.3, axe label-content-name-mismatch). Screen readers announce the same words. --}}
+    <button type="button" class="dh-account__btn" data-dh-menu-trigger aria-expanded="false" aria-controls="{{ $id }}">
         <span class="dh-avatar" aria-hidden="true">@if($avatar)<img src="{{ $avatar }}" alt="" width="34" height="34">@else{{ $letters }}@endif</span>
+        <span class="dh-sr">{{ $name ? $label.': '.$name : $label }}</span>
     </button>
     <div id="{{ $id }}" class="dh-menu dh-menu--end" data-dh-menu-panel hidden>
         <div class="dh-menu__who">

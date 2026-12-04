@@ -14,8 +14,7 @@
   "internal": [
     "memory",
     "dopemine",
-    "brain",
-    "assets"
+    "brain"
   ],
   "notice": "Could not check your platforms just now",
   "personal_message": "You are in your personal workspace, which has no company platforms to switch between. Switch to a company in InfoDot to see what it has.",
@@ -27,6 +26,7 @@
     "finance": "Dot.Finance",
     "agents": "Dot.Agents",
     "analytics": "Dot.Analytics",
+    "assets": "Dot.Assets",
     "auction": "Dot.Auction",
     "central": "Dot.Central",
     "charts": "Dot.Charts",
@@ -110,6 +110,7 @@
     "agents": "automation_ai",
     "notify": "automation_ai",
     "analytics": "data_intelligence",
+    "assets": "business_management",
     "charts": "data_intelligence",
     "auction": "sales_commerce",
     "emall": "sales_commerce",
