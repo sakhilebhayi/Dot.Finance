@@ -14,10 +14,16 @@ class Passes
 {
     public function __construct(private Hub $hub) {}
 
-    /** @param  list<string>  $scopes */
-    public function service(string $platform, array $scopes): string
+    /**
+     * A pass for this platform acting as itself. When the call is about one company, name it: InfoDot issues nothing
+     * for a pair that company has stopped (the refusal arrives as ConnectUnavailable, reason `invalid_grant`).
+     *
+     * @param  list<string>  $scopes
+     */
+    public function service(string $platform, array $scopes, ?string $companyUuid = null): string
     {
-        return $this->obtain(['grant_type' => 'client_credentials', 'audience' => $platform, 'scope' => implode(' ', $scopes)]);
+        return $this->obtain(['grant_type' => 'client_credentials', 'audience' => $platform, 'scope' => implode(' ', $scopes)]
+            + ($companyUuid === null || $companyUuid === '' ? [] : ['company' => $companyUuid]));
     }
 
     /** @param  list<string>  $scopes */

@@ -90,6 +90,41 @@ class Registry
         return array_values(array_map('strval', (array) ($this->platform($from)['calls'][$to] ?? [])));
     }
 
+    /**
+     * The platforms that can open a file this platform holds, by the file's extension: the "Open in" menu. Each entry
+     * is the other platform's key and name, the label to show and the address to go to. The address is built from the
+     * registry and the document's uuid only; whether the company holds that platform is the caller's check.
+     *
+     * @return list<array{platform: string, name: string, label: string, url: string}>
+     */
+    public function opens(string $from, string $extension, string $uuid): array
+    {
+        $extension = strtolower(ltrim($extension, '.'));
+        $found = [];
+
+        foreach ($this->all() as $platform) {
+            $base = rtrim((string) ($platform['url'] ?? ''), '/');
+
+            foreach ((array) ($platform['opens'] ?? []) as $open) {
+                $path = (string) ($open['path'] ?? '');
+
+                if ($base === '' || ($open['from'] ?? null) !== $from || ! in_array($extension, (array) ($open['extensions'] ?? []), true)
+                    || ! str_starts_with($path, '/') || ! str_contains($path, '{uuid}') || ($platform['available'] ?? true) === false) {
+                    continue;
+                }
+
+                $found[] = [
+                    'platform' => (string) $platform['key'],
+                    'name' => (string) ($platform['name'] ?? $platform['key']),
+                    'label' => (string) ($open['label'] ?? 'Open in '.($platform['name'] ?? $platform['key'])),
+                    'url' => $base.str_replace('{uuid}', rawurlencode($uuid), $path),
+                ];
+            }
+        }
+
+        return $found;
+    }
+
     public function forget(): void
     {
         Cache::forget(self::KEY);

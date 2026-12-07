@@ -2,6 +2,7 @@
 
 namespace Dot\Connect;
 
+use Dot\Connect\Http\Middleware\ReportBusinessChoice;
 use Dot\Connect\Http\Middleware\RequirePass;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ class DotConnectServiceProvider extends ServiceProvider
         /** @var Router $router */
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('dotconnect.pass', RequirePass::class);
+        // Does nothing unless Connect is on and the request is one of the platform's own switch routes.
+        $router->pushMiddlewareToGroup('web', ReportBusinessChoice::class);
 
         $this->loadRoutesFrom(__DIR__.'/../routes/connect.php');
     }

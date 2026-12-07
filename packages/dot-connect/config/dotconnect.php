@@ -44,6 +44,15 @@ return [
     // told can receive, so this can stay on.
     'events' => (bool) env('DOTCONNECT_EVENTS', true),
 
+    // The business a person chooses in this platform's switcher is reported to InfoDot so it follows them everywhere.
+    // `routes` are the names of this platform's switch routes (empty: nothing is reported); `person` and `company`
+    // are the attributes on the signed-in user and on their current team that hold the InfoDot uuids.
+    'business_choice' => [
+        'routes' => ['current-team.update'],
+        'person' => 'infodot_user_uuid',
+        'company' => 'infodot_team_uuid',
+    ],
+
     // Requests per minute, per caller address, across the package's routes.
     'per_minute' => 600,
 ];

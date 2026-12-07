@@ -82,6 +82,27 @@ class PersonContext
         return (bool) ($this->company($personUuid, $companyUuid)['access']['allowed'] ?? false);
     }
 
+    /**
+     * Tell InfoDot the person chose this business here, so the choice follows them to every other platform. Returns
+     * false when InfoDot did not take it (unreachable, or it refused); the platform's own switch stands either way.
+     */
+    public function choose(string $personUuid, string $companyUuid): bool
+    {
+        try {
+            $response = $this->hub->request()->asJson()->put('/people/'.rawurlencode($personUuid).'/active-company', ['company' => $companyUuid]);
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        if (! $response->successful()) {
+            return false;
+        }
+
+        $this->forget($personUuid);
+
+        return true;
+    }
+
     /** Drop the copy: the next read asks InfoDot. Called when an event says something about this person changed. */
     public function forget(string $personUuid): void
     {

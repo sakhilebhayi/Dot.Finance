@@ -38,6 +38,12 @@ class FakeHub
     /** @var array<string, mixed>|null a refusal for the next pass request */
     public ?array $refuse = null;
 
+    /** @var list<string> companies that have stopped sharing: a pass request that names one is refused */
+    public array $stopped = [];
+
+    /** @var list<array{person: string, company: string}> the business choices platforms reported */
+    public array $chosen = [];
+
     public function __construct()
     {
         $this->key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -85,6 +91,25 @@ class FakeHub
                 return $person === null ? Http::response(['error' => 'not_found'], 404) : Http::response($person);
             }
 
+            if (preg_match('#^/api/connect/v1/people/([^/]+)/active-company$#', $path, $m) === 1 && $request->method() === 'PUT') {
+                $uuid = rawurldecode($m[1]);
+                $company = (string) ($request->data()['company'] ?? '');
+
+                if (! isset($this->people[$uuid])) {
+                    return Http::response(['error' => 'not_found'], 404);
+                }
+
+                if (! in_array($company, array_column($this->people[$uuid]['companies'] ?? [], 'uuid'), true)) {
+                    return Http::response(['error' => 'forbidden'], 403);
+                }
+
+                $changed = ($this->people[$uuid]['active_company_uuid'] ?? null) !== $company;
+                $this->people[$uuid]['active_company_uuid'] = $company;
+                $this->chosen[] = ['person' => $uuid, 'company' => $company];
+
+                return Http::response(['active_company_uuid' => $company, 'changed' => $changed]);
+            }
+
             if ($path === '/api/connect/v1/token') {
                 $this->hits['token']++;
 
@@ -93,6 +118,11 @@ class FakeHub
                 }
 
                 $ask = $request->data();
+
+                if (isset($ask['company']) && in_array($ask['company'], $this->stopped, true)) {
+                    return Http::response(['error' => 'invalid_grant'], 400);
+                }
+
                 $forPerson = isset($ask['subject']);
 
                 return Http::response(['access_token' => $this->pass([
