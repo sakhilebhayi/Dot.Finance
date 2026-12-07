@@ -172,6 +172,63 @@ class HubClientsTest extends DotConnectTestCase
         $this->assertStringNotContainsString('files-test-secret', $sent->header('Authorization')[0], 'the secret never goes to another platform');
     }
 
+    public function test_a_call_about_one_company_names_it_and_is_refused_once_that_company_stops_sharing(): void
+    {
+        $this->assertNotSame('', app(Passes::class)->service('files', ['documents.read'], 'co-1'));
+        $ask = collect($this->hub->requests)->last(fn ($request) => str_ends_with($request->url(), '/token'))->data();
+        $this->assertSame(['client_credentials', 'co-1'], [$ask['grant_type'], $ask['company']]);
+
+        $this->hub->stopped = ['co-2'];
+
+        try {
+            Connect::call('files', ['documents.read'], null, 'co-2');
+            $this->fail('a pass was issued for a company that stopped sharing');
+        } catch (ConnectUnavailable $e) {
+            $this->assertSame('invalid_grant', $e->reason);
+        }
+
+        $unnamed = collect($this->hub->requests)->count();
+        app(Passes::class)->service('files', ['documents.write']);
+        $this->assertArrayNotHasKey('company', collect($this->hub->requests)->last()->data(), 'no company is sent when the call is about none');
+        $this->assertSame($unnamed + 1, collect($this->hub->requests)->count());
+    }
+
+    public function test_a_business_chosen_here_is_reported_to_infodot_and_the_next_read_is_fresh(): void
+    {
+        $this->hub->person('person-1', 'co-1');
+        $this->hub->people['person-1']['companies'][] = ['uuid' => 'co-2', 'name' => 'Southwind', 'role' => 'editor', 'infodot_role' => 'member', 'access' => ['allowed' => true, 'reason' => null]];
+        $context = app(PersonContext::class);
+        $this->assertSame('co-1', $context->for('person-1')['active_company_uuid']);
+
+        $this->assertTrue($context->choose('person-1', 'co-2'));
+        $this->assertSame([['person' => 'person-1', 'company' => 'co-2']], $this->hub->chosen);
+        $this->assertSame('co-2', $context->for('person-1')['active_company_uuid'], 'the kept copy was dropped');
+
+        $this->assertFalse($context->choose('person-1', 'co-9'), 'a company the person is not in');
+        $this->assertFalse($context->choose('nobody', 'co-1'));
+
+        $this->hub->down = true;
+        $this->assertFalse($context->choose('person-1', 'co-1'), 'InfoDot being down never throws here');
+    }
+
+    public function test_the_open_in_list_comes_from_the_registry_and_builds_addresses_from_it_alone(): void
+    {
+        $this->hub->platforms[] = ['key' => 'sheet2', 'name' => 'Dot.Grid', 'url' => 'https://sheet2.hub.test', 'available' => false, 'opens' => [['from' => 'files', 'label' => 'Open in Dot.Grid', 'extensions' => ['csv'], 'path' => '/open/files/{uuid}']]];
+        $this->hub->platforms[0]['opens'] = [
+            ['from' => 'files', 'label' => 'Open in Dot.Sheet', 'extensions' => ['csv', 'xlsx'], 'path' => '/open/files/{uuid}'],
+            ['from' => 'docs', 'label' => 'Not for files', 'extensions' => ['csv'], 'path' => '/open/docs/{uuid}'],
+            ['from' => 'files', 'label' => 'Bad address', 'extensions' => ['csv'], 'path' => 'https://elsewhere.test/{uuid}'],
+        ];
+        $registry = app(Registry::class);
+
+        $this->assertSame(
+            [['platform' => 'sheet', 'name' => 'Dot.Sheet', 'label' => 'Open in Dot.Sheet', 'url' => 'https://sheet.hub.test/open/files/abc%2F..']],
+            $registry->opens('files', '.CSV', 'abc/..'),
+        );
+        $this->assertSame([], $registry->opens('files', 'pdf', 'abc'));
+        $this->assertSame([], $registry->opens('sheet', 'csv', 'abc'));
+    }
+
     public function test_switched_off_or_without_a_secret_nothing_is_sent(): void
     {
         config(['dotconnect.secret' => null]);

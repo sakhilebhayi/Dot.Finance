@@ -405,4 +405,34 @@ class ConnectBusinessContextTest extends TestCase
 
         $this->assertTrue($this->user->fresh()->belongsToTeam($team));
     }
+
+    // ---- telling InfoDot ---------------------------------------------------------------------------
+
+    public function test_choosing_a_companys_books_here_is_reported_to_infodot_and_the_personal_ledger_is_not(): void
+    {
+        $acme = $this->memberOf(self::ACME, 'Acme');
+        $this->infodotSays([$this->company(self::ACME, 'Acme', 'editor')], self::ACME);
+
+        $this->actingAs($this->user)->post('/ledger/context', ['context' => $acme->id])->assertRedirect(route('dashboard'));
+        $this->assertSame([['person' => self::PERSON, 'company' => self::ACME]], $this->hub->chosen);
+
+        $this->actingAs($this->user)->post('/ledger/context', ['context' => 'personal'])->assertRedirect(route('dashboard'));
+        $this->assertCount(1, $this->hub->chosen);
+    }
+
+    public function test_the_switch_here_stands_when_infodot_cannot_be_told_and_nothing_is_said_with_connect_off(): void
+    {
+        $acme = $this->memberOf(self::ACME, 'Acme');
+        $this->infodotSays([$this->company(self::ACME, 'Acme', 'editor')], self::ACME);
+        $this->actingAs($this->user)->get('/dashboard');
+
+        $this->hub->down = true;
+        $this->actingAs($this->user)->post('/ledger/context', ['context' => $acme->id])->assertRedirect(route('dashboard'))->assertSessionHas('status');
+        $this->assertSame([], $this->hub->chosen);
+
+        $this->hub->down = false;
+        config(['dotconnect.enabled' => false]);
+        $this->actingAs($this->user)->post('/ledger/context', ['context' => $acme->id])->assertRedirect(route('dashboard'));
+        $this->assertSame([], $this->hub->chosen);
+    }
 }

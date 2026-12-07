@@ -56,14 +56,15 @@ class Connect
     /**
      * A request to another platform's Connect routes, carrying a pass InfoDot issued for exactly this pair and these
      * scopes. With a person and a company the pass says who the platform is acting for, and the other platform applies
-     * that person's own permissions.
+     * that person's own permissions. With a company alone the platform acts as itself about that company, and InfoDot
+     * refuses if the company has stopped the two platforms sharing.
      *
      * @param  list<string>  $scopes
      */
     public static function call(string $platform, array $scopes, ?string $personUuid = null, ?string $companyUuid = null): PendingRequest
     {
         $passes = app(Passes::class);
-        $pass = $personUuid === null ? $passes->service($platform, $scopes) : $passes->onBehalf($platform, $scopes, $personUuid, (string) $companyUuid);
+        $pass = $personUuid === null ? $passes->service($platform, $scopes, $companyUuid) : $passes->onBehalf($platform, $scopes, $personUuid, (string) $companyUuid);
 
         return Http::baseUrl(app(Registry::class)->url($platform).'/api/connect/v'.static::CONTRACT)
             ->withToken($pass)->acceptJson()->timeout((int) config('dotconnect.http_timeout_seconds', 5));
