@@ -6,6 +6,7 @@ use App\Exceptions\ImportInterrupted;
 use App\Models\Account;
 use App\Models\Category;
 use App\Services\Accounting\Exceptions\PeriodClosed;
+use App\Services\Integrations\Sheet\SheetWorkbooks;
 use App\Services\TransactionImporter;
 use App\Support\ImportDates;
 use App\Support\Ledger\LedgerRule;
@@ -28,8 +29,9 @@ class TransactionImportController extends Controller
         $this->authorize('record-entries');
 
         $accounts = Account::orderBy('name')->get();
+        $fromSheet = app(SheetWorkbooks::class)->available(request()->user(), $this->ledger());
 
-        return view('transactions.import.create', compact('accounts'));
+        return view('transactions.import.create', compact('accounts', 'fromSheet'));
     }
 
     /**
@@ -62,7 +64,7 @@ class TransactionImportController extends Controller
         $context = $this->ledger();
 
         if ($this->importer->load($user, $context, $token) === null) {
-            return redirect()->route('transactions.import.create')->with('status', 'That import is no longer available. Upload the file again.');
+            return redirect()->route('transactions.import.create')->with('status', 'That import is no longer available. Start it again.');
         }
 
         $query = $request->validate([

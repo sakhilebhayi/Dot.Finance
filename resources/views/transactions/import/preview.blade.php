@@ -5,10 +5,13 @@
     $rows = $p['rows'];
     $currency = $p['account']->currency;
     $canImport = $p['ready'] && $counts['importable'] > 0;
+    $source = $p['source'] ?? null;
+    $readAgo = $source ? (now()->timestamp - \Illuminate\Support\Carbon::parse($source['read_at'])->timestamp < 60 ? 'just now' : \Illuminate\Support\Carbon::parse($source['read_at'])->diffForHumans()) : null;
+    $again = $source ? route('transactions.import.sheet') : route('transactions.import.create');
 @endphp
 
 <x-fx.page-head title="Review import">
-    <x-slot name="sub">{{ $p['filename'] }} into {{ $p['account']->name }} ({{ $currency }}). Nothing is saved until you press Import.</x-slot>
+    <x-slot name="sub">@if ($source){{ $source['part'] }} in {{ $source['label'] }}, read from Dot.Sheet {{ $readAgo }},@else{{ $p['filename'] }}@endif into {{ $p['account']->name }} ({{ $currency }}). Nothing is saved until you press Import.@if ($source) Each transaction will keep a link back to the workbook.@endif</x-slot>
 </x-fx.page-head>
 
 <x-fx.errors />
@@ -20,7 +23,7 @@
         @if (! $p['columns_found']['date']) <strong>date</strong> @endif
         @if (! $p['columns_found']['description']) <strong>description</strong> @endif
         @if (! $p['columns_found']['amount']) <strong>amount</strong> @endif
-        column in the header row, so this file cannot be imported. Rename the column headers and <a href="{{ route('transactions.import.create') }}">upload it again</a>.</p>
+        column in the header row, so this file cannot be imported. Rename the column headers and <a href="{{ $again }}">{{ $source ? 'read it again' : 'upload it again' }}</a>.</p>
 </div>
 @endif
 
@@ -67,7 +70,7 @@
 
 @if (empty($rows))
 <x-fx.empty title="No rows found in that file.">The file has a header but no rows we could read.
-    <x-slot name="action"><x-fx.button :href="route('transactions.import.create')">Try another CSV</x-fx.button></x-slot>
+    <x-slot name="action"><x-fx.button :href="$again">{{ $source ? 'Choose another sheet' : 'Try another CSV' }}</x-fx.button></x-slot>
 </x-fx.empty>
 @else
 
@@ -126,7 +129,7 @@
         @unless ($canImport)
         <span class="fx-hint">@if (! $p['ready']) Choose how dates and amounts are written, then update the preview. @else Nothing in this file can be imported. @endif</span>
         @endunless
-        <x-fx.button :href="route('transactions.import.create')">Start over</x-fx.button>
+        <x-fx.button :href="$again">Start over</x-fx.button>
         @if ($canImport)
         <x-fx.button variant="primary">Import selected rows</x-fx.button>
         @endif
