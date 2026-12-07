@@ -13,6 +13,7 @@ use App\Providers\ReportingServiceProvider;
 use App\Providers\SalesServiceProvider;
 use App\Providers\SharedDataServiceProvider;
 use App\Providers\TaxServiceProvider;
+use Dot\Connect\DotConnectServiceProvider;
 use Dot\SsoClient\DotSsoServiceProvider;
 
 return [
@@ -30,4 +31,5 @@ return [
     TaxServiceProvider::class,
     IntegrationServiceProvider::class,
     DotSsoServiceProvider::class,
+    DotConnectServiceProvider::class,
 ];

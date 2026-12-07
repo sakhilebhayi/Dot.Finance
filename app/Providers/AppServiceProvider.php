@@ -7,6 +7,7 @@ use App\Events\Licences\LicencePaymentRecorded;
 use App\Events\Licences\LicenceRefundRecorded;
 use App\Http\Middleware\EnsureCompanyEntitled;
 use App\Jobs\IssueLicenceInvoice;
+use App\Listeners\ApplyConnectEvent;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Category;
@@ -28,6 +29,7 @@ use App\Support\Ledger\LedgerContextManager;
 use App\Support\Ui\Navigation;
 use App\Support\Ui\StartHere;
 use App\Support\Ui\StateLine;
+use Dot\Connect\Events\ConnectEventReceived;
 use Illuminate\Database\Connection;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
@@ -71,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         EssentialCron::listen();
+
+        // R-81: changes to people and companies that InfoDot sends (only when Connect is switched on).
+        Event::listen(ConnectEventReceived::class, ApplyConnectEvent::class);
 
         // R-53: a recorded licence payment or refund becomes an invoice or credit note, off the webhook path.
         Event::listen(LicencePaymentRecorded::class, fn ($e) => IssueLicenceInvoice::dispatch($e->payment->id));

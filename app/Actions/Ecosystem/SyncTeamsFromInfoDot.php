@@ -33,8 +33,10 @@ class SyncTeamsFromInfoDot
 {
     /**
      * @param  array<string, mixed>  $identity  the redeem response
+     * @param  bool  $followActive  make the company InfoDot says is active the current team (R-81: false when the same
+     *                              rules are applied during a session, where the person stays where they are working)
      */
-    public function __invoke(User $user, array $identity): void
+    public function __invoke(User $user, array $identity, bool $followActive = true): void
     {
         $named = collect($identity['teams'] ?? [])
             ->filter(fn ($t) => is_array($t) && filled($t['uuid'] ?? null) && ! ($t['personal'] ?? false))
@@ -44,7 +46,7 @@ class SyncTeamsFromInfoDot
         $refused = $named->filter(fn ($t) => array_key_exists('entitled', $t) && $t['entitled'] !== true);
         $listed = $named->diffKeys($refused);
 
-        DB::transaction(function () use ($user, $named, $refused, $listed, $identity) {
+        DB::transaction(function () use ($user, $named, $refused, $listed, $identity, $followActive) {
             foreach ($listed as $uuid => $info) {
                 $this->apply($user, (string) $uuid, $info);
                 $this->forgetCachedTeams($user);
@@ -55,7 +57,7 @@ class SyncTeamsFromInfoDot
             $this->revoke($user, $named->keys()->map(fn ($uuid) => (string) $uuid)->all());
             $this->forgetCachedTeams($user);
 
-            $active = $identity['current_team_uuid'] ?? null;
+            $active = $followActive ? ($identity['current_team_uuid'] ?? null) : null;
             $team = $active && $listed->has($active) ? Team::where('infodot_team_uuid', $active)->first() : null;
 
             if ($team && $user->belongsToTeam($team)) {

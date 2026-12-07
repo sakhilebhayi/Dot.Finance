@@ -29,7 +29,7 @@ class ApplyMembershipChange
     public function __construct(private readonly LedgerRoles $roles) {}
 
     /**
-     * @param  array{event: string, team_uuid: string, email?: string|null, role?: string|null}  $change
+     * @param  array{event: string, team_uuid: string, email?: string|null, person_uuid?: string|null, role?: string|null}  $change
      */
     public function __invoke(array $change): void
     {
@@ -49,9 +49,18 @@ class ApplyMembershipChange
         });
     }
 
-    /** @param  array<string, mixed>  $change */
+    /**
+     * The person a change is about: by their InfoDot identity when the change names it (R-81 events), else by address
+     * (the older signed webhook).
+     *
+     * @param  array<string, mixed>  $change
+     */
     private function person(array $change): ?User
     {
+        if (filled($change['person_uuid'] ?? null)) {
+            return User::where('infodot_user_uuid', (string) $change['person_uuid'])->first();
+        }
+
         return filled($change['email'] ?? null) ? User::whereRaw('lower(email) = ?', [strtolower((string) $change['email'])])->first() : null;
     }
 

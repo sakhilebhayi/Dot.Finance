@@ -18,6 +18,9 @@
                  URLs, Sanctum, break-glass, deep link) are covered against Finance's real routes in tests/Feature/Sso/CentralSignInRolloutTest. -->
             <exclude>packages/dot-sso-client/tests/Feature/InterceptLocalAuthTest.php</exclude>
         </testsuite>
+        <testsuite name="DotConnect">
+            <directory suffix="Test.php">packages/dot-connect/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
