@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ImportInterrupted;
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\ImportSource;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Accounting\GlSync;
@@ -62,6 +63,24 @@ class TransactionImporter
 
     public function stage(User $user, LedgerContext $context, Account $account, UploadedFile $file): string
     {
+        return $this->keep($user, $context, $account, $file, $file->getClientOriginalName(), null);
+    }
+
+    /**
+     * Stage rows read from another Dot platform (a sheet in Dot.Sheet) exactly as an uploaded file is staged. The
+     * source travels with the staged file and is written beside the transactions when they are imported, so each
+     * one can be traced to the workbook, the sheet and the content it came from.
+     *
+     * @param  array{platform: string, record_type: string, record_uuid: string, label: string, part: ?string, checksum: string, read_at: string}  $source
+     */
+    public function stageFrom(User $user, LedgerContext $context, Account $account, string $csv, string $filename, array $source): string
+    {
+        return $this->keep($user, $context, $account, $csv, $filename, $source);
+    }
+
+    /** @param  array<string, mixed>|null  $source */
+    private function keep(User $user, LedgerContext $context, Account $account, UploadedFile|string $content, string $filename, ?array $source): string
+    {
         if (! $account->ledgerContext()->equals($context)) {
             throw new InvalidArgumentException('That account is not in the ledger you are importing into.');
         }
@@ -69,17 +88,20 @@ class TransactionImporter
         $token = (string) Str::uuid();
         $dir = "finance-imports/{$user->id}";
 
-        Storage::disk(self::DISK)->putFileAs($dir, $file, "{$token}.csv");
-        Storage::disk(self::DISK)->put("{$dir}/{$token}.json", json_encode([
+        $content instanceof UploadedFile
+            ? Storage::disk(self::DISK)->putFileAs($dir, $content, "{$token}.csv")
+            : Storage::disk(self::DISK)->put("{$dir}/{$token}.csv", $content);
+        Storage::disk(self::DISK)->put("{$dir}/{$token}.json", json_encode(array_filter([
             'account_id' => $account->id,
             'context' => $context->key(),
-            'filename' => mb_substr(basename($file->getClientOriginalName()), 0, 150),
-        ]));
+            'filename' => mb_substr(basename($filename), 0, 150),
+            'source' => $source,
+        ], fn ($value) => $value !== null)));
 
         return $token;
     }
 
-    /** @return array{account_id: int, filename: string, path: string}|null  null when the token is not this person's, or was staged in another ledger */
+    /** @return array{account_id: int, filename: string, path: string, source: array<string, mixed>|null}|null  null when the token is not this person's, or was staged in another ledger */
     public function load(User $user, LedgerContext $context, string $token): ?array
     {
         if (preg_match('/^[0-9a-f-]{36}$/', $token) !== 1) {
@@ -103,6 +125,7 @@ class TransactionImporter
             'account_id' => (int) ($meta['account_id'] ?? 0),
             'filename' => (string) ($meta['filename'] ?? 'import.csv'),
             'path' => $disk->path("{$dir}/{$token}.csv"),
+            'source' => is_array($meta['source'] ?? null) ? $meta['source'] : null,
         ];
     }
 
@@ -186,6 +209,8 @@ class TransactionImporter
             'max_rows' => (int) config('ops.import_max_rows', 5000),
             'account' => $account,
             'filename' => $staged['filename'],
+            // set when the rows were read from another Dot platform instead of an uploaded file
+            'source' => $staged['source'],
             'columns_found' => $file['columns_found'],
             'detected_date_format' => $detectedDate['format'],
             'date_ambiguous' => $detectedDate['ambiguous'],
@@ -364,11 +389,16 @@ class TransactionImporter
                 'income_cents' => $income,
                 'expense_cents' => $expense,
                 'currency' => $account->currency,
-            ], 'import:'.$batch, $account->currency);
+            ] + ($staged['source'] !== null ? ['source' => array_intersect_key($staged['source'], array_flip(['platform', 'record_type', 'record_uuid', 'part', 'checksum', 'read_at']))] : []), 'import:'.$batch, $account->currency);
         };
 
-        $write = function (array $rows, bool $last) use ($account, $batch, $audit, &$result, &$income, &$expense) {
-            DB::transaction(function () use ($rows, $last, $account, $batch, $audit, &$result, &$income, &$expense) {
+        $write = function (array $rows, bool $last) use ($account, $batch, $audit, $staged, $user, &$result, &$income, &$expense) {
+            DB::transaction(function () use ($rows, $last, $account, $batch, $audit, $staged, $user, &$result, &$income, &$expense) {
+                // R-81: rows read from another platform carry where they came from, saved with the first rows of the batch.
+                if ($rows !== [] && $staged['source'] !== null) {
+                    $this->rememberSource($batch, $staged['source'], $user);
+                }
+
                 FinanceAudit::withoutRowLogging(function () use ($rows, $account, $batch, &$result, &$income, &$expense) {
                     foreach ($rows as $row) {
                         $created = Transaction::create($account->ledgerOwner() + [
@@ -429,5 +459,20 @@ class TransactionImporter
         $this->discard($user, $token);
 
         return $result;
+    }
+
+    /** @param  array<string, mixed>  $source */
+    private function rememberSource(string $batch, array $source, User $user): void
+    {
+        ImportSource::query()->firstOrCreate(['import_batch_id' => $batch], [
+            'platform' => (string) $source['platform'],
+            'record_type' => (string) $source['record_type'],
+            'record_uuid' => (string) $source['record_uuid'],
+            'label' => mb_substr((string) $source['label'], 0, 255),
+            'part' => isset($source['part']) ? mb_substr((string) $source['part'], 0, 255) : null,
+            'checksum' => (string) $source['checksum'],
+            'read_at' => $source['read_at'],
+            'imported_by' => $user->id,
+        ]);
     }
 }

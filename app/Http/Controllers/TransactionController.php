@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\Bank\ReconciliationRefused;
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\ImportSource;
 use App\Models\RecurringRule;
 use App\Models\Transaction;
 use App\Rules\MoneyAmount;
@@ -169,7 +170,9 @@ class TransactionController extends Controller
             $categories->push($transaction->category);
         }
 
-        return view('transactions.edit', compact('transaction', 'accounts', 'categories'));
+        $source = $transaction->import_batch_id !== null ? ImportSource::where('import_batch_id', $transaction->import_batch_id)->first() : null;
+
+        return view('transactions.edit', compact('transaction', 'accounts', 'categories', 'source'));
     }
 
     /**

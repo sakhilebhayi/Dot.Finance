@@ -17,6 +17,7 @@ use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\Sales\ReminderUnsubscribeController;
 use App\Http\Controllers\SchedulerProbeController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SheetImportController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionImportController;
 use App\Http\Controllers\TransferController;
@@ -107,6 +108,10 @@ Route::middleware([
     Route::post('/transactions/import/upload', [TransactionImportController::class, 'upload'])->name('transactions.import.upload');
     Route::get('/transactions/import/{token}', [TransactionImportController::class, 'preview'])->where('token', '[0-9a-f-]{36}')->name('transactions.import.preview');
     Route::post('/transactions/import', [TransactionImportController::class, 'store'])->name('transactions.import.store');
+    // R-81: the same import, reading a sheet from the company's Dot.Sheet workbooks instead of an uploaded file (404 unless Dot Connect is on).
+    Route::get('/transactions/import/sheet', [SheetImportController::class, 'create'])->name('transactions.import.sheet');
+    Route::post('/transactions/import/sheet', [SheetImportController::class, 'store'])->name('transactions.import.sheet.read');
+    Route::get('/transactions/{transaction}/source', [SheetImportController::class, 'open'])->name('transactions.source');
 
     Route::get('/transfers/create', [TransferController::class, 'create'])->name('transfers.create');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');

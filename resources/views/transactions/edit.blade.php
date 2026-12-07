@@ -46,4 +46,15 @@
     </div>
 </form>
 
+@if ($source ?? null)
+<x-fx.panel title="Where this came from" id="transaction-source">
+    <dl class="fx-kv">
+        <div><dt>Imported from {{ $source->platformLabel() }}</dt><dd>{{ $source->label }}@if ($source->part), sheet {{ $source->part }}@endif</dd></div>
+        <div><dt>Read on</dt><dd class="fx-date">{{ $source->read_at->format('j M Y, H:i') }}@if ($source->importer) by {{ $source->importer->name }}@endif</dd></div>
+        <div><dt>Checksum of what was read</dt><dd class="fx-fig" title="{{ $source->checksum }}">{{ substr($source->checksum, 0, 16) }}&hellip;</dd></div>
+    </dl>
+    <x-slot name="foot"><x-fx.button :href="route('transactions.source', $transaction)">Open the workbook in {{ $source->platformLabel() }}</x-fx.button></x-slot>
+</x-fx.panel>
+@endif
+
 </x-app-layout>
