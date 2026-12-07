@@ -21,6 +21,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionImportController;
 use App\Http\Controllers\TransferController;
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Http\Middleware\FollowBusinessContext;
 use App\Http\Middleware\ResolveLedgerContext;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -71,6 +72,8 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
     ResolveLedgerContext::class,
+    // R-81: the person's companies follow InfoDot during the session (off unless DOTCONNECT_ENABLED).
+    FollowBusinessContext::class,
     EnsureCompanyEntitled::class,
 ])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

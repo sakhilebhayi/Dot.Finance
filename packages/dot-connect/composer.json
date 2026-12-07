@@ -1,0 +1,25 @@
+{
+    "name": "dot/connect",
+    "description": "Dot Connect, platform side: verify the passes InfoDot issues, read the registry and a person's business context, ask for passes to call another platform, and receive people and company changes.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^12.0|^13.0",
+        "guzzlehttp/guzzle": "^7.0",
+        "ext-openssl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dot\\Connect\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Dot\\Connect\\DotConnectServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}

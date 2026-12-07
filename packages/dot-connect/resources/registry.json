@@ -1,0 +1,133 @@
+[
+    {
+        "key": "infodot",
+        "name": "InfoDot",
+        "url": "https://infodot.co.za"
+    },
+    {
+        "key": "agents",
+        "name": "Dot.Agents",
+        "url": "https://agents.infodot.co.za"
+    },
+    {
+        "key": "analytics",
+        "name": "Dot.Analytics",
+        "url": "https://analytics.infodot.co.za"
+    },
+    {
+        "key": "assets",
+        "name": "Dot.Assets",
+        "url": "https://assets.infodot.co.za"
+    },
+    {
+        "key": "auction",
+        "name": "Dot.Auction",
+        "url": "https://auction.infodot.co.za"
+    },
+    {
+        "key": "central",
+        "name": "Dot.Central",
+        "url": "https://central.infodot.co.za"
+    },
+    {
+        "key": "charts",
+        "name": "Dot.Charts",
+        "url": "https://charts.infodot.co.za"
+    },
+    {
+        "key": "design",
+        "name": "Dot.Design",
+        "url": "https://design.infodot.co.za"
+    },
+    {
+        "key": "dopemine",
+        "name": "Dot.Dopemine",
+        "url": "https://dopemine.infodot.co.za"
+    },
+    {
+        "key": "ehail",
+        "name": "Dot.Ehail",
+        "url": "https://ehail.infodot.co.za"
+    },
+    {
+        "key": "emall",
+        "name": "Dot.Emall",
+        "url": "https://emall.infodot.co.za"
+    },
+    {
+        "key": "engage",
+        "name": "Dot.Engage",
+        "url": "https://engage.infodot.co.za"
+    },
+    {
+        "key": "files",
+        "name": "Dot.Files",
+        "url": "https://files.infodot.co.za"
+    },
+    {
+        "key": "finance",
+        "name": "Dot.Finance",
+        "url": "https://finance.infodot.co.za"
+    },
+    {
+        "key": "forms",
+        "name": "Dot.Forms",
+        "url": "https://forms.infodot.co.za"
+    },
+    {
+        "key": "hr",
+        "name": "Dot.HR",
+        "url": "https://hr.infodot.co.za"
+    },
+    {
+        "key": "memory",
+        "name": "Dot.Memory",
+        "url": "https://memory.infodot.co.za"
+    },
+    {
+        "key": "mines",
+        "name": "Dot.Mines",
+        "url": "https://mines.infodot.co.za"
+    },
+    {
+        "key": "notify",
+        "name": "Dot.Notify",
+        "url": "https://notify.infodot.co.za"
+    },
+    {
+        "key": "press",
+        "name": "Dot.Press",
+        "url": "https://pres.infodot.co.za"
+    },
+    {
+        "key": "projects",
+        "name": "Dot.Projects",
+        "url": "https://projects.infodot.co.za"
+    },
+    {
+        "key": "pulse",
+        "name": "Dot.Pulse",
+        "url": "https://pulse.infodot.co.za"
+    },
+    {
+        "key": "sheet",
+        "name": "Dot.Sheet",
+        "url": "https://sheets.infodot.co.za"
+    },
+    {
+        "key": "tasks",
+        "name": "Dot.Tasks",
+        "url": "https://tasks.infodot.co.za"
+    },
+    {
+        "key": "tutor",
+        "name": "Dot.Tutor",
+        "url": "https://tutor.infodot.co.za"
+    },
+    {
+        "key": "docs",
+        "name": "Dot.docs",
+        "url": "https://doc.infodot.co.za"
+    }
+]
+

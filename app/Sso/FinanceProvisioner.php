@@ -2,11 +2,14 @@
 
 namespace App\Sso;
 
+use App\Actions\Ecosystem\FollowInfoDotContext;
 use App\Actions\Ecosystem\ProvisionUserFromInfoDot;
 use App\Mail\SsoClaimCodeMail;
 use App\Models\User;
+use Dot\Connect\Exceptions\ConnectUnavailable;
 use Dot\SsoClient\Contracts\UserProvisioner;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -55,8 +58,18 @@ class FinanceProvisioner implements UserProvisioner
 
     public function afterSignIn(Authenticatable $user, array $claims): void
     {
-        // Nothing yet: company ledgers come from the team sync of the legacy /go handoff (company data is not in the OIDC token
-        // until phase 3/4). The personal ledger exists from the first sign-in because the personal team is made at creation.
+        // Without Connect: nothing. Company ledgers come from the team sync of the legacy /go handoff (company data is not in
+        // the OIDC token). The personal ledger exists from the first sign-in because the personal team is made at creation.
+        //
+        // R-81: with Connect on, the person's companies are read from InfoDot now, so their company ledgers are there from
+        // this sign-in. If InfoDot cannot be asked they land in their personal ledger, and the next page asks again.
+        if ($user instanceof User) {
+            try {
+                app(FollowInfoDotContext::class)($user, atSignIn: true);
+            } catch (ConnectUnavailable $e) {
+                Log::warning('Dot Connect: the business context could not be read at sign-in.', ['reason' => $e->reason]);
+            }
+        }
     }
 
     public function sendClaimCode(Authenticatable $user, string $code, int $minutes): void
