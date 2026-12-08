@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Sales;
 
 use App\Models\Shared\DocumentSequence;
+use App\Models\Tax\TaxProfile;
 use App\Services\Sales\Gateways\ManualGateway;
 use App\Services\Sales\SalesProfiles;
+use App\Support\Tax\VatNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +21,7 @@ class ProfileController extends SalesController
         $this->allow('manage-tax');
         $profile = $profiles->for($this->ledger());
 
-        return view('sales.profile.edit', ['profile' => $profile, 'sequences' => DocumentSequence::query()->whereIn('doc_type', array_keys(SalesProfiles::SERIES))->get()->keyBy('doc_type'), 'gateway' => app(ManualGateway::class)]);
+        return view('sales.profile.edit', ['profile' => $profile, 'taxProfile' => TaxProfile::query()->forContext($this->ledger())->first(), 'sequences' => DocumentSequence::query()->whereIn('doc_type', array_keys(SalesProfiles::SERIES))->get()->keyBy('doc_type'), 'gateway' => app(ManualGateway::class)]);
     }
 
     public function update(Request $request, SalesProfiles $profiles): RedirectResponse
@@ -41,10 +43,23 @@ class ProfileController extends SalesController
         $data['vat_registered'] = (bool) ($data['vat_registered'] ?? false);
         $data['prices_include_tax'] = (bool) ($data['prices_include_tax'] ?? false);
         $data['reminders_enabled'] = (bool) ($data['reminders_enabled'] ?? false);
-        $data['vat_number'] = isset($data['vat_number']) ? preg_replace('/\s+/', '', $data['vat_number']) : null;
+        $data['vat_number'] = VatNumber::normalise($data['vat_number'] ?? null);
+        // Once the ledger has a Tax profile, VAT registration is set there and only there: whatever this form posted for the
+        // tick and the number is replaced by what the Tax profile says, so the two pages cannot disagree.
+        $taxProfile = TaxProfile::query()->forContext($this->ledger())->first();
+        if ($taxProfile !== null) {
+            $current = $profiles->for($this->ledger());
+            $data['vat_registered'] = (bool) $taxProfile->vat_registered;
+            $data['vat_number'] = $taxProfile->vat_registered && filled($taxProfile->vat_number) ? $taxProfile->vat_number : $current->vat_number;
+        } elseif ($data['vat_number'] !== null) {
+            $jurisdiction = $profiles->for($this->ledger())->tax_jurisdiction ?: 'ZA';
+            if (! VatNumber::isValid($data['vat_number'], $jurisdiction)) {
+                return back()->withInput()->withErrors(['vat_number' => VatNumber::message($jurisdiction)]);
+            }
+        }
         $data['reminder_after_days'] = isset($data['reminder_after_days']) && $data['reminder_after_days'] !== '' ? array_values(array_unique(array_map('intval', explode(',', $data['reminder_after_days'])))) : [];
         $data['address'] = array_filter($data['address'] ?? [], fn ($v) => $v !== null && trim((string) $v) !== '') ?: null;
-        if ($data['vat_registered'] && blank($data['vat_number'])) {
+        if ($taxProfile === null && $data['vat_registered'] && blank($data['vat_number'])) {
             return back()->withInput()->withErrors(['vat_number' => 'A VAT-registered business needs its VAT number: it must be on every tax invoice.']);
         }
         if (blank($data['bank_account_number'] ?? null)) {
