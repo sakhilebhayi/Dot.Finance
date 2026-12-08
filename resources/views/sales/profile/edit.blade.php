@@ -14,8 +14,10 @@
                 @if ($taxProfile)
                     @php $taxVatNumber = $taxProfile->vat_registered && filled($taxProfile->vat_number) ? $taxProfile->vat_number : $p->vat_number; @endphp
                     <div id="pf-vat-status">
+                        <x-fx.statement>
                         <x-fx.statement-row label="VAT">{{ $taxProfile->vat_registered ? 'Registered: VAT is charged on invoices' : 'Not registered: no VAT is charged' }}</x-fx.statement-row>
                         @if ($taxProfile->vat_registered)<x-fx.statement-row label="VAT number"><span class="fx-money">{{ $taxVatNumber ?: 'not entered yet' }}</span></x-fx.statement-row>@endif
+                        </x-fx.statement>
                         <p class="fx-hint">VAT registration is set on the <a href="{{ route('tax.profile.edit') }}">Tax profile</a>, so invoices, bills and the VAT return always agree. Change it there.</p>
                     </div>
                 @else
