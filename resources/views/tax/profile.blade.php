@@ -53,9 +53,11 @@
             </x-fx.panel>
 
             <x-fx.panel title="VAT" meta="Leave unticked if the business is not registered">
-                <x-fx.check name="vat_registered" :checked="old('vat_registered', $profile?->vat_registered ?? false)">The business is registered for VAT</x-fx.check>
+                <x-fx.check name="vat_registered" :checked="old('vat_registered', $profile?->vat_registered ?? ($vatStart['registered'] ?? false))">The business is registered for VAT</x-fx.check>
+                @if ($vatStart ?? null)<p class="fx-hint">Started from your Business profile. Once this Tax profile is saved, VAT registration is set here and invoices, bills and the VAT return all follow it.</p>
+                @else<p class="fx-hint">This is the one place VAT registration is set. Invoices, bills and the VAT return all follow it.</p>@endif
                 <div class="fx-row fx-row--3">
-                    <x-fx.input name="vat_number" label="VAT number" :value="$profile?->vat_number" optional />
+                    <x-fx.input name="vat_number" label="VAT number" :value="$profile?->vat_number ?? ($vatStart['number'] ?? null)" optional maxlength="30" inputmode="numeric" hint="10 digits, starting with 4." />
                     <x-fx.select name="vat_category" label="Period category" optional hint="SARS allocates this; it is on the registration letter.">
                         <option value="">Choose</option>
                         @foreach ($categories as $key => $label)<option value="{{ $key }}" @selected(old('vat_category', $profile?->vat_category) === $key)>{{ $label }}</option>@endforeach

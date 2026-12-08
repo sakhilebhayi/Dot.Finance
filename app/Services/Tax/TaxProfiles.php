@@ -2,6 +2,7 @@
 
 namespace App\Services\Tax;
 
+use App\Models\Sales\SalesProfile;
 use App\Models\Tax\TaxProfile;
 use App\Models\User;
 use App\Services\Tax\Exceptions\TaxException;
@@ -87,7 +88,35 @@ final class TaxProfiles
                 'financial_year_end_month' => ['after' => $profile->financial_year_end_month],
             ], null, null, $by?->id);
 
+            $this->mirrorToBusinessProfile($ctx, $profile, $by);
+
             return $profile;
         });
+    }
+
+    /**
+     * The Business profile keeps its own copy of the VAT tick and number (documents were built on it before the Tax profile
+     * existed). The Tax profile is the answer, so every save writes that copy to match: the two pages can never disagree.
+     * A blank number here leaves the Business profile's number alone, because that is the one printed until this one is filled.
+     */
+    private function mirrorToBusinessProfile(LedgerContext $ctx, TaxProfile $profile, ?User $by): void
+    {
+        $sales = SalesProfile::query()->forContext($ctx)->lockForUpdate()->first();
+        if ($sales === null) {
+            return;
+        }
+
+        $registered = (bool) $profile->vat_registered;
+        $number = $registered && filled($profile->vat_number) ? $profile->vat_number : $sales->vat_number;
+        if ((bool) $sales->vat_registered === $registered && $sales->vat_number === $number) {
+            return;
+        }
+
+        $before = (bool) $sales->vat_registered;
+        $sales->forceFill(['vat_registered' => $registered, 'vat_number' => $number, 'version' => (int) $sales->version + 1])->save();
+
+        FinanceAudit::record($ctx->ownerAttributes(), 'updated', 'sales_profile', $sales->id, 'Business profile (VAT follows the Tax profile)', [
+            'vat_registered' => ['before' => $before, 'after' => $registered],
+        ], currency: null, actorUserId: $by?->id);
     }
 }

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Tax;
 
 use App\Enums\Capability;
 use App\Models\Tax\TaxProfile;
+use App\Services\Sales\Support\ProfileVatStatus;
 use App\Services\Tax\Exceptions\TaxException;
 use App\Services\Tax\Jurisdiction\JurisdictionRegistry;
 use App\Services\Tax\ObligationEngine;
 use App\Services\Tax\TaxProfiles;
+use App\Support\Tax\VatNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,12 +18,14 @@ use Illuminate\View\View;
 
 class ProfileController extends TaxController
 {
-    public function edit(JurisdictionRegistry $jurisdictions): View
+    public function edit(JurisdictionRegistry $jurisdictions, ProfileVatStatus $sales): View
     {
         $this->access();
 
         return view('tax.profile', [
-            'profile' => $this->profile(),
+            'profile' => $profile = $this->profile(),
+            // No Tax profile yet: start the VAT answers from what the Business profile already says, so nobody is asked twice.
+            'vatStart' => $profile === null ? ['registered' => $sales->isRegistered($this->ctx()), 'number' => $sales->vatNumber($this->ctx())] : null,
             'jurisdictions' => $jurisdictions->all(),
             'entities' => $jurisdictions->get('ZA')->entityTypes(),
             'categories' => $jurisdictions->get('ZA')->vatCategories(),
@@ -38,7 +42,7 @@ class ProfileController extends TaxController
             'legal_entity' => ['required', Rule::in(array_keys(TaxProfile::ENTITIES))],
             'tax_regime' => ['required', Rule::in(['standard', 'sbc', 'turnover_tax'])],
             'vat_registered' => ['nullable', 'boolean'],
-            'vat_number' => ['nullable', 'string', 'max:20', 'regex:/^[0-9 ]{9,12}$/'],
+            'vat_number' => ['nullable', 'string', 'max:30'],
             'vat_category' => ['nullable', Rule::in(['A', 'B', 'C', 'D', 'E', 'F'])],
             'vat_basis' => ['required', Rule::in(['invoice', 'payments'])],
             'vat_registered_on' => ['nullable', 'date_format:Y-m-d'],
@@ -54,9 +58,13 @@ class ProfileController extends TaxController
             'employs_staff' => ['nullable', 'boolean'],
             'individual_age_band' => ['nullable', Rule::in(['under65', '65_to_74', '75_plus'])],
             'shareholders_natural_persons' => ['nullable', 'boolean'],
-        ], [
-            'vat_number.regex' => 'A South African VAT number is 10 digits. Enter digits only (spaces are fine).',
         ]);
+
+        // One check on the VAT number, shared with the Business profile; it is stored without spaces.
+        $data['vat_number'] = VatNumber::normalise($data['vat_number'] ?? null);
+        if ($data['vat_number'] !== null && ! VatNumber::isValid($data['vat_number'], $data['jurisdiction'])) {
+            return back()->withInput()->withErrors(['vat_number' => VatNumber::message($data['jurisdiction'])]);
+        }
 
         foreach (['vat_registered', 'provisional_taxpayer', 'employs_staff'] as $flag) {
             $data[$flag] = $request->boolean($flag);

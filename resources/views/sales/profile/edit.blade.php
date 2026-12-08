@@ -11,9 +11,20 @@
                     <x-fx.input name="legal_name" id="pf-legal" label="Legal name" maxlength="255" :value="$p->legal_name" hint="Printed as the supplier on tax invoices." />
                     <x-fx.input name="trading_name" id="pf-trading" label="Trading name" optional maxlength="255" :value="$p->trading_name" />
                 </div>
-                <x-fx.check name="vat_registered" id="pf-vat" :checked="(bool) old('vat_registered', $p->vat_registered)">This business is registered for VAT and charges it</x-fx.check>
+                @if ($taxProfile)
+                    @php $taxVatNumber = $taxProfile->vat_registered && filled($taxProfile->vat_number) ? $taxProfile->vat_number : $p->vat_number; @endphp
+                    <div id="pf-vat-status">
+                        <x-fx.statement>
+                        <x-fx.statement-row label="VAT">{{ $taxProfile->vat_registered ? 'Registered: VAT is charged on invoices' : 'Not registered: no VAT is charged' }}</x-fx.statement-row>
+                        @if ($taxProfile->vat_registered)<x-fx.statement-row label="VAT number"><span class="fx-money">{{ $taxVatNumber ?: 'not entered yet' }}</span></x-fx.statement-row>@endif
+                        </x-fx.statement>
+                        <p class="fx-hint">VAT registration is set on the <a href="{{ route('tax.profile.edit') }}">Tax profile</a>, so invoices, bills and the VAT return always agree. Change it there.</p>
+                    </div>
+                @else
+                    <x-fx.check name="vat_registered" id="pf-vat" :checked="(bool) old('vat_registered', $p->vat_registered)">This business is registered for VAT and charges it</x-fx.check>
+                @endif
                 <div class="fx-row fx-row--2">
-                    <x-fx.input name="vat_number" id="pf-vatno" label="VAT number" optional maxlength="30" :value="$p->vat_number" hint="Required on every tax invoice when you charge VAT." />
+                    @unless ($taxProfile)<x-fx.input name="vat_number" id="pf-vatno" label="VAT number" optional maxlength="30" inputmode="numeric" :value="$p->vat_number" hint="10 digits, starting with 4. Required on every tax invoice when you charge VAT." />@endunless
                     <x-fx.input name="registration_number" id="pf-reg" label="Company registration number" optional maxlength="50" :value="$p->registration_number" />
                 </div>
                 <div class="fx-row fx-row--2">
