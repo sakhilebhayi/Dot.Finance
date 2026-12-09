@@ -322,6 +322,11 @@ class ContextIsolationRoutesTest extends TestCase
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\GigEscrowController@'.$route->getActionMethod()) {
                 continue;
             }
+            // Work contract 0.4: the link on an InfoDot process step takes the request's uuid (not a ledger row id); the
+            // controller opens it only for a member of the business it belongs to (tests/Feature/InfoDotProcessWorkTest.php).
+            if ($route->getActionName() === 'App\\Http\\Controllers\\InfoDotWorkController@open') {
+                continue;
+            }
             foreach ($route->parameterNames() as $name) {
                 if (! array_key_exists($name, self::BINDINGS)) {
                     $unknown[] = $route->methods()[0].' '.$route->uri().' {'.$name.'}';

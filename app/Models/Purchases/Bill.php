@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Contracts\Allocatable;
 use App\Contracts\Approvable;
 use App\Models\Concerns\HasLedgerContext;
+use App\Models\Concerns\ReportsToInfoDot;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Shared\Attachment;
 use App\Models\Shared\Party;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class Bill extends Model implements Allocatable, Approvable
 {
-    use HasLedgerContext;
+    use HasLedgerContext, ReportsToInfoDot;
 
     public const STATUSES = ['draft', 'awaiting_approval', 'approved', 'open', 'partially_paid', 'paid', 'void'];
 

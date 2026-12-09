@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Contracts\Allocatable;
 use App\Contracts\Approvable;
 use App\Models\Concerns\HasLedgerContext;
+use App\Models\Concerns\ReportsToInfoDot;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Shared\Party;
 use App\Models\User;
@@ -30,7 +31,7 @@ use LogicException;
  */
 class SalesDocument extends Model implements Allocatable, Approvable
 {
-    use HasLedgerContext;
+    use HasLedgerContext, ReportsToInfoDot;
 
     public const KINDS = ['quote', 'pro_forma', 'tax_invoice', 'credit_note', 'debit_note'];
 

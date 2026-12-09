@@ -14,6 +14,7 @@
 
 <form method="POST" action="{{ $action }}" class="fx-form">
     @csrf
+    @if (! $bill->exists && ! $credit) @include('infodot._work', ['kind' => 'bill']) @endif
     @if ($bill->exists) @method('PUT') <input type="hidden" name="version" value="{{ $bill->version }}"> @endif
     @if ($token) <input type="hidden" name="client_token" value="{{ $token }}"> @endif
 

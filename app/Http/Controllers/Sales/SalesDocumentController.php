@@ -11,6 +11,7 @@ use App\Models\Sales\SalesWriteOff;
 use App\Models\Shared\Currency;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
+use App\Services\InfoDot\InfoDotWorkLinks;
 use App\Services\Sales\ApplicationEngine;
 use App\Services\Sales\CreditNotes;
 use App\Services\Sales\DocumentDrafts;
@@ -108,6 +109,7 @@ class SalesDocumentController extends SalesController
 
         try {
             $document = app(DocumentDrafts::class)->create($this->ledger(), $request->user(), $header, $lines);
+            app(InfoDotWorkLinks::class)->attach($request, $document);
         } catch (SalesViolation $e) {
             return back()->withInput()->withErrors(['sales' => $e->getMessage()]);
         }
