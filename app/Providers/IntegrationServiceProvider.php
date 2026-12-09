@@ -13,6 +13,7 @@ use App\Contracts\Planning\PayrollCommitmentsProvider;
 use App\Contracts\Planning\TaxObligationsProvider;
 use App\Contracts\Reporting\OpenItemsProvider;
 use App\Contracts\Reporting\TaxSummaryProvider;
+use App\Services\InfoDot\FinanceWorkReceiver;
 use App\Services\Planning\PlanningAffordability;
 use App\Services\Purchases\PurchaseOpenDocuments;
 use App\Services\Purchases\PurchasesPayables;
@@ -28,6 +29,7 @@ use App\Services\Tax\TaxPosition;
 use App\Services\Tax\TaxProfileVatStatus;
 use App\Services\Tax\TaxSummaryForReports;
 use App\Support\Ui\DashboardPanels;
+use Dot\Connect\Contracts\WorkReceiver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -43,6 +45,9 @@ class IntegrationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Work contract 0.4: an InfoDot process step asks for an expense claim, a sales invoice or a supplier bill here.
+        $this->app->bind(WorkReceiver::class, FinanceWorkReceiver::class);
+
         // Bank workspace: "settle an invoice or bill" (money in = Sales, money out = Purchases), through the real payment services.
         $this->app->tag([SalesOpenDocuments::class, PurchaseOpenDocuments::class], 'bank.document-sources');
 

@@ -11,6 +11,7 @@
 <form method="POST" action="{{ $claim->exists ? route('purchases.claims.update', $claim) : route('purchases.claims.store') }}" class="fx-form">
     @csrf @if ($claim->exists) @method('PUT') <input type="hidden" name="version" value="{{ $claim->version }}"> @endif
     @if ($token)<input type="hidden" name="client_token" value="{{ $token }}">@endif
+    @unless ($claim->exists) @include('infodot._work', ['kind' => 'expense_claim']) @endunless
     <x-fx.panel title="The claim">
         <div class="fx-row fx-row--3">
             <x-fx.input name="title" id="claim-title" label="Title" :value="$claim->title" required maxlength="120" placeholder="Client visit, Durban" />

@@ -5,6 +5,7 @@ namespace Dot\Connect\Tests;
 use Dot\Connect\Contracts\RecordsProvider;
 use Dot\Connect\Contracts\ReferenceOpener;
 use Dot\Connect\Contracts\SummaryProvider;
+use Dot\Connect\Contracts\WorkReceiver;
 use Dot\Connect\DotConnectServiceProvider;
 use Dot\Connect\Tests\Support\FakeHub;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +40,7 @@ abstract class DotConnectTestCase extends TestCase
         }
 
         // The suite tests the package as a platform that has built nothing yet, whatever the host itself offers.
-        foreach ([SummaryProvider::class, RecordsProvider::class, ReferenceOpener::class] as $contract) {
+        foreach ([SummaryProvider::class, RecordsProvider::class, ReferenceOpener::class, WorkReceiver::class] as $contract) {
             unset($this->app[$contract]);
         }
 

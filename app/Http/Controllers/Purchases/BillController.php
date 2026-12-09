@@ -7,6 +7,7 @@ use App\Models\Purchases\Bill;
 use App\Models\Purchases\SupplierProfile;
 use App\Models\Shared\Party;
 use App\Services\Controls\ApprovalService;
+use App\Services\InfoDot\InfoDotWorkLinks;
 use App\Services\Purchases\BillStatus;
 use App\Services\Purchases\BillWorkflow;
 use App\Services\Purchases\CategorySuggester;
@@ -81,6 +82,7 @@ class BillController extends PurchasesController
 
         return $this->attempt(function () use ($request, $data) {
             $bill = $this->workflow->saveDraft($this->ledger(), $this->user($request), $data);
+            app(InfoDotWorkLinks::class)->attach($request, $bill);
 
             return $this->afterSave($request, $bill, 'Saved as a draft.');
         });

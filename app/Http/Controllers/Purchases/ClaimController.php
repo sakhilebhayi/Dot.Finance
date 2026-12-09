@@ -8,6 +8,7 @@ use App\Models\Purchases\ExpenseClaim;
 use App\Models\Purchases\ExpenseClaimLine;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
+use App\Services\InfoDot\InfoDotWorkLinks;
 use App\Services\Purchases\BillStatus;
 use App\Services\Purchases\ClaimWorkflow;
 use App\Services\Purchases\PurchaseLedger;
@@ -52,6 +53,7 @@ class ClaimController extends PurchasesController
 
         return $this->attempt(function () use ($request, $data) {
             $claim = $this->workflow->saveDraft($this->ledger(), $this->user($request), $data);
+            app(InfoDotWorkLinks::class)->attach($request, $claim);
 
             return $this->afterSave($request, $claim, 'Saved as a draft.');
         });

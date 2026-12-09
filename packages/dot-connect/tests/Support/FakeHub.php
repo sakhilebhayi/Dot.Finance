@@ -44,6 +44,9 @@ class FakeHub
     /** @var list<array{person: string, company: string}> the business choices platforms reported */
     public array $chosen = [];
 
+    /** @var list<array<string, mixed>> the work updates platforms reported (contract 0.4) */
+    public array $workUpdates = [];
+
     public function __construct()
     {
         $this->key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -108,6 +111,12 @@ class FakeHub
                 $this->chosen[] = ['person' => $uuid, 'company' => $company];
 
                 return Http::response(['active_company_uuid' => $company, 'changed' => $changed]);
+            }
+
+            if ($path === '/api/connect/v1/work-updates' && $request->method() === 'POST') {
+                $this->workUpdates[] = $request->data();
+
+                return Http::response(['applied' => true]);
             }
 
             if ($path === '/api/connect/v1/token') {

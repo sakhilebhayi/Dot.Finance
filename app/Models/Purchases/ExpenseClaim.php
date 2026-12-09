@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Contracts\Allocatable;
 use App\Contracts\Approvable;
 use App\Models\Concerns\HasLedgerContext;
+use App\Models\Concerns\ReportsToInfoDot;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Shared\Party;
 use App\Models\User;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ExpenseClaim extends Model implements Allocatable, Approvable
 {
-    use HasLedgerContext;
+    use HasLedgerContext, ReportsToInfoDot;
 
     protected $fillable = [
         'user_id', 'team_id', 'claimant_user_id', 'party_id', 'title', 'number', 'status', 'claim_date', 'currency', 'subtotal_cents', 'tax_cents',

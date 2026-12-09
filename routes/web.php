@@ -9,6 +9,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForecastController;
+use App\Http\Controllers\InfoDotWorkController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\LedgerContextController;
 use App\Http\Controllers\Privacy\PersonalDataExportController;
@@ -78,6 +79,8 @@ Route::middleware([
     EnsureCompanyEntitled::class,
 ])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    // Work contract 0.4: the link on an InfoDot process step done here.
+    Route::get('/infodot/work/{work}', [InfoDotWorkController::class, 'open'])->whereUuid('work')->name('infodot.work.open');
 
     // The header search's suggestions (JSON): the open ledger only, by role. Enter still submits the GET form to transactions.index.
     Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:90,1')->name('search.suggest');

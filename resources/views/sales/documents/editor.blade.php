@@ -19,6 +19,7 @@
     @csrf
     @if ($exists) @method('PUT') <input type="hidden" name="version" value="{{ $document->version }}"> <input type="hidden" name="document_id" value="{{ $document->id }}"> @else <input type="hidden" name="client_token" value="{{ $token }}"> @endif
     <input type="hidden" name="kind" value="{{ $kind }}">
+    @if (! $exists && $kind === 'tax_invoice') @include('infodot._work', ['kind' => 'invoice']) @endif
     @if ($document->parent_id) <input type="hidden" name="parent_id" value="{{ $document->parent_id }}"> @endif
 
     <div class="fx-grid fx-grid--form sx-editor__grid">

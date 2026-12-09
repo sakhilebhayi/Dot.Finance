@@ -5,6 +5,7 @@ namespace Dot\Connect\Http\Controllers;
 use Dot\Connect\Contracts\RecordsProvider;
 use Dot\Connect\Contracts\ReferenceOpener;
 use Dot\Connect\Contracts\SummaryProvider;
+use Dot\Connect\Contracts\WorkReceiver;
 use Dot\Connect\Http\Middleware\RequirePass;
 use Dot\Connect\Jwt\Pass;
 use Dot\Connect\Support\Connect;
@@ -32,6 +33,7 @@ class StandardController extends Controller
                 'summary' => app()->bound(SummaryProvider::class),
                 'records' => app()->bound(RecordsProvider::class),
                 'open' => app()->bound(ReferenceOpener::class),
+                'work' => app()->bound(WorkReceiver::class),
             ],
         ]);
     }
