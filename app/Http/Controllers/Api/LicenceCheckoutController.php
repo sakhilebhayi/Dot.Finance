@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\Licences\LicenceCheckout;
 use App\Services\Licences\LicenceSignature;
+use App\Services\Paystack\CommercialGate;
 use App\Services\Paystack\PaystackException;
 use App\Services\Paystack\PaystackGateway;
 use App\Services\Paystack\PlanRegistry;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Validator;
  */
 class LicenceCheckoutController extends Controller
 {
-    public function __invoke(Request $request, LicenceCheckout $checkout, PaystackGateway $paystack): JsonResponse
+    public function __invoke(Request $request, LicenceCheckout $checkout, PaystackGateway $paystack, CommercialGate $gate): JsonResponse
     {
         if (strlen($request->getContent()) > (int) config('licences.max_body_bytes', 16384)) {
             return response()->json(['error' => 'payload_too_large'], 413);
@@ -33,7 +34,7 @@ class LicenceCheckoutController extends Controller
             return response()->json(['error' => 'invalid_request'], 401);
         }
 
-        if (! $paystack->enabled()) {
+        if (! $paystack->enabled() || ! $gate->mayStartPayments()) {
             return response()->json(['error' => 'payments_unavailable'], 503);
         }
 

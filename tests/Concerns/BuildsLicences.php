@@ -19,7 +19,8 @@ trait BuildsLicences
 
     protected function setUpLicences(): void
     {
-        config(['licences.infodot_secret' => $this->licenceSecret]);
+        // A Paystack test key: the commercial gate lets a test key start payments whatever InfoDot's mode (live keys are covered by CommercialGateTest).
+        config(['licences.infodot_secret' => $this->licenceSecret, 'paystack.secret_key' => $this->paystackKey]);
         $this->paystack = new FakePaystackGateway;
         $this->app->instance(PaystackGateway::class, $this->paystack);
     }

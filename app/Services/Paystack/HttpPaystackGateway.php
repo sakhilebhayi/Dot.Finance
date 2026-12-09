@@ -30,6 +30,8 @@ final class HttpPaystackGateway implements PaystackGateway
 
     public function initializeTransaction(string $email, int $amountMinor, string $currency, string $reference, ?string $planCode, ?string $callbackUrl, array $metadata = []): array
     {
+        app(CommercialGate::class)->assertMayStartPayments();
+
         $body = ['email' => $email, 'amount' => $amountMinor, 'currency' => $currency, 'reference' => $reference, 'metadata' => $metadata];
         if ($planCode !== null) {
             $body['plan'] = $planCode; // Paystack then ignores `amount` and charges the plan's amount
@@ -45,6 +47,8 @@ final class HttpPaystackGateway implements PaystackGateway
 
     public function createSubscription(string $customerCode, string $planCode, ?string $authorizationCode = null, ?string $startDate = null): array
     {
+        app(CommercialGate::class)->assertMayStartPayments();
+
         $body = array_filter(['customer' => $customerCode, 'plan' => $planCode, 'authorization' => $authorizationCode, 'start_date' => $startDate], fn ($v) => $v !== null);
         $data = $this->call('post', '/subscription', $body);
 

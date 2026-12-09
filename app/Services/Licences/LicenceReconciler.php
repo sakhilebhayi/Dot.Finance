@@ -141,10 +141,12 @@ final class LicenceReconciler
     private function fetch(string $url, string $secret): ?array
     {
         $ts = time();
+        // Signed over the method and path, so InfoDot can refuse the signature at any other company's address.
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
 
         try {
             $res = Http::timeout((int) config('licences.reconcile.timeout', 8))->acceptJson()
-                ->withHeaders(['X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::sign($secret, $ts, '')])->get($url);
+                ->withHeaders(['X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::signRead($secret, $ts, 'GET', $path)])->get($url);
         } catch (Throwable) {
             return null;
         }
