@@ -5,6 +5,7 @@ namespace App\Services\GigEscrow;
 use App\Models\GigEscrow\GigEscrowCharge;
 use App\Models\GigEscrow\GigEscrowMovement;
 use App\Models\GigEscrow\GigEscrowRecipient;
+use App\Services\Paystack\CommercialGate;
 use App\Services\Paystack\PaystackException;
 use App\Services\Paystack\PaystackGateway;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -100,6 +101,12 @@ final class GigEscrow
      */
     public function charge(array $in): array
     {
+        // InfoDot commercial readiness: a live key starts no new charge until InfoDot is live. Releases, refunds and payouts of money
+        // already held are not held back.
+        if (! app(CommercialGate::class)->mayStartPayments()) {
+            return [503, ['error' => 'payments_unavailable']];
+        }
+
         $gigRef = strtolower($in['gig_ref']);
         $charge = GigEscrowCharge::query()->where('gig_ref', $gigRef)->first();
 

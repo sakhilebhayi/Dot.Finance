@@ -94,7 +94,8 @@ class LicenceReconcileTest extends TestCase
 
         $this->assertSame(['infodot_missing_batch'], $this->types());
         Http::assertSent(fn (Request $r) => str_contains($r->url(), '/finance/licences/'.$batch->team_uuid) && $r->method() === 'GET'
-            && $r->header('X-InfoDot-Signature')[0] === LicenceSignature::sign($this->pushSecret, (int) $r->header('X-InfoDot-Timestamp')[0], ''));
+            && $r->header('X-InfoDot-Signature')[0] === LicenceSignature::signRead($this->pushSecret, (int) $r->header('X-InfoDot-Timestamp')[0], 'GET', (string) parse_url($r->url(), PHP_URL_PATH))
+            && $r->header('X-InfoDot-Signature')[0] !== LicenceSignature::sign($this->pushSecret, (int) $r->header('X-InfoDot-Timestamp')[0], ''));
 
         $answer = ['batches' => [['batch_uuid' => $batch->batch_uuid, 'status' => 'active', 'quantity' => 2, 'period_end' => now()->addDays(40)->toIso8601String()]]];
         $types = $this->types();
