@@ -71,16 +71,22 @@ class ReportActivityToInfoDotTest extends TestCase
     {
         $late = $this->issued(null, ['issue_date' => '2026-11-01', 'due_date' => '2026-11-28']);
         $this->issued(null, ['issue_date' => '2026-12-01', 'due_date' => '2026-12-31']);
-        $this->bill('B-1', '2026-12-05', 50_000);
-        $this->bill('B-2', '2026-12-10', 20_000);
-        $this->bill('B-3', '2026-12-14', 30_000);
+        $b1 = 'bill-'.$this->bill('B-1', '2026-12-05', 50_000)->id;
+        $b2 = 'bill-'.$this->bill('B-2', '2026-12-10', 20_000)->id;
+        $b3 = 'bill-'.$this->bill('B-3', '2026-12-14', 30_000)->id;
         $this->bill('B-4', '2027-01-20', 40_000);
         $this->bill('B-5', '2026-12-01', 10_000, 'paid');
-        LedgerContext::run($this->ledger, fn () => (new ApprovalRequest)->forceFill($this->ledger->ownerAttributes() + [
-            'subject_kind' => 'bill', 'approvable_type' => Bill::class, 'approvable_id' => 1, 'label' => 'Office chairs', 'amount_cents' => 900_000,
-            'currency' => 'ZAR', 'snapshot' => [], 'requested_by' => $this->owner->id, 'requested_at' => '2026-12-08 09:00:00', 'status' => 'pending',
-            'approver_capability' => 'approve-bill',
-        ])->save());
+        $approval = LedgerContext::run($this->ledger, function () use ($b3): ApprovalRequest {
+            $request = new ApprovalRequest;
+            $request->forceFill($this->ledger->ownerAttributes() + [
+                'subject_kind' => 'bill', 'approvable_type' => Bill::class, 'approvable_id' => (int) substr($b3, 5), 'label' => 'Office chairs', 'amount_cents' => 900_000,
+                'currency' => 'ZAR', 'snapshot' => [], 'requested_by' => $this->owner->id, 'requested_at' => '2026-12-08 09:00:00', 'status' => 'pending',
+                'approver_capability' => 'approve-bill',
+            ])->save();
+
+            return $request;
+        });
+        $ap = 'approval-'.$approval->id;
 
         $this->artisan('finance:report-activity')->assertSuccessful();
 
@@ -90,14 +96,14 @@ class ReportActivityToInfoDotTest extends TestCase
         $this->assertTrue($report['complete']);
 
         $items = collect($report['items'])->keyBy('id');
-        $this->assertEqualsCanonicalizing(['invoice-'.$late->id, 'bill-1', 'bill-2', 'bill-3', 'approval-1'], $items->keys()->all(), 'Not the invoice due later, the bill due next month or the paid bill');
+        $this->assertEqualsCanonicalizing(['invoice-'.$late->id, $b1, $b2, $b3, $ap], $items->keys()->all(), 'Not the invoice due later, the bill due next month or the paid bill');
         $this->assertCount(5, $report['items']);
         $this->assertSame(['overdue', '2026-11-28'], [$items['invoice-'.$late->id]['kind'], $items['invoice-'.$late->id]['due']]);
         $this->assertSame('12 days overdue', $items['invoice-'.$late->id]['what']);
         $this->assertStringContainsString('to Acme Retail', $items['invoice-'.$late->id]['title']);
-        $this->assertSame(['overdue', 'due_today', 'due_soon'], [$items['bill-1']['kind'], $items['bill-2']['kind'], $items['bill-3']['kind']]);
-        $this->assertSame('Bill B-1 from Supplier B-1', $items['bill-1']['title']);
-        $this->assertSame('approval', $items['approval-1']['kind']);
+        $this->assertSame(['overdue', 'due_today', 'due_soon'], [$items[$b1]['kind'], $items[$b2]['kind'], $items[$b3]['kind']]);
+        $this->assertSame('Bill B-1 from Supplier B-1', $items[$b1]['title']);
+        $this->assertSame('approval', $items[$ap]['kind']);
         $this->assertTrue(collect($report['items'])->every(fn ($i) => $i['audience'] === 'approvers' && ! isset($i['person'])));
 
         $figures = collect($report['summary'])->keyBy('label');
