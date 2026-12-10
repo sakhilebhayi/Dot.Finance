@@ -13,6 +13,7 @@ use App\Console\Commands\PruneImports;
 use App\Console\Commands\PruneReportExports;
 use App\Console\Commands\PublishMetrics;
 use App\Console\Commands\Purchases\GenerateRecurringBills;
+use App\Console\Commands\ReportActivityToInfoDot;
 use App\Console\Commands\RetryFailedMail;
 use App\Console\Commands\Sales\CheckReceivables;
 use App\Console\Commands\Sales\ExpireQuotes;
@@ -106,6 +107,9 @@ Schedule::command(ExpireQuotes::class)->dailyAt('01:45')->withoutOverlapping()->
 // Neither is on the essential cron list, so both stay paused under the owner order until the cron is restarted.
 Schedule::command(PruneReportExports::class)->dailyAt('04:31')->withoutOverlapping()->onOneServer();
 Schedule::command(RetryFailedMail::class)->hourlyAt(9)->withoutOverlapping()->onOneServer();
+// Digital office O4: the company's overdue invoices, bills due and waiting approvals for its office on InfoDot, hourly. On the
+// essential list (config/dot_cron.php), as for Dot.Tasks, Dot.HR and Dot.Projects.
+Schedule::command(ReportActivityToInfoDot::class)->hourlyAt(11)->withoutOverlapping()->onOneServer();
 Schedule::command(SendReminders::class)->dailyAt((string) config('sales.reminders.time', '07:30'))->withoutOverlapping()->onOneServer();
 Schedule::command(CheckReceivables::class)->dailyAt('02:50')->withoutOverlapping()->onOneServer();
 // --- end sales ---

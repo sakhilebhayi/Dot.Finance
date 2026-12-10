@@ -95,6 +95,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-4hy6-m98j-dz9f": "Misfiled range (| where , was meant): fixed in laravel/framework 13.27.0; this app runs 13.46. Owner approved skipping 2026-12-10.",
+                "PKSA-8qx3-n5y5-vvnd": "Misfiled range (| where , was meant): fixed in laravel/framework 12.1.1; this app runs 13.46. Owner approved skipping 2026-12-10.",
+                "PKSA-dy2g-9q4m-kp74": "laravel/mcp 0.9 is development-only (pulled in by laravel/boost, which allows no 1.x); production installs with --no-dev and the app uses no MCP client. As InfoDot's exception, owner approved 2026-12-10. Remove when boost allows laravel/mcp 1.2.1."
+            }
         }
     },
     "minimum-stability": "stable",
