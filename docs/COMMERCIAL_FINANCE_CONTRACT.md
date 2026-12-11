@@ -46,6 +46,10 @@ An unset secret refuses every call that needs it.
 - `POST /api/licences/cancel`: `{batch_uuid, team_uuid, mode: "at_period_end"}`. Disables the Paystack subscription, then marks the
   batch cancelled. 404 for an unknown batch or another company's. InfoDot keeps it off until `LICENCE_FINANCE_CANCEL_ENABLED`.
 - `GET /api/entitlements/{team_uuid}`: path-bound read of a company's seat limit.
+- `GET /api/licences/payments/{team_uuid}` (C4): path-bound, read-only. The company's licence payments, newest first, at most 50:
+  `{team_uuid, payments: [{paid_at, kind, amount_minor, refunded_minor, currency, status, period_start, period_end, batch_uuid,
+  quantity, interval, invoice: {number, status} | null}]}`. No card, payer or Paystack reference leaves Finance; money no batch could be
+  tied to is left out. A company with nothing answers 200 with an empty list. For the business billing page only.
 - `POST /api/gig-escrow/*`: gig escrow (R-76), its own contract in Finance `docs/GIG_ESCROW_CONTRACT.md`.
 
 ### Finance to InfoDot
