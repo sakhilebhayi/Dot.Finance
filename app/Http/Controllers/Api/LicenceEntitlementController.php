@@ -20,7 +20,8 @@ class LicenceEntitlementController extends Controller
             return response()->json(['error' => 'invalid_request'], 401);
         }
 
-        $batches = LicenceBatch::query()->where('team_uuid', strtolower($teamUuid))->orderBy('id')->get();
+        // C8: platform plans ride the same table; they are not user licences and never count as seats.
+        $batches = LicenceBatch::query()->where('team_uuid', strtolower($teamUuid))->where('product', LicenceBatch::LICENCES)->orderBy('id')->get();
 
         if ($batches->isEmpty()) {
             return response()->json(['error' => 'not_found'], 404);

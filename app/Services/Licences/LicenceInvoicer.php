@@ -66,14 +66,17 @@ final class LicenceInvoicer
             $documentId = LedgerContext::run($context, fn () => DB::transaction(function () use ($context, $user, $payment, $batch) {
                 $registered = (bool) $this->profiles->for($context)->vat_registered;
                 $party = $this->party($context, $batch);
-                $label = ucfirst($batch->interval).' licences x'.$batch->quantity.', '.$payment->period_start?->toDateString().' to '.$payment->period_end?->toDateString();
+                $period = $payment->period_start?->toDateString().' to '.$payment->period_end?->toDateString();
+                $label = $batch->isPlatformPlan()
+                    ? 'InfoDot platform plan: '.$batch->getAttribute('platform_key').' '.$batch->getAttribute('plan_slug').', '.$batch->interval.', '.$period
+                    : 'InfoDot user licences: '.ucfirst($batch->interval).' licences x'.$batch->quantity.', '.$period;
 
                 $draft = $this->drafts->create($context, $user, [
                     'kind' => 'tax_invoice', 'party_id' => $party->id, 'currency' => $payment->currency, 'issue_date' => $payment->paid_at->toDateString(),
                     'supply_date' => $payment->paid_at->toDateString(), 'due_date' => $payment->paid_at->toDateString(), 'prices_include_tax' => $registered,
                     'reference' => $payment->paystack_reference, 'notes' => 'Paid by card through Paystack.', 'client_token' => 'lic-pay-'.$payment->id,
                 ], [[
-                    'description' => 'InfoDot user licences: '.$label, 'quantity' => '1', 'unit_cents' => $payment->amount_minor, 'tax_code' => $registered ? 'ZA_VAT_STD' : null,
+                    'description' => $label, 'quantity' => '1', 'unit_cents' => $payment->amount_minor, 'tax_code' => $registered ? 'ZA_VAT_STD' : null,
                 ]]);
 
                 $document = $this->issuer->issue($draft, $user)['document'];

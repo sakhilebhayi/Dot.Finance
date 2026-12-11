@@ -22,7 +22,17 @@ class LicenceBatch extends Model
 
     public const REFUNDED = 'refunded';
 
+    /** Commercial readiness C8: what the batch buys. */
+    public const LICENCES = 'licences';
+
+    public const PLATFORM_PLAN = 'platform_plan';
+
     protected $table = 'licence_batches';
+
+    public function isPlatformPlan(): bool
+    {
+        return $this->getAttribute('product') === self::PLATFORM_PLAN;
+    }
 
     protected $guarded = [];
 

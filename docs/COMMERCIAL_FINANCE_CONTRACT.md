@@ -45,7 +45,11 @@ An unset secret refuses every call that needs it.
   422, 502 `provider_unavailable`, 503 `payments_unavailable`.
 - `POST /api/licences/cancel`: `{batch_uuid, team_uuid, mode: "at_period_end"}`. Disables the Paystack subscription, then marks the
   batch cancelled. 404 for an unknown batch or another company's. InfoDot keeps it off until `LICENCE_FINANCE_CANCEL_ENABLED`.
-- `GET /api/entitlements/{team_uuid}`: path-bound read of a company's seat limit.
+- `GET /api/entitlements/{team_uuid}`: path-bound read of a company's seat limit. Counts licence purchases only; a platform plan is never a seat.
+- Platform plans (C8) use the same two calls. Checkout adds `product: "platform_plan"`, `platform` and `plan` (lower-case keys), with
+  `quantity` 1; `platform` and `plan` are refused without that product. Finance keeps a Paystack plan per product, so a plan and a
+  licence purchase of the same amount never share one, and the Paystack reference starts `pln_` (licences keep `lic_`). InfoDot's
+  `batch_uuid` for a plan is its plan order's uuid. Stopping a plan is the same cancel call with that uuid and `mode: "at_period_end"`.
 - `POST /api/gig-escrow/*`: gig escrow (R-76), its own contract in Finance `docs/GIG_ESCROW_CONTRACT.md`.
 
 ### Finance to InfoDot
@@ -54,6 +58,9 @@ An unset secret refuses every call that needs it.
   `cancelled`. `event_id` is unique; InfoDot applies each once, in a transaction, and stores a late, out-of-order event as `ignored`.
   Finance retries from 30 seconds up to 6 hours, at most `LICENCE_PUSH_MAX_ATTEMPTS` (12) times, then parks the row as dead. A 400 or
   422 answer parks it as rejected.
+- The same address without `kind`, for a platform plan: R-50's platform shape, `event_id`, `event` (`paid`, `renewed`, `payment_failed`,
+  `refunded`, `cancelled`), `company_uuid`, `platform`, `plan`, `reference`, `occurred_at`; `amount_minor` and `currency` on paid,
+  renewed and refunded; `period_end` on paid and renewed. A paid event marks InfoDot's plan order paid. Same retries as licences.
 - `GET /api/licences/reconcile/{team_uuid}`: path-bound, read-only. What InfoDot holds for one company's paid batches (no person, email
   or price). Used by Finance's `licences:reconcile`.
 - `GET /api/commercial/mode`: path-bound, read-only. `{mode, live, forced_off}`. See below.
