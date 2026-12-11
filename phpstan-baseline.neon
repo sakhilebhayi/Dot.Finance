@@ -1969,12 +1969,6 @@ parameters:
 			path: app/Services/Licences/LicenceInvoicer.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 6
-			path: app/Services/Licences/LicenceInvoicer.php
-
-		-
 			message: '#^Method App\\Services\\Licences\\LicenceInvoicer\:\:seller\(\) should return array\{App\\Support\\Ledger\\LedgerContext, App\\Models\\User\} but returns array\{App\\Support\\Ledger\\LedgerContext, Illuminate\\Database\\Eloquent\\Model\}\.$#'
 			identifier: return.type
 			count: 1
@@ -2003,12 +1997,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Licences/LicenceReconciler.php
-
-		-
-			message: '#^Cannot call method lt\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Licences/LicenceRefunds.php
 
 		-
 			message: '#^Cannot call method lt\(\) on string\.$#'

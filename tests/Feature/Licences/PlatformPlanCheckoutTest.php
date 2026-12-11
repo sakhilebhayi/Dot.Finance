@@ -76,5 +76,11 @@ class PlatformPlanCheckoutTest extends TestCase
         $this->call('GET', $path, [], [], [], $this->transformHeadersToServerVars([
             'X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::signRead($this->licenceSecret, $ts, 'GET', $path),
         ]))->assertNotFound();
+
+        // Nor does its licence billing record list the plan's payment.
+        $path = '/api/licences/payments/'.$batch->team_uuid;
+        $this->call('GET', $path, [], [], [], $this->transformHeadersToServerVars([
+            'X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::signRead($this->licenceSecret, $ts, 'GET', $path),
+        ]))->assertOk()->assertJsonCount(0, 'payments');
     }
 }
