@@ -7,11 +7,13 @@ use App\Actions\Ecosystem\SyncTeamsFromInfoDot;
 use App\Exceptions\ClaimRequired;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Models\Team;
 use App\Models\User;
 use App\Services\InfoDot\IdentityClient;
 use App\Services\InfoDot\InfoDotUnavailable;
 use App\Support\CentralSignIn;
 use App\Support\EntitlementRefusal;
+use App\Support\Ledger\LedgerContextManager;
 use Dot\SsoClient\Support\ClaimService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,37 @@ class EcosystemAuthController extends Controller
         $parent = str_contains($self, '.') ? substr($self, strpos($self, '.') + 1) : $self;
 
         return $host === $self || $host === $parent || str_ends_with($host, '.'.$parent);
+    }
+
+    /**
+     * A launch from InfoDot for a chosen company (a process step's "create an invoice", a company's own launch button) opens that
+     * company's books, not the personal ledger. InfoDot names the company only when the launch chose it (`chosen_team_uuid`), so
+     * a plain sign-in keeps the earlier behaviour. Nothing is opened unless the company is one of this person's companies here and
+     * InfoDot says it holds this platform; anything else leaves the ledger as it was.
+     *
+     * @param  array<string, mixed>|null  $identity
+     */
+    private function openChosenCompany(User $user, ?array $identity): void
+    {
+        $uuid = $identity['chosen_team_uuid'] ?? null;
+
+        if (! is_string($uuid) || $uuid === '') {
+            return;
+        }
+
+        $entry = collect($identity['teams'] ?? [])->first(fn ($team) => is_array($team) && ($team['uuid'] ?? null) === $uuid);
+
+        if (! is_array($entry) || ($entry['personal'] ?? false) !== false || ($entry['entitled'] ?? null) !== true) {
+            return;
+        }
+
+        $team = Team::where('infodot_team_uuid', $uuid)->first();
+        $contexts = app(LedgerContextManager::class);
+        $context = $team instanceof Team ? $contexts->resolve($user, $team->id) : null;
+
+        if ($context !== null && $context->isCompany()) {
+            $contexts->remember($context);
+        }
     }
 
     private function refused(bool $unavailable = false): RedirectResponse
@@ -146,6 +179,8 @@ class EcosystemAuthController extends Controller
         } else {
             $request->session()->forget(EnsureCompanyEntitled::PERSONAL);
         }
+
+        $this->openChosenCompany($user, $identity);
 
         return redirect($this->safeRedirect($request->post('redirect')) ?? route('dashboard'));
     }

@@ -136,7 +136,7 @@ class CompanyEntitlementTest extends TestCase
         return $entitled === null ? $team : $team + ['entitled' => $entitled, 'access' => $access];
     }
 
-    private function signIn(string $email, array $teams, ?string $current = null)
+    private function signIn(string $email, array $teams, ?string $current = null, array $extra = [])
     {
         $this->infodotSays([self::REDEEM => Http::response([
             'platform' => 'finance',
@@ -144,7 +144,7 @@ class CompanyEntitlementTest extends TestCase
             'teams' => $teams,
             'current_team_id' => 1,
             'current_team_uuid' => $current,
-        ])]);
+        ] + $extra)]);
 
         auth()->logout();
 
@@ -162,6 +162,39 @@ class CompanyEntitlementTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame($team->id, $user->current_team_id);
+    }
+
+    public function test_a_launch_for_a_chosen_company_opens_that_companys_books(): void
+    {
+        $teams = [$this->redeemTeam('personal-ann', 'Ann', 'owner', true, null, true), $this->redeemTeam(self::ACME, 'Acme Ltd', 'owner', true)];
+
+        $this->signIn('ann@acme.test', $teams, self::ACME, ['chosen_team_uuid' => self::ACME])->assertRedirect(route('dashboard'));
+
+        $this->assertSame(Team::where('infodot_team_uuid', self::ACME)->value('id'), session(LedgerContextManager::SESSION_KEY));
+    }
+
+    public function test_a_plain_sign_in_keeps_the_personal_ledger(): void
+    {
+        $teams = [$this->redeemTeam('personal-ann', 'Ann', 'owner', true, null, true), $this->redeemTeam(self::ACME, 'Acme Ltd', 'owner', true)];
+
+        // current_team_uuid alone is the person's current company in InfoDot, not a choice made for this launch.
+        $this->signIn('ann@acme.test', $teams, self::ACME)->assertRedirect(route('dashboard'));
+
+        $this->assertNotSame(Team::where('infodot_team_uuid', self::ACME)->value('id'), session(LedgerContextManager::SESSION_KEY));
+    }
+
+    public function test_a_chosen_company_that_is_not_entitled_or_not_theirs_opens_nothing(): void
+    {
+        $personal = $this->redeemTeam('personal-ann', 'Ann', 'owner', true, null, true);
+
+        $this->signIn('ann@acme.test', [$personal, $this->redeemTeam(self::ACME, 'Acme Ltd', 'owner', true), $this->redeemTeam(self::GLOBEX, 'Globex', 'owner', false, 'no_licence')], self::ACME, ['chosen_team_uuid' => self::GLOBEX]);
+        $this->assertNull(session(LedgerContextManager::SESSION_KEY));
+
+        $this->signIn('ann@acme.test', [$personal, $this->redeemTeam(self::ACME, 'Acme Ltd', 'owner', true)], self::ACME, ['chosen_team_uuid' => 'not-one-of-hers']);
+        $this->assertNull(session(LedgerContextManager::SESSION_KEY));
+
+        $this->signIn('ann@acme.test', [$personal, $this->redeemTeam(self::ACME, 'Acme Ltd', 'owner', true)], self::ACME, ['chosen_team_uuid' => ['not', 'text']]);
+        $this->assertNull(session(LedgerContextManager::SESSION_KEY));
     }
 
     public function test_a_company_marked_not_entitled_is_not_created_updated_or_made_current(): void
