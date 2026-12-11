@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Tax;
 
+use App\Models\Shared\TaxRule;
 use App\Models\Tax\TaxDeadline;
 use App\Models\Tax\TaxDocument;
 use App\Models\Tax\TaxPayrollRun;
 use App\Models\Tax\TaxReturn;
 use App\Services\Tax\DeadlineGenerator;
 use App\Services\Tax\TaxReturnService;
+use App\Services\Tax\TaxRuleWatch;
 use App\Support\Ledger\LedgerContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,6 +52,24 @@ class TaxPagesTest extends TestCase
             $response = $this->inCompany($owner, $this->acme)->get($url);
             $this->assertSame(200, $response->getStatusCode(), "{$url} answered {$response->getStatusCode()}");
         }
+    }
+
+    public function test_the_ending_tables_say_when_next_years_figures_come_and_how_many_more_there_are(): void
+    {
+        foreach (range(1, 8) as $n) {
+            TaxRule::create([
+                'jurisdiction' => 'ZA', 'tax_type' => 'PAYE', 'rule_key' => 'paye.test_figure_'.$n.'_cents', 'qualifier' => '', 'value_type' => 'money_cents',
+                'value' => 100, 'valid_from' => '2026-03-01', 'valid_to' => '2027-02-28', 'legal_status' => 'enacted',
+                'source_url' => 'https://www.sars.gov.za/', 'source_ref' => 'test', 'accessed_at' => '2026-12-01', 'confidence' => 'high', 'note' => 'test',
+            ]);
+        }
+
+        $listed = count(app(TaxRuleWatch::class)->expiring(CarbonImmutable::today()));
+        $this->assertGreaterThan(6, $listed);
+
+        $page = $this->inCompany($this->people['owner'], $this->acme)->get(route('tax.index'))->assertOk();
+        $page->assertSee('Some tax tables end soon')->assertSee('published from late February, with the Budget')->assertSee('And '.($listed - 6).' more.')
+            ->assertDontSee('Emp501 interim 2026');
     }
 
     public function test_the_documents_tab_opens_when_the_vault_holds_records(): void

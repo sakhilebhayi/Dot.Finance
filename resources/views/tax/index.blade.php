@@ -12,11 +12,14 @@
         <div class="fx-alert" role="status" style="min-width:0">
             <x-fx.icon name="clock" />
             <div style="min-width:0">
-                <p><strong>Some tax tables end soon and nothing takes over yet.</strong> Calculations that need them will stop at the end date until the next tables are loaded. @if ($canManage)Ask your tax practitioner to confirm next year's tables; they are added as data, not code.@endif</p>
+                <p><strong>Some tax tables end soon and nothing takes over yet.</strong> Calculations that need them will stop at the end date until the next tables are loaded. Next year's figures are published from late February, with the Budget, so they can only be added then. @if ($canManage)Ask your tax practitioner to confirm next year's tables; they are added as data, not code.@endif</p>
                 <ul>
                     @foreach (array_slice($ruleWatch, 0, 6) as $w)
                         <li style="overflow-wrap:anywhere">{{ $w['label'] }}@if ($w['qualifier'] !== '') [{{ $w['qualifier'] }}]@endif: valid to {{ \Carbon\CarbonImmutable::parse($w['valid_to'])->format('j F Y') }} ({{ $w['days_left'] < 0 ? 'ended' : $w['days_left'].' days left' }})</li>
                     @endforeach
+                    @if (count($ruleWatch) > 6)
+                        <li>And {{ count($ruleWatch) - 6 }} more.</li>
+                    @endif
                 </ul>
             </div>
         </div>
