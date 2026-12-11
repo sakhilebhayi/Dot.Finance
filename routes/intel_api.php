@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\GigEscrowController;
 use App\Http\Controllers\Api\LicenceCancelController;
 use App\Http\Controllers\Api\LicenceCheckoutController;
 use App\Http\Controllers\Api\LicenceEntitlementController;
+use App\Http\Controllers\Api\LicencePaymentsController;
 use App\Http\Controllers\Api\PaystackWebhookController;
 use App\Http\Middleware\VerifyGigEscrowCall;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,9 @@ Route::post('/paystack/webhook', PaystackWebhookController::class)->middleware('
 
 // InfoDot -> this app: read what Finance holds for a company (R-53, signed GET; reconciliation only).
 Route::get('/entitlements/{teamUuid}', LicenceEntitlementController::class)->whereUuid('teamUuid')->middleware('throttle:120,1')->name('api.licences.entitlements');
+
+// InfoDot -> this app: a company's licence payments and their invoices, for its billing page (commercial readiness C4, signed GET, read-only).
+Route::get('/licences/payments/{teamUuid}', LicencePaymentsController::class)->whereUuid('teamUuid')->middleware('throttle:120,1')->name('api.licences.payments');
 
 // InfoDot -> this app: gig escrow, held gig payments (R-76, signed with GIG_ESCROW_SECRET_INFODOT; off unless GIG_ESCROW_ENABLED).
 Route::prefix('gig-escrow')->middleware([VerifyGigEscrowCall::class, 'throttle:120,1'])->group(function () {

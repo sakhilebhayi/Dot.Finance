@@ -58,7 +58,15 @@ class LicenceCheckoutController extends Controller
             'customer.address.postal_code' => ['nullable', 'string', 'max:20'],
             'customer.address.country' => ['nullable', 'string', 'size:2'],
             'vat_treatment' => ['nullable', 'string', 'in:standard,zero_rated,exempt,outside_scope,reverse_charge'],
+            // C8: a paid InfoDot platform plan rides the same checkout: one unit, with the platform and plan it is for.
+            'product' => ['nullable', 'string', 'in:licences,platform_plan'],
+            'platform' => ['required_if:product,platform_plan', 'prohibited_unless:product,platform_plan', 'string', 'regex:/\A[a-z][a-z0-9_-]{1,39}\z/'],
+            'plan' => ['required_if:product,platform_plan', 'prohibited_unless:product,platform_plan', 'string', 'regex:/\A[a-z0-9][a-z0-9_-]{0,59}\z/'],
         ]);
+
+        if (! $valid->fails() && ($body['product'] ?? null) === 'platform_plan' && (int) ($body['quantity'] ?? 0) !== 1) {
+            return response()->json(['error' => 'invalid_request', 'errors' => ['quantity']], 422);
+        }
 
         if ($valid->fails()) {
             return response()->json(['error' => 'invalid_request', 'errors' => $valid->errors()->keys()], 422);

@@ -31,7 +31,7 @@ final class PlanRegistry
         };
     }
 
-    public function forAmount(int $amountMinor, string $currency, string $interval): PaystackPlan
+    public function forAmount(int $amountMinor, string $currency, string $interval, string $product = 'licences'): PaystackPlan
     {
         $currency = strtoupper($currency);
         $interval = self::interval($interval);
@@ -40,23 +40,23 @@ final class PlanRegistry
             throw new InvalidArgumentException('A plan needs a positive amount.');
         }
 
-        $find = fn () => PaystackPlan::query()->where(['amount_minor' => $amountMinor, 'currency' => $currency, 'interval' => $interval])->first();
+        $find = fn () => PaystackPlan::query()->where(['amount_minor' => $amountMinor, 'currency' => $currency, 'interval' => $interval, 'product' => $product])->first();
 
         if (($plan = $find()) !== null) {
             return $plan;
         }
 
         // One creator at a time per pair, so two requests cannot both call Paystack.
-        return Cache::lock('paystack-plan:'.$amountMinor.':'.$currency.':'.$interval, 30)->block(10, function () use ($find, $amountMinor, $currency, $interval) {
+        return Cache::lock('paystack-plan:'.$product.':'.$amountMinor.':'.$currency.':'.$interval, 30)->block(10, function () use ($find, $amountMinor, $currency, $interval, $product) {
             if (($plan = $find()) !== null) {
                 return $plan;
             }
 
-            $name = 'InfoDot licences '.$interval.' '.$currency.' '.number_format($amountMinor / 100, 2, '.', '');
+            $name = ($product === 'platform_plan' ? 'InfoDot platform plan ' : 'InfoDot licences ').$interval.' '.$currency.' '.number_format($amountMinor / 100, 2, '.', '');
             $created = $this->gateway->createPlan($name, $amountMinor, $currency, $interval);
 
             try {
-                return DB::transaction(fn () => PaystackPlan::query()->create(['amount_minor' => $amountMinor, 'currency' => $currency, 'interval' => $interval, 'plan_code' => $created['plan_code'], 'name' => $name]));
+                return DB::transaction(fn () => PaystackPlan::query()->create(['amount_minor' => $amountMinor, 'currency' => $currency, 'interval' => $interval, 'product' => $product, 'plan_code' => $created['plan_code'], 'name' => $name]));
             } catch (UniqueConstraintViolationException) {
                 return $find() ?? throw new PaystackException('Plan cache is inconsistent.');
             }

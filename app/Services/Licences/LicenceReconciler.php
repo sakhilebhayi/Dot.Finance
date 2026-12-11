@@ -26,7 +26,8 @@ final class LicenceReconciler
     public function run(?string $teamUuid = null): array
     {
         $out = [];
-        $batches = LicenceBatch::query()->when($teamUuid, fn ($q) => $q->where('team_uuid', strtolower($teamUuid)))->orderBy('id')->get();
+        // C8: InfoDot's licence reconcile lists licence batches only; platform plans are reconciled on their own channel.
+        $batches = LicenceBatch::query()->where('product', LicenceBatch::LICENCES)->when($teamUuid, fn ($q) => $q->where('team_uuid', strtolower($teamUuid)))->orderBy('id')->get();
         $add = function (string $type, ?string $batch, string $detail) use (&$out) {
             $out[] = ['type' => $type, 'batch_uuid' => $batch, 'detail' => $detail];
         };
