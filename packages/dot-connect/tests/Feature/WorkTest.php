@@ -100,6 +100,27 @@ class WorkTest extends DotConnectTestCase
         $this->assertSame([], $this->made);
     }
 
+    public function test_dot_brains_may_hand_out_work_under_its_own_sources_only(): void
+    {
+        $this->receiver();
+        $fromBrains = ['azp' => 'brain'] + self::FROM_INFODOT;
+        $source = 'brain:action:0b9a4c1e-7f2d-4e8a-9c3b-5d6e7f8a9b0c';
+
+        $this->withPass($fromBrains)->postJson('/api/connect/v1/work', ['source' => $source] + self::ORDER)->assertCreated()->assertJsonPath('source', $source);
+        $this->assertSame($source, $this->made[0]->source);
+
+        // Brains cannot name InfoDot's work, InfoDot cannot name Brains', and Brains needs a person like InfoDot does.
+        $this->withPass($fromBrains)->postJson('/api/connect/v1/work', self::ORDER)->assertStatus(422)->assertJson(['fields' => ['source']]);
+        $this->withPass(self::FROM_INFODOT)->postJson('/api/connect/v1/work', ['source' => $source] + self::ORDER)->assertStatus(422);
+        $this->withPass(['azp' => 'brain', 'scope' => 'work.create'])->postJson('/api/connect/v1/work', ['source' => $source] + self::ORDER)->assertStatus(403);
+        $this->assertCount(1, $this->made);
+    }
+
+    public function test_work_from_brains_is_never_reported_to_infodot(): void
+    {
+        $this->assertSame(0, preg_match(WorkOrder::SOURCE_PATTERN, 'brain:action:0b9a4c1e-7f2d-4e8a-9c3b-5d6e7f8a9b0c'));
+    }
+
     public function test_a_badly_formed_order_says_which_fields(): void
     {
         $this->receiver();
