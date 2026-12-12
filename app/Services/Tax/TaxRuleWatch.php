@@ -34,6 +34,11 @@ final class TaxRuleWatch
             if ($end->lt($today->subYear())) {
                 continue;
             }
+            // A rule for one year only (its key ends in the year, like emp501.interim_2026) is complete once that year's window has closed:
+            // the next year is a rule of its own, under another key, so nothing could ever "take over" from it.
+            if (self::forOneYear($rule->rule_key) && $end->lt($today)) {
+                continue;
+            }
             $successor = TaxRule::query()->where('jurisdiction', $jurisdiction)->where('rule_key', $rule->rule_key)->where('qualifier', $rule->qualifier)
                 ->whereIn('legal_status', TaxRule::USABLE_STATUSES)->where('valid_from', '>', $end->toDateString())->exists();
             if ($successor) {
@@ -57,6 +62,12 @@ final class TaxRuleWatch
         usort($out, fn (array $a, array $b) => $a['days_left'] <=> $b['days_left']);
 
         return $out;
+    }
+
+    /** Whether a rule key names one year only, like "emp501.interim_2026". */
+    public static function forOneYear(string $key): bool
+    {
+        return preg_match('/_(19|20)\d{2}$/', $key) === 1;
     }
 
     /** A rule key in words a person can read: "coida.min_assessment_domestic_cents" becomes "Coida min assessment domestic". */
