@@ -68,4 +68,14 @@ class Ea6OpsTest extends TestCase
         $this->assertStringContainsString('cancel-in-progress: ${{ github.event_name == \'pull_request\' }}', $ci);
         $this->assertSame([], glob(base_path('tests/**/*.php-e')) ?: []);
     }
+
+    public function test_the_watchdog_asks_the_public_domain_the_certificate_covers(): void
+    {
+        $watchdog = file_get_contents(base_path('.github/workflows/scheduler-watchdog.yml'));
+
+        // The certificate names finance.infodot.co.za; the deploy host is a raw
+        // address, so every probe sent there failed the TLS check.
+        $this->assertStringContainsString('https://finance.infodot.co.za/up/scheduler', $watchdog);
+        $this->assertStringNotContainsString('secrets.DEPLOY_HOST', $watchdog);
+    }
 }
