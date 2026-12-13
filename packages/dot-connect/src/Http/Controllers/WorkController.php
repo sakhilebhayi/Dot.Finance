@@ -13,7 +13,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Work from InfoDot (contract 0.4). POST /work makes one piece of work for the person the pass names, in the company the
+ * Work from InfoDot (contract 0.4), and from 0.5.0 from Dot.Brains. POST /work makes one piece of work for the person the pass names, in the company the
  * pass names; POST /work/status says where earlier work stands. What the work becomes is the platform's own code behind
  * WorkReceiver; a platform that has not built it answers 501.
  */
@@ -27,13 +27,16 @@ class WorkController extends Controller
 
         $pass = RequirePass::pass($request);
 
-        // Only InfoDot hands out work: a process step is InfoDot's, and no other platform may start one.
-        if ($pass->caller !== 'infodot' || $pass->personUuid === null || $pass->companyUuid === null) {
+        // Only InfoDot (a process step) and Dot.Brains (an action the person approved there) hand out work, always for a person,
+        // and each only under its own sources. Which platforms each may send work to is InfoDot's Connect matrix.
+        $sources = WorkOrder::CALLERS[$pass->caller] ?? null;
+
+        if ($sources === null || $pass->personUuid === null || $pass->companyUuid === null) {
             return $this->answer(['error' => 'not_allowed'], 403);
         }
 
         $data = Validator::make($request->all(), [
-            'source' => ['required', 'string', 'regex:'.WorkOrder::SOURCE_PATTERN],
+            'source' => ['required', 'string', 'regex:'.$sources],
             'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string', 'max:5000'],
             'assignee' => ['nullable', 'string', 'max:64'],
