@@ -29,7 +29,8 @@ class LicencePaymentsController extends Controller
             return response()->json(['error' => 'invalid_request'], 401);
         }
 
-        $batchIds = LicenceBatch::query()->where('team_uuid', strtolower($teamUuid))->pluck('id');
+        // C8: platform plans share the batches table; this read is the licence billing record only.
+        $batchIds = LicenceBatch::query()->where('team_uuid', strtolower($teamUuid))->where('product', LicenceBatch::LICENCES)->pluck('id');
         $payments = LicencePayment::query()->whereIn('licence_batch_id', $batchIds)->where('status', '!=', 'unmatched')
             ->with('batch:id,batch_uuid,quantity,interval_raw')->orderByDesc('paid_at')->orderByDesc('id')->limit(self::LIMIT)->get();
 

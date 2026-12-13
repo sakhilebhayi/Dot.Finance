@@ -1963,36 +1963,6 @@ parameters:
 			path: app/Services/LedgerSummary.php
 
 		-
-			message: '#^Offset ''address'' on array\{name\: string, email\: string\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Services/Licences/LicenceCheckout.php
-
-		-
-			message: '#^Offset ''vat_treatment'' on array\{batch_uuid\: string, team_uuid\: string, quantity\: int, interval\: string, total_minor\: int, currency\: string, customer\: array\{name\: string, email\: string\}\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Services/Licences/LicenceCheckout.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Services/Licences/LicenceCheckout.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Licences/LicenceCheckout.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Licences/LicenceCheckout.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1

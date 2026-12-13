@@ -19,7 +19,7 @@ final class LicenceCheckout
     public function __construct(private readonly PaystackGateway $gateway, private readonly PlanRegistry $plans) {}
 
     /**
-     * @param  array{batch_uuid: string, team_uuid: string, quantity: int, interval: string, total_minor: int, currency: string, customer: array{name: string, email: string}}  $in
+     * @param  array{batch_uuid: string, team_uuid: string, quantity: int, interval: string, total_minor: int, currency: string, customer: array{name: string, email: string, address?: array<string, mixed>|null}, vat_treatment?: string|null, product?: string|null, platform?: string|null, plan?: string|null}  $in
      * @return array{outcome: string, batch: LicenceBatch} outcome: created|replayed|conflict
      *
      * @throws PaystackException when Paystack cannot start the checkout (the batch stays pending and a retry starts it)
@@ -36,6 +36,7 @@ final class LicenceCheckout
                     'total_minor' => $in['total_minor'], 'currency' => $in['currency'],
                     'customer_name' => $in['customer']['name'], 'customer_email' => $in['customer']['email'],
                     'customer_address' => $in['customer']['address'] ?? null, 'vat_treatment' => $in['vat_treatment'] ?? null, 'status' => LicenceBatch::PENDING,
+                    'product' => $in['product'] ?? LicenceBatch::LICENCES, 'platform_key' => $in['platform'] ?? null, 'plan_slug' => $in['plan'] ?? null,
                 ]));
             } catch (UniqueConstraintViolationException) {
                 $batch = LicenceBatch::query()->where('batch_uuid', $in['batch_uuid'])->firstOrFail();
@@ -67,9 +68,9 @@ final class LicenceCheckout
                 return ['outcome' => 'replayed', 'batch' => $locked];
             }
 
-            $plan = $this->plans->forAmount($locked->total_minor, $locked->currency, $locked->interval);
+            $plan = $this->plans->forAmount($locked->total_minor, $locked->currency, $locked->interval, (string) ($locked->getAttribute('product') ?? LicenceBatch::LICENCES));
             $attempt = $locked->init_attempts + 1;
-            $reference = 'lic_'.str_replace('-', '', $locked->batch_uuid).($attempt > 1 ? '_'.$attempt : '');
+            $reference = ($locked->isPlatformPlan() ? 'pln_' : 'lic_').str_replace('-', '', $locked->batch_uuid).($attempt > 1 ? '_'.$attempt : '');
 
             // Counted before the call: a reference that reached Paystack must never be reused.
             $locked->forceFill(['init_attempts' => $attempt, 'paystack_reference' => $reference, 'paystack_plan_code' => $plan->plan_code])->save();
@@ -77,7 +78,7 @@ final class LicenceCheckout
             $init = $this->gateway->initializeTransaction(
                 $locked->customer_email, $locked->total_minor, $locked->currency, $reference, $plan->plan_code,
                 filled(config('licences.return_url')) ? (string) config('licences.return_url') : null,
-                ['batch_uuid' => $locked->batch_uuid, 'team_uuid' => $locked->team_uuid, 'quantity' => $locked->quantity, 'interval' => $locked->interval],
+                array_filter(['batch_uuid' => $locked->batch_uuid, 'team_uuid' => $locked->team_uuid, 'quantity' => $locked->quantity, 'interval' => $locked->interval, 'product' => $locked->getAttribute('product'), 'platform' => $locked->getAttribute('platform_key'), 'plan' => $locked->getAttribute('plan_slug')], fn ($v) => $v !== null),
             );
 
             $locked->forceFill(['checkout_url' => $init['authorization_url'], 'status' => LicenceBatch::AWAITING_PAYMENT])->save();
@@ -90,6 +91,8 @@ final class LicenceCheckout
     private function sameTerms(LicenceBatch $batch, array $in): bool
     {
         return $batch->team_uuid === $in['team_uuid'] && $batch->quantity === $in['quantity'] && $batch->interval === PlanRegistry::interval($in['interval'])
-            && $batch->total_minor === $in['total_minor'] && $batch->currency === $in['currency'];
+            && $batch->total_minor === $in['total_minor'] && $batch->currency === $in['currency']
+            && ($batch->getAttribute('product') ?? LicenceBatch::LICENCES) === ($in['product'] ?? LicenceBatch::LICENCES)
+            && $batch->getAttribute('platform_key') === ($in['platform'] ?? null) && $batch->getAttribute('plan_slug') === ($in['plan'] ?? null);
     }
 }

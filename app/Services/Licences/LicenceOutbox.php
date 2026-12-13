@@ -40,7 +40,7 @@ final class LicenceOutbox
             throw new \InvalidArgumentException('Unknown licence event type.');
         }
 
-        $payload = [
+        $payload = $batch->isPlatformPlan() ? self::platformPayload($batch, $type, $eventId, $facts) : [
             'kind' => 'licence_batch', 'event_id' => $eventId, 'type' => $type, 'batch_uuid' => $batch->batch_uuid, 'team_uuid' => $batch->team_uuid,
             'quantity' => $batch->quantity, 'interval' => $batch->interval_raw,
             'period_start' => ($facts['period_start'] ?? $batch->period_start)?->utc()->toIso8601String(),
@@ -62,6 +62,27 @@ final class LicenceOutbox
         PushLicenceEvent::dispatch($event->id)->afterCommit();
 
         return $event;
+    }
+
+    /**
+     * Commercial readiness C8: a platform plan is confirmed on InfoDot's platform channel (the R-50 shape, no `kind`) at the same address.
+     * Money is named only on the events that move it (paid, renewed, refunded), as that channel requires.
+     *
+     * @param  array{amount_minor?: ?int, period_start?: ?CarbonInterface, period_end?: ?CarbonInterface, reference: string}  $facts
+     * @return array<string, mixed>
+     */
+    private static function platformPayload(LicenceBatch $batch, string $type, string $eventId, array $facts): array
+    {
+        $money = in_array($type, ['paid', 'renewed', 'refunded'], true);
+        $amount = $money ? ($facts['amount_minor'] ?? $batch->total_minor) : null;
+
+        return array_filter([
+            'event_id' => $eventId, 'event' => $type, 'company_uuid' => $batch->team_uuid,
+            'platform' => (string) $batch->getAttribute('platform_key'), 'plan' => (string) $batch->getAttribute('plan_slug'),
+            'amount_minor' => $amount, 'currency' => $amount === null ? null : $batch->currency, 'reference' => mb_substr($facts['reference'], 0, 120),
+            'period_end' => in_array($type, ['paid', 'renewed'], true) ? ($facts['period_end'] ?? $batch->period_end)?->utc()->toIso8601String() : null,
+            'occurred_at' => now()->utc()->toIso8601String(),
+        ], fn ($v) => $v !== null);
     }
 
     public function enabled(): bool
