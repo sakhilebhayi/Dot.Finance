@@ -42,6 +42,31 @@ final class LicenceInvoicer
         return filled(config('licences.seller.team_uuid'));
     }
 
+    /**
+     * The number and status of each licence invoice, by sales document id, read through the scoped model inside the seller's own ledger
+     * (commercial readiness C4, for InfoDot's billing page). Ids that are not the seller's invoices are simply absent. With no seller
+     * set up, nothing has been issued, so the answer is empty.
+     *
+     * @param  list<int>  $documentIds
+     * @return array<int, array{number: string, status: string}>
+     */
+    public function numbers(array $documentIds): array
+    {
+        if ($documentIds === [] || ! $this->sellerConfigured()) {
+            return [];
+        }
+
+        try {
+            [$context] = $this->seller();
+        } catch (SalesViolation) {
+            return [];
+        }
+
+        return LedgerContext::run($context, fn () => SalesDocument::query()->whereIn('id', $documentIds)->where('kind', 'tax_invoice')
+            ->get(['id', 'number', 'status'])
+            ->mapWithKeys(fn (SalesDocument $d) => [(int) $d->id => ['number' => (string) $d->number, 'status' => (string) $d->status]])->all());
+    }
+
     /** Idempotent: a payment that already has its invoice returns it. Failures are recorded on the payment, then thrown away (retry: licences:invoices). */
     public function invoice(LicencePayment $payment): string
     {

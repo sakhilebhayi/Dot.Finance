@@ -10,6 +10,7 @@ use App\Models\Sales\SalesDocument;
 use App\Models\Shared\Party;
 use App\Services\Licences\LicenceInvoicer;
 use App\Services\Licences\LicenceRefunds;
+use App\Services\Licences\LicenceSignature;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -55,6 +56,21 @@ class LicenceInvoiceTest extends TestCase
         $this->assertSame('issued', $p->invoice_status, (string) $p->invoice_error);
 
         return LedgerContext::run($this->ledger, fn () => SalesDocument::query()->forContext($this->ledger)->findOrFail($p->sales_document_id));
+    }
+
+    public function test_infodot_reads_the_invoice_number_with_the_payment_for_its_billing_page(): void
+    {
+        $this->boot(true);
+        [$batch, $ref] = $this->paid();
+        $invoice = $this->invoiceOf($ref);
+        $ts = time();
+        $path = '/api/licences/payments/'.$batch->team_uuid;
+
+        $this->call('GET', $path, [], [], [], $this->transformHeadersToServerVars([
+            'X-InfoDot-Timestamp' => (string) $ts, 'X-InfoDot-Signature' => LicenceSignature::signRead($this->licenceSecret, $ts, 'GET', $path),
+        ]))->assertOk()
+            ->assertJsonPath('payments.0.invoice.number', $invoice->number)
+            ->assertJsonPath('payments.0.invoice.status', $invoice->status);
     }
 
     public function test_a_vat_registered_seller_gets_a_tax_invoice_whose_total_is_what_was_paid(): void

@@ -318,6 +318,12 @@ class ContextIsolationRoutesTest extends TestCase
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\LicenceEntitlementController') {
                 continue;
             }
+            // C4: the signed licence payments read takes an InfoDot company uuid (not a ledger row id). It reads that company's licence
+            // payments and, through the scoped model in the seller's ledger, only the number and status of the invoices issued for them
+            // (tests/Feature/Licences/LicencePaymentsReadTest.php).
+            if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\LicencePaymentsController') {
+                continue;
+            }
             // R-76: the signed gig-escrow API takes an InfoDot gig uuid ({gigRef}), not a ledger row id, and is reached only by InfoDot.
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\GigEscrowController@'.$route->getActionMethod()) {
                 continue;
