@@ -22,6 +22,7 @@ use App\Console\Commands\Sales\RunRecurring;
 use App\Console\Commands\Sales\SendReminders;
 use App\Console\Commands\Tax\RefreshCalendar;
 use App\Jobs\QueueHeartbeat;
+use App\Models\Billing\BillingIdempotencyKey;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -148,6 +149,9 @@ Schedule::command(ReplayWebhooks::class)
     ->cron('19,49 * * * *')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Central billing 2b: Billing API v1 idempotency answers are kept 24 hours.
+Schedule::command('model:prune', ['--model' => [BillingIdempotencyKey::class]])->dailyAt('04:44')->withoutOverlapping()->onOneServer();
 
 // R-76: the retry path for gig escrow events to InfoDot. Every event is first delivered inline by the request that made it, so this is
 // only the safety net (and is paused while the host runs essential-only cron). Minutes picked so no other command starts in them.

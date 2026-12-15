@@ -30,10 +30,13 @@ use App\Support\Ui\Navigation;
 use App\Support\Ui\StartHere;
 use App\Support\Ui\StateLine;
 use Dot\Connect\Events\ConnectEventReceived;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Connection;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -73,6 +76,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         EssentialCron::listen();
+
+        // Central billing: Billing API v1 is limited per signing key, so one platform cannot use up another's allowance.
+        RateLimiter::for('billing-api', fn (Request $request) => Limit::perMinute((int) config('billing.rate_per_minute', 120))->by('billing:'.$request->header('X-Dot-Key-Id', (string) $request->ip())));
 
         // R-81: changes to people and companies that InfoDot sends (only when Connect is switched on).
         Event::listen(ConnectEventReceived::class, ApplyConnectEvent::class);
