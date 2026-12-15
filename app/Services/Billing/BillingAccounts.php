@@ -7,6 +7,7 @@ use App\Models\Billing\BillingAccountAdmin;
 use App\Models\Billing\BillingPlatform;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -41,7 +42,8 @@ final class BillingAccounts
 
         if ($account === null) {
             try {
-                $account = BillingAccount::query()->create(['uuid' => (string) Str::uuid(), 'infodot_company_uuid' => $company, 'name' => $name, 'billing_email' => $email, 'vat_number' => $vat, 'status' => 'active']);
+                // Its own savepoint: on Postgres a duplicate key from a parallel request would otherwise abort the caller's transaction.
+                $account = DB::transaction(fn () => BillingAccount::query()->create(['uuid' => (string) Str::uuid(), 'infodot_company_uuid' => $company, 'name' => $name, 'billing_email' => $email, 'vat_number' => $vat, 'status' => 'active']));
             } catch (UniqueConstraintViolationException) {
                 $account = BillingAccount::query()->where('infodot_company_uuid', $company)->firstOrFail();
             }
@@ -54,7 +56,11 @@ final class BillingAccounts
             ], fn ($v) => $v !== null))->save();
         }
 
-        $account->platforms()->syncWithoutDetaching([$platform->id]);
+        try {
+            DB::transaction(fn () => $account->platforms()->syncWithoutDetaching([$platform->id]));
+        } catch (UniqueConstraintViolationException) {
+            // a parallel request linked the same platform first
+        }
 
         return $account;
     }

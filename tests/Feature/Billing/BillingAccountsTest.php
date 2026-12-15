@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Concerns\CallsBillingApi;
+use Tests\Concerns\SimulatesRaces;
 use Tests\TestCase;
 
 /** Central billing 2d: one billing account per business, platforms see only accounts they are linked to, people only their own. */
@@ -19,6 +20,7 @@ class BillingAccountsTest extends TestCase
 {
     use CallsBillingApi;
     use RefreshDatabase;
+    use SimulatesRaces;
 
     private const ACME = '8d1f6c1e-4b8a-4f43-9d1e-1f2a3b4c5d6e';
 
@@ -130,5 +132,21 @@ class BillingAccountsTest extends TestCase
 
         $this->expectExceptionObject(new DomainException('admin_invalid'));
         app(BillingAccounts::class)->addAdmin(BillingAccount::sole(), (string) Str::uuid(), 'superuser', 'Owner');
+    }
+
+    public function test_an_account_opened_by_two_requests_at_once_is_one_account_linked_once(): void
+    {
+        $mines = DB::table('billing_platforms')->where('code', 'mines')->value('id');
+        $this->raceAfterQuery('from "billing_accounts" where "infodot_company_uuid"', function () use ($mines) {
+            $id = DB::table('billing_accounts')->insertGetId([
+                'uuid' => (string) Str::uuid(), 'infodot_company_uuid' => self::ACME, 'name' => 'Acme Mining', 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('billing_account_platforms')->insert(['billing_account_id' => $id, 'billing_platform_id' => $mines, 'created_at' => now(), 'updated_at' => now()]);
+        });
+
+        $this->open()->assertSuccessful();
+
+        $this->assertSame(1, BillingAccount::count());
+        $this->assertSame(1, DB::table('billing_account_platforms')->count());
     }
 }
