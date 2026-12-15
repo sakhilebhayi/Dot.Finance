@@ -3,6 +3,7 @@
 namespace App\Models\Billing;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $refund_ids
  * @property Carbon $paid_at
  * @property Carbon $verified_at
+ * @property-read BillingSubscription|null $subscription
  */
 class BillingPayment extends Model
 {
@@ -28,5 +30,11 @@ class BillingPayment extends Model
     protected function casts(): array
     {
         return ['amount_cents' => 'integer', 'refunded_cents' => 'integer', 'refund_ids' => 'array', 'paid_at' => 'datetime', 'verified_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<BillingSubscription, $this> */
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(BillingSubscription::class, 'billing_subscription_id');
     }
 }

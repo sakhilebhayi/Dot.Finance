@@ -13,12 +13,17 @@ use Illuminate\Support\Str;
  */
 final class BillingEvents
 {
+    public function __construct(private readonly BillingEntitlements $entitlements) {}
+
     /** @param  array<string, mixed>  $extra */
     public function subscriptionChanged(BillingSubscription $subscription, string $type, array $extra = []): BillingEventOut
     {
         $subscription->loadMissing(['account', 'items.product', 'items.price']);
 
-        return $this->record($subscription->billing_platform_id, $subscription->billing_account_id, $type, ['subscription' => $subscription->toApi()] + $extra);
+        // Every event carries the whole entitlement answer, so a missed event is healed by the next one (2f).
+        $entitlements = $this->entitlements->for($subscription->account, $subscription->platform()->firstOrFail());
+
+        return $this->record($subscription->billing_platform_id, $subscription->billing_account_id, $type, ['subscription' => $subscription->toApi(), 'entitlements' => $entitlements['entitlements']] + $extra);
     }
 
     /** @param  array<string, mixed>  $payload */
