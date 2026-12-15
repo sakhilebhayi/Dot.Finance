@@ -16,6 +16,11 @@ return [
 
     // InfoDot commercial readiness (C1, C2). A test key (sk_test_) may start payments at any time; a live key (sk_live_) only while
     // InfoDot's commercial mode is live, which Finance reads here (https://<infodot>/api/commercial/mode). Unset = a live key starts nothing.
+    // Central billing 2a: how long an event about something Finance does not know yet waits for it before a person must look.
+    'webhooks' => [
+        'wait_days' => (int) env('PAYSTACK_WEBHOOK_WAIT_DAYS', 7),
+    ],
+
     'commercial' => [
         'mode_url' => env('COMMERCIAL_MODE_URL'),
         'cache_seconds' => 30,

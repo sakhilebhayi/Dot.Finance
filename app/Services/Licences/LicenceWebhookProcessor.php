@@ -24,6 +24,10 @@ use Throwable;
  *    charge.success (or by a redelivery) is granted once. The check happens before and again under a lock on the batch.
  *  - Money that cannot be tied to exactly one batch is recorded as `unmatched` and flagged, never guessed onto a batch.
  *  - A payment that is not for one of our plans or batches (this Paystack account may take other payments) is ignored.
+ *  - An event about something we do not know yet (a refund before its payment, a cancellation or failed renewal before the
+ *    subscription is linked) is `waiting`, not ignored: it is replayed by licences:webhooks and expires after a while (central billing 2a).
+ *  - Paystack's own event time decides between notices that arrive out of order: a failed-renewal notice older than a payment we
+ *    already have does not make the batch past due, and a payment on a cancelled batch is recorded but does not reactivate it.
  *
  * What the payloads look like is taken from Paystack's public documentation as recalled; fields that could not be checked are read
  * defensively (several places to look, a missing one means "do nothing", never "grant").
@@ -34,16 +38,23 @@ final class LicenceWebhookProcessor
 
     public const IGNORED = 'ignored';
 
+    public const WAITING = 'waiting';
+
+    private ?CarbonImmutable $occurredAt = null;
+
     public function __construct(private readonly PaystackGateway $gateway, private readonly LicenceOutbox $outbox) {}
 
     /**
      * @param  array<string, mixed>  $data
-     * @return string processed|ignored
+     * @param  CarbonImmutable|null  $occurredAt  Paystack's time for the event; null means now
+     * @return string processed|ignored|waiting
      *
      * @throws PaystackException when verification could not be done: the delivery must be retried (never swallowed)
      */
-    public function handle(string $event, array $data): string
+    public function handle(string $event, array $data, ?CarbonImmutable $occurredAt = null): string
     {
+        $this->occurredAt = $occurredAt;
+
         return match ($event) {
             'charge.success' => $this->settle((string) ($data['reference'] ?? ''), $data),
             'invoice.update' => $this->invoiceUpdate($data),
@@ -121,6 +132,10 @@ final class LicenceWebhookProcessor
                 return self::PROCESSED;
             }
 
+            if ($locked->status === LicenceBatch::CANCELLED) {
+                return $this->paidAfterCancellation($locked, $reference, $tx, $paidAt);
+            }
+
             $initial = $ownBatch !== null && $locked->first_paid_at === null;
             $previousEnd = $locked->period_end;
             $start = $initial || $previousEnd === null || $previousEnd->lt($paidAt->subDays(3)) ? $paidAt : CarbonImmutable::instance($previousEnd);
@@ -145,6 +160,27 @@ final class LicenceWebhookProcessor
 
             return self::PROCESSED;
         });
+    }
+
+    /**
+     * Money on a batch that is already cancelled: a renewal charged before the cancellation and reported late, or a charge after it.
+     * The money is recorded with the period it paid for, the batch stays cancelled (an older notice never reactivates it), nothing is
+     * sent to InfoDot and a person looks.
+     *
+     * @param  array<string, mixed>  $tx
+     */
+    private function paidAfterCancellation(LicenceBatch $locked, string $reference, array $tx, CarbonImmutable $paidAt): string
+    {
+        $end = LicencePeriods::end($paidAt, $locked->interval);
+
+        LicencePayment::query()->create([
+            'licence_batch_id' => $locked->id, 'paystack_reference' => $reference, 'kind' => 'renewal',
+            'amount_minor' => $tx['amount_minor'], 'currency' => $tx['currency'], 'paid_at' => $paidAt, 'period_start' => $paidAt, 'period_end' => $end, 'status' => 'paid',
+        ]);
+        $locked->forceFill(['needs_review' => true])->save();
+        Log::warning('A licence payment arrived for a cancelled batch; recorded, batch left cancelled.', ['batch_uuid' => $locked->batch_uuid, 'paid_before_cancel' => $locked->cancelled_at !== null && $paidAt->lte($locked->cancelled_at)]);
+
+        return self::PROCESSED;
     }
 
     /** @param  array<string, mixed>  $metadata */
@@ -244,7 +280,8 @@ final class LicenceWebhookProcessor
                 ->orderBy('id')->lockForUpdate()->get();
 
             if ($candidates->isEmpty()) {
-                return self::IGNORED; // not a licence subscription
+                // One of our plans with no batch to link yet may be early; any other plan is not a licence subscription.
+                return PaystackPlan::query()->where('plan_code', $plan)->exists() ? self::WAITING : self::IGNORED;
             }
 
             // Several same-priced batches for one buyer: the oldest unlinked one that has been paid is the one whose first charge made this subscription.
@@ -272,7 +309,16 @@ final class LicenceWebhookProcessor
     {
         $batch = $this->batchOfLifecycleEvent($data);
 
-        if ($batch === null || in_array($batch->status, [LicenceBatch::CANCELLED, LicenceBatch::REFUNDED], true)) {
+        if ($batch === null) {
+            return $this->subscriptionCode($data) !== null && ! $this->isForeignPlan($data) ? self::WAITING : self::IGNORED;
+        }
+
+        if (in_array($batch->status, [LicenceBatch::CANCELLED, LicenceBatch::REFUNDED], true)) {
+            return self::IGNORED;
+        }
+
+        // A failure notice older than a payment we already hold is stale: the later retry succeeded.
+        if ($this->occurredAt !== null && LicencePayment::query()->where('licence_batch_id', $batch->id)->where('status', 'paid')->where('paid_at', '>=', $this->occurredAt)->exists()) {
             return self::IGNORED;
         }
 
@@ -293,13 +339,17 @@ final class LicenceWebhookProcessor
         $code = (string) ($data['subscription_code'] ?? $data['subscription']['subscription_code'] ?? '');
         $batch = $code === '' ? null : LicenceBatch::query()->where('paystack_subscription_code', $code)->first();
 
-        if ($batch === null || in_array($batch->status, [LicenceBatch::CANCELLED, LicenceBatch::REFUNDED], true)) {
+        if ($batch === null) {
+            return $code !== '' && ! $this->isForeignPlan($data) ? self::WAITING : self::IGNORED;
+        }
+
+        if (in_array($batch->status, [LicenceBatch::CANCELLED, LicenceBatch::REFUNDED], true)) {
             return self::IGNORED;
         }
 
         return DB::transaction(function () use ($batch) {
             $locked = LicenceBatch::query()->whereKey($batch->id)->lockForUpdate()->firstOrFail();
-            $locked->forceFill(['status' => LicenceBatch::CANCELLED, 'cancelled_at' => now()])->save();
+            $locked->forceFill(['status' => LicenceBatch::CANCELLED, 'cancelled_at' => $this->occurredAt ?? now()])->save();
             $this->outbox->emit($locked, 'cancelled', 'lic:'.$locked->batch_uuid.':cancelled', ['amount_minor' => null, 'reference' => (string) ($locked->paystack_subscription_code ?? $locked->paystack_reference)]);
 
             return self::PROCESSED;
@@ -325,6 +375,14 @@ final class LicenceWebhookProcessor
         return $this->pickByCustomerAndPlan($customer, $plan, CarbonImmutable::now(), [LicenceBatch::ACTIVE, LicenceBatch::PAST_DUE])[0];
     }
 
+    /** The event names a plan and it is not one of ours: it can never become ours, so it does not wait. @param array<string, mixed> $data */
+    private function isForeignPlan(array $data): bool
+    {
+        $plan = $data['plan']['plan_code'] ?? $data['subscription']['plan']['plan_code'] ?? null;
+
+        return is_string($plan) && $plan !== '' && ! PaystackPlan::query()->where('plan_code', $plan)->exists();
+    }
+
     /** @param  array<string, mixed>  $data */
     private function subscriptionCode(array $data): ?string
     {
@@ -342,7 +400,8 @@ final class LicenceWebhookProcessor
         $payment = $reference === '' ? null : LicencePayment::query()->where('paystack_reference', $reference)->first();
 
         if ($payment === null) {
-            return self::IGNORED;
+            // A refund can be reported before the payment it reverses is settled here: wait for it rather than lose it.
+            return $reference === '' ? self::IGNORED : self::WAITING;
         }
 
         $refundId = (string) ($data['id'] ?? $data['refund_reference'] ?? 'refund-'.$reference);
