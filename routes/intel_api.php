@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Billing\PlatformController;
 use App\Http\Controllers\Api\EcosystemMembershipController;
 use App\Http\Controllers\Api\EmallSalesController;
 use App\Http\Controllers\Api\GigEscrowController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\Api\LicenceCheckoutController;
 use App\Http\Controllers\Api\LicenceEntitlementController;
 use App\Http\Controllers\Api\LicencePaymentsController;
 use App\Http\Controllers\Api\PaystackWebhookController;
+use App\Http\Middleware\BillingIdempotency;
+use App\Http\Middleware\VerifyBillingPlatformCall;
 use App\Http\Middleware\VerifyGigEscrowCall;
 use Illuminate\Support\Facades\Route;
 
@@ -47,4 +50,10 @@ Route::prefix('gig-escrow')->middleware([VerifyGigEscrowCall::class, 'throttle:1
     Route::post('/charges/{gigRef}/refund', [GigEscrowController::class, 'refund'])->whereUuid('gigRef')->name('api.gig-escrow.refund');
     Route::post('/payouts', [GigEscrowController::class, 'payout'])->name('api.gig-escrow.payouts');
     Route::post('/charges/{gigRef}/cancel', [GigEscrowController::class, 'cancel'])->whereUuid('gigRef')->name('api.gig-escrow.cancel');
+});
+
+// Central billing: Billing API v1 (platforms -> Finance). Each platform signs with its own key (billing_platform_credentials); every
+// write carries an Idempotency-Key. Off until BILLING_API_ENABLED. Design: central billing ARCHITECTURE_AND_API section 4.
+Route::prefix('billing/v1')->middleware([VerifyBillingPlatformCall::class, 'throttle:billing-api', BillingIdempotency::class])->name('api.billing.')->group(function () {
+    Route::get('/platform', PlatformController::class)->name('platform');
 });
