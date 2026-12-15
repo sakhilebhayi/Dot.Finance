@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Billing\PlatformController;
+use App\Http\Controllers\Api\Billing\PriceController;
+use App\Http\Controllers\Api\Billing\ProductController;
 use App\Http\Controllers\Api\EcosystemMembershipController;
 use App\Http\Controllers\Api\EmallSalesController;
 use App\Http\Controllers\Api\GigEscrowController;
@@ -56,4 +58,6 @@ Route::prefix('gig-escrow')->middleware([VerifyGigEscrowCall::class, 'throttle:1
 // write carries an Idempotency-Key. Off until BILLING_API_ENABLED. Design: central billing ARCHITECTURE_AND_API section 4.
 Route::prefix('billing/v1')->middleware([VerifyBillingPlatformCall::class, 'throttle:billing-api', BillingIdempotency::class])->name('api.billing.')->group(function () {
     Route::get('/platform', PlatformController::class)->name('platform');
+    Route::put('/products/{code}', ProductController::class)->where('code', '[a-z0-9][a-z0-9_.-]{1,79}')->name('products.put');
+    Route::get('/prices', PriceController::class)->name('prices');
 });
