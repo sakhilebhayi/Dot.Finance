@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Models\Billing\BillingEventOut;
+use App\Models\Billing\BillingSubscription;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Records the events a platform must be told (central billing 2e). Each carries a unique event_id and the next sequence number for its
+ * account and platform; the number is held by a unique key, retried on a clash, never by a row lock (SQLite in production).
+ */
+final class BillingEvents
+{
+    /** @param  array<string, mixed>  $extra */
+    public function subscriptionChanged(BillingSubscription $subscription, string $type, array $extra = []): BillingEventOut
+    {
+        $subscription->loadMissing(['account', 'items.product', 'items.price']);
+
+        return $this->record($subscription->billing_platform_id, $subscription->billing_account_id, $type, ['subscription' => $subscription->toApi()] + $extra);
+    }
+
+    /** @param  array<string, mixed>  $payload */
+    public function record(int $platformId, int $accountId, string $type, array $payload): BillingEventOut
+    {
+        for ($attempt = 0; ; $attempt++) {
+            $sequence = (int) BillingEventOut::query()->where('billing_account_id', $accountId)->where('billing_platform_id', $platformId)->max('sequence') + 1;
+
+            try {
+                // Its own savepoint: this runs inside the payment's transaction, which a sequence clash must not abort on Postgres.
+                return DB::transaction(fn () => BillingEventOut::query()->create([
+                    'event_id' => (string) Str::uuid(), 'billing_platform_id' => $platformId, 'billing_account_id' => $accountId, 'sequence' => $sequence,
+                    'type' => $type, 'payload' => $payload, 'status' => 'pending', 'next_attempt_at' => now(),
+                ]));
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= 4) {
+                    throw $e;
+                }
+            }
+        }
+    }
+}

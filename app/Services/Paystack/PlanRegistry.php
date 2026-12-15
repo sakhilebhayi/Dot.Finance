@@ -52,7 +52,9 @@ final class PlanRegistry
                 return $plan;
             }
 
-            $name = ($product === 'platform_plan' ? 'InfoDot platform plan ' : 'InfoDot licences ').$interval.' '.$currency.' '.number_format($amountMinor / 100, 2, '.', '');
+            $name = match ($product) {
+                'platform_plan' => 'InfoDot platform plan ', 'billing' => 'Dot billing ', default => 'InfoDot licences '
+            }.$interval.' '.$currency.' '.number_format($amountMinor / 100, 2, '.', '');
             $created = $this->gateway->createPlan($name, $amountMinor, $currency, $interval);
 
             try {

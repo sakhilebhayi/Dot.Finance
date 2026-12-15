@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\Billing\AccountController;
+use App\Http\Controllers\Api\Billing\CheckoutController;
 use App\Http\Controllers\Api\Billing\PlatformController;
 use App\Http\Controllers\Api\Billing\PriceController;
 use App\Http\Controllers\Api\Billing\ProductController;
+use App\Http\Controllers\Api\Billing\QuoteController;
+use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\EcosystemMembershipController;
 use App\Http\Controllers\Api\EmallSalesController;
 use App\Http\Controllers\Api\GigEscrowController;
@@ -63,4 +66,9 @@ Route::prefix('billing/v1')->middleware([VerifyBillingPlatformCall::class, 'thro
     Route::get('/prices', PriceController::class)->name('prices');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
     Route::get('/accounts/{id}', [AccountController::class, 'show'])->whereUuid('id')->name('accounts.show');
+    Route::post('/quotes', QuoteController::class)->name('quotes');
+    Route::post('/checkouts', CheckoutController::class)->name('checkouts');
+    Route::get('/accounts/{id}/subscriptions', [SubscriptionController::class, 'index'])->whereUuid('id')->name('subscriptions.index');
+    Route::get('/accounts/{id}/invoices', [SubscriptionController::class, 'invoices'])->whereUuid('id')->name('invoices.index');
+    Route::post('/subscriptions/{id}/cancel', [SubscriptionController::class, 'cancel'])->whereUuid('id')->name('subscriptions.cancel');
 });
