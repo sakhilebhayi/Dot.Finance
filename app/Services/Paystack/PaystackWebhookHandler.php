@@ -3,6 +3,7 @@
 namespace App\Services\Paystack;
 
 use App\Models\Licences\PaystackWebhookEvent;
+use App\Services\Billing\BillingWebhookProcessor;
 use App\Services\GigEscrow\GigEscrowWebhookProcessor;
 use App\Services\Licences\LicenceWebhookProcessor;
 use Carbon\CarbonImmutable;
@@ -12,12 +13,13 @@ use Throwable;
 
 /**
  * Records a verified Paystack delivery once and runs it, for the webhook and for licences:webhooks (the replay of waiting events).
- * Gig escrow events (R-76) go to GigEscrowWebhookProcessor; everything else to the licence processor. The body is kept encrypted so
+ * Gig escrow events (R-76) go to GigEscrowWebhookProcessor, central billing events (bil_ references, billing subscriptions and plans)
+ * to BillingWebhookProcessor, everything else to the licence processor. The body is kept encrypted so
  * an event that arrived before the thing it is about can be replayed later instead of being lost.
  */
 final class PaystackWebhookHandler
 {
-    public function __construct(private readonly LicenceWebhookProcessor $licences, private readonly GigEscrowWebhookProcessor $gigEscrow) {}
+    public function __construct(private readonly LicenceWebhookProcessor $licences, private readonly GigEscrowWebhookProcessor $gigEscrow, private readonly BillingWebhookProcessor $billing) {}
 
     /** @param  array<string, mixed>  $data */
     public function record(string $raw, string $type, array $data): PaystackWebhookEvent
@@ -47,9 +49,12 @@ final class PaystackWebhookHandler
         $row->increment('attempts');
 
         try {
-            $outcome = $this->gigEscrow->claims($type, $data)
-                ? $this->gigEscrow->handle($type, $data)
-                : $this->licences->handle($type, $data, $row->occurred_at === null ? null : CarbonImmutable::instance($row->occurred_at));
+            $at = $row->occurred_at === null ? null : CarbonImmutable::instance($row->occurred_at);
+            $outcome = match (true) {
+                $this->gigEscrow->claims($type, $data) => $this->gigEscrow->handle($type, $data),
+                $this->billing->claims($type, $data) => $this->billing->handle($type, $data, $at),
+                default => $this->licences->handle($type, $data, $at),
+            };
         } catch (PaystackException $e) {
             $row->forceFill(['error' => mb_substr('verification: '.$e->getMessage(), 0, 200)])->save();
 

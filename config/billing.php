@@ -16,6 +16,12 @@ return [
 
     'max_body_bytes' => 65536,
 
+    // South African VAT, in percent. Prices say whether they include it.
+    'vat_percent' => 15,
+
+    // Where Paystack sends the buyer after paying, unless the platform gives its own https return_url.
+    'return_url' => env('BILLING_RETURN_URL'),
+
     // Requests per minute per signing key.
     'rate_per_minute' => (int) env('BILLING_API_RATE_PER_MINUTE', 120),
 ];
