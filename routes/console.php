@@ -1,5 +1,7 @@
 <?php
 
+use App\Console\Commands\Billing\PushEvents;
+use App\Console\Commands\Billing\SweepSubscriptions;
 use App\Console\Commands\GenerateInsights;
 use App\Console\Commands\GenerateRecurringTransactions;
 use App\Console\Commands\GigEscrow\FlushOutbox;
@@ -152,6 +154,10 @@ Schedule::command(ReplayWebhooks::class)
 
 // Central billing 2b: Billing API v1 idempotency answers are kept 24 hours.
 Schedule::command('model:prune', ['--model' => [BillingIdempotencyKey::class]])->dailyAt('04:44')->withoutOverlapping()->onOneServer();
+
+// Central billing 2f: deliver billing events to platforms, and turn ended periods and expired grace into events.
+Schedule::command(PushEvents::class)->cron('6,16,36,56 * * * *')->withoutOverlapping()->onOneServer();
+Schedule::command(SweepSubscriptions::class)->hourlyAt(26)->withoutOverlapping()->onOneServer();
 
 // R-76: the retry path for gig escrow events to InfoDot. Every event is first delivered inline by the request that made it, so this is
 // only the safety net (and is paused while the host runs essential-only cron). Minutes picked so no other command starts in them.

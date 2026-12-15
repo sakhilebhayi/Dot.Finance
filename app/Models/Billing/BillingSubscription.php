@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $current_period_end
  * @property bool $cancel_at_period_end
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $suspended_at
  * @property string|null $paystack_reference
  * @property string|null $paystack_plan_code
  * @property string|null $paystack_customer_code
@@ -56,7 +57,7 @@ class BillingSubscription extends Model
     protected function casts(): array
     {
         return [
-            'total_cents' => 'integer', 'current_period_start' => 'datetime', 'current_period_end' => 'datetime', 'cancelled_at' => 'datetime',
+            'total_cents' => 'integer', 'current_period_start' => 'datetime', 'current_period_end' => 'datetime', 'cancelled_at' => 'datetime', 'suspended_at' => 'datetime',
             'cancel_at_period_end' => 'boolean', 'needs_review' => 'boolean', 'customer_email' => 'encrypted', 'paystack_email_token' => 'encrypted',
         ];
     }
