@@ -260,7 +260,8 @@ class PaystackWebhookTest extends TestCase
 
     public function test_events_and_refunds_for_unknown_things_are_ignored_quietly(): void
     {
-        $this->webhook(['event' => 'refund.processed', 'data' => ['id' => 1, 'transaction_reference' => 'nope']])->assertOk()->assertJsonPath('status', 'ignored');
+        // A refund for a payment Finance does not hold yet waits (central billing 2a) rather than being lost; it is never applied.
+        $this->webhook(['event' => 'refund.processed', 'data' => ['id' => 1, 'transaction_reference' => 'nope']])->assertOk()->assertJsonPath('status', 'waiting');
         $this->webhook(['event' => 'transfer.success', 'data' => ['reference' => 'x']])->assertOk()->assertJsonPath('status', 'ignored');
         $this->webhook(['event' => 'subscription.create', 'data' => ['subscription_code' => 'SUB_9', 'plan' => ['plan_code' => 'PLN_other'], 'customer' => ['customer_code' => 'CUS_x']]])->assertOk()->assertJsonPath('status', 'ignored');
         $this->assertSame(0, LicenceOutboxEvent::count());
