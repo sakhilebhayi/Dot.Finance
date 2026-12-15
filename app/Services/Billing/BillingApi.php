@@ -19,6 +19,27 @@ final class BillingApi
         return response()->json(['error' => ['code' => $code, 'message' => $message]], $status);
     }
 
+    /** The answer for a DomainException whose message is a stable code. */
+    public static function fromDomain(\DomainException $e): JsonResponse
+    {
+        [$status, $message] = match ($e->getMessage()) {
+            'account_not_found' => [404, 'No account with that id is linked to this platform.'],
+            'subscription_not_found' => [404, 'No subscription with that id belongs to this platform.'],
+            'product_not_found' => [422, 'A product is not an approved product of this platform.'],
+            'price_not_found' => [422, 'A product has no price in force for that interval.'],
+            'items_invalid' => [422, 'items is a list of 1 to 20 {product, quantity} with whole quantities from 1 to 10000, each product once.'],
+            'interval_invalid' => [422, 'interval is month, year or once.'],
+            'interval_not_recurring' => [422, 'A checkout is for month or year.'],
+            'email_required' => [422, 'Give the buyer\'s email, or set the account\'s billing email.'],
+            'return_url_invalid' => [422, 'return_url must be an https:// URL.'],
+            'account_closed' => [409, 'This billing account is closed.'],
+            'payments_unavailable' => [503, 'Finance is not taking payments right now.'],
+            default => [422, 'The request is not valid.'],
+        };
+
+        return self::error($e->getMessage(), $message, $status);
+    }
+
     public static function platform(Request $request): BillingPlatform
     {
         $platform = $request->attributes->get(self::PLATFORM);

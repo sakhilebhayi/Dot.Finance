@@ -81,11 +81,11 @@ final class BillingCheckout
             return [$subscription, BillingInvoices::open($subscription, BillingQuotes::toApi($quote))];
         });
 
-        $plan = $this->plans->forAmount($quote['total_cents'], 'ZAR', $interval, 'billing');
         $reference = 'bil_'.str_replace('-', '', $subscription->uuid);
-        $subscription->forceFill(['paystack_reference' => $reference, 'paystack_plan_code' => $plan->plan_code])->save();
 
         try {
+            $plan = $this->plans->forAmount($quote['total_cents'], 'ZAR', $interval, 'billing');
+            $subscription->forceFill(['paystack_reference' => $reference, 'paystack_plan_code' => $plan->plan_code])->save();
             $init = $this->gateway->initializeTransaction($email, $quote['total_cents'], 'ZAR', $reference, $plan->plan_code,
                 $return ?? (filled(config('billing.return_url')) ? (string) config('billing.return_url') : null),
                 ['subscription' => $subscription->uuid, 'account' => $account->uuid, 'platform' => $platform->code]);

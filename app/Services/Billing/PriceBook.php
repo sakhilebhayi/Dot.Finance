@@ -112,7 +112,7 @@ final class PriceBook
             $siblings = BillingPrice::query()->where('billing_product_id', $price->billing_product_id)->where('interval', $price->interval)->where('status', 'approved');
 
             // One open-ended line of versions: a new version may not start before one that is already scheduled.
-            if ((clone $siblings)->where('valid_from', '>=', $starts)->exists()) {
+            if ((clone $siblings)->where('valid_from', '>', $starts)->exists()) {
                 throw new DomainException('price_overlaps_scheduled_version');
             }
 

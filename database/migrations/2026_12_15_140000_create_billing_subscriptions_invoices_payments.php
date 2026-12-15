@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Central billing 2e: one model for every platform's sales. A subscription belongs to a business account and a platform and has lines
  * (product, quantity, the price version charged), so InfoDot seats and Mines machine allocations are the same thing. An invoice keeps a
  * copy of its lines and is never edited once paid. A payment is unique by Paystack reference and is only ever written by Finance after
- * Paystack's own verify call. Keys restrict deletes. Additive.
+ * Paystack's own verify call. billing_events_out records what platforms must be told. Keys restrict deletes. Additive.
  */
 return new class extends Migration
 {
@@ -88,10 +88,30 @@ return new class extends Migration
             $table->timestamp('verified_at');
             $table->timestamps();
         });
+
+        // Events to platforms (delivered in 2f). sequence runs per account and platform, so a platform can drop a stale event.
+        Schema::create('billing_events_out', function (Blueprint $table) {
+            $table->id();
+            $table->uuid('event_id')->unique();
+            $table->foreignId('billing_platform_id')->constrained('billing_platforms')->restrictOnDelete();
+            $table->foreignId('billing_account_id')->constrained('billing_accounts')->restrictOnDelete();
+            $table->unsignedInteger('sequence');
+            $table->string('type', 40);
+            $table->json('payload');
+            $table->string('status', 10)->default('pending'); // pending | sent | failed
+            $table->unsignedSmallInteger('attempts')->default(0);
+            $table->timestamp('next_attempt_at')->nullable();
+            $table->timestamp('delivered_at')->nullable();
+            $table->string('last_error', 200)->nullable();
+            $table->timestamps();
+            $table->unique(['billing_account_id', 'billing_platform_id', 'sequence']);
+            $table->index(['status', 'next_attempt_at']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('billing_events_out');
         Schema::dropIfExists('billing_payments');
         Schema::dropIfExists('billing_invoices');
         Schema::dropIfExists('billing_subscription_items');
