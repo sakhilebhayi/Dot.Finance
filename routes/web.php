@@ -144,6 +144,7 @@ Route::middleware([
 
 // --- controls ---
 require __DIR__.'/controls.php';
+require __DIR__.'/billing_desk.php';
 // --- end controls ---
 
 // Public sign-up is closed (accounts are created by InfoDot at first sign-in). Keep the named route so any link or

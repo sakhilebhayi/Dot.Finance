@@ -23,6 +23,7 @@ use App\Services\Accounting\GlSync;
 use App\Services\Paystack\HttpPaystackGateway;
 use App\Services\Paystack\PaystackGateway;
 use App\Support\EssentialCron;
+use App\Services\Billing\BillingOperators;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
 use App\Support\Ledger\LedgerContextManager;
@@ -130,5 +131,9 @@ class AppServiceProvider extends ServiceProvider
         // policies cover everything that has a record to point at.
         Gate::define('record-entries', fn (User $user) => LedgerAccess::current($user)?->canRecordEntries() ?? false);
         Gate::define('view-audit', fn (User $user) => LedgerAccess::current($user)?->canViewAudit() ?? false);
+
+        // Central billing 2g: operator rights over ecosystem billing, held only in the seller's own ledger (BillingOperators).
+        Gate::define('billing.admin', fn (User $user) => BillingOperators::isAdmin($user));
+        Gate::define('billing.refund', fn (User $user) => BillingOperators::mayRefund($user));
     }
 }

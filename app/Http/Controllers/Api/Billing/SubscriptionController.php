@@ -7,12 +7,10 @@ use App\Models\Billing\BillingAccount;
 use App\Models\Billing\BillingInvoice;
 use App\Models\Billing\BillingSubscription;
 use App\Services\Billing\BillingApi;
-use App\Services\Billing\BillingEvents;
+use App\Services\Billing\BillingCancellation;
 use App\Services\Paystack\PaystackException;
-use App\Services\Paystack\PaystackGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A platform's view of an account's subscriptions and invoices (only those it sold), and cancelling one. Cancelling stops renewals at
@@ -46,31 +44,17 @@ class SubscriptionController extends Controller
         return response()->json(['invoices' => $invoices->map(fn (BillingInvoice $i) => $i->toApi())->all()]);
     }
 
-    public function cancel(Request $request, string $id, PaystackGateway $gateway, BillingEvents $events): JsonResponse
+    public function cancel(Request $request, string $id, BillingCancellation $cancellation): JsonResponse
     {
         $subscription = BillingSubscription::query()->where('uuid', strtolower($id))->where('billing_platform_id', BillingApi::platform($request)->id)->first();
         if ($subscription === null) {
             return BillingApi::error('subscription_not_found', 'No subscription with that id belongs to this platform.', 404);
         }
 
-        if ($subscription->status === BillingSubscription::PENDING) {
-            DB::transaction(function () use ($subscription) {
-                $subscription->forceFill(['status' => BillingSubscription::ENDED, 'cancelled_at' => now()])->save();
-                $subscription->invoices()->where('status', 'open')->update(['status' => 'void']);
-            });
-        } elseif (in_array($subscription->status, [BillingSubscription::ACTIVE, BillingSubscription::PAST_DUE], true)) {
-            if ($subscription->paystack_subscription_code !== null && $subscription->paystack_email_token !== null) {
-                try {
-                    $gateway->disableSubscription($subscription->paystack_subscription_code, $subscription->paystack_email_token);
-                } catch (PaystackException) {
-                    return BillingApi::error('payments_unavailable', 'Paystack could not stop the renewals; try again.', 503);
-                }
-            } else {
-                $subscription->forceFill(['needs_review' => true]); // Paystack has not told Finance the subscription code yet: a person checks it stopped.
-            }
-
-            $subscription->forceFill(['status' => BillingSubscription::CANCELLED, 'cancel_at_period_end' => true, 'cancelled_at' => now()])->save();
-            $events->subscriptionChanged($subscription, 'subscription.cancelled', ['by' => 'platform']);
+        try {
+            $subscription = $cancellation->cancel($subscription, 'platform:'.BillingApi::platform($request)->code);
+        } catch (PaystackException) {
+            return BillingApi::error('payments_unavailable', 'Paystack could not stop the renewals; try again.', 503);
         }
 
         return response()->json(['subscription' => $subscription->refresh()->load(['account', 'items.product', 'items.price'])->toApi()]);
