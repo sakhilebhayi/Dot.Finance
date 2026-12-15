@@ -37,7 +37,8 @@ final class PriceBook
 
         if ($product === null) {
             try {
-                return BillingProduct::query()->create(['billing_platform_id' => $platform->id, 'code' => $code, 'name' => $name, 'kind' => $kind, 'unit' => $unit, 'status' => BillingProduct::PENDING]);
+                // Each insert that may clash runs in its own savepoint: on Postgres a duplicate key would otherwise abort the caller's transaction.
+                return DB::transaction(fn () => BillingProduct::query()->create(['billing_platform_id' => $platform->id, 'code' => $code, 'name' => $name, 'kind' => $kind, 'unit' => $unit, 'status' => BillingProduct::PENDING]));
             } catch (UniqueConstraintViolationException) {
                 $product = BillingProduct::query()->where('code', $code)->firstOrFail();
             }
@@ -78,11 +79,11 @@ final class PriceBook
             $version = (int) BillingPrice::query()->where('billing_product_id', $product->id)->where('interval', $interval)->max('version') + 1;
 
             try {
-                return BillingPrice::query()->create([
+                return DB::transaction(fn () => BillingPrice::query()->create([
                     'billing_product_id' => $product->id, 'interval' => $interval, 'version' => $version, 'amount_cents' => $amountCents,
                     'currency' => 'ZAR', 'vat_inclusive' => $vatInclusive, 'valid_from' => $validFrom, 'status' => 'proposed',
                     'proposed_by' => mb_substr(trim($proposedBy), 0, 120), 'note' => $note === null ? null : mb_substr($note, 0, 255),
-                ]);
+                ]));
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= 2) {
                     throw $e;
@@ -111,8 +112,9 @@ final class PriceBook
             $starts = $price->valid_from !== null && $price->valid_from->isFuture() ? CarbonImmutable::instance($price->valid_from) : CarbonImmutable::now();
             $siblings = BillingPrice::query()->where('billing_product_id', $price->billing_product_id)->where('interval', $price->interval)->where('status', 'approved');
 
-            // One open-ended line of versions: a new version may not start before one that is already scheduled.
-            if ((clone $siblings)->where('valid_from', '>=', $starts)->exists()) {
+            // One open-ended line of versions: a new version may not start before one that is already scheduled. One starting at the
+            // same moment replaces it (the old version's window closes empty and current() takes the higher version).
+            if ((clone $siblings)->where('valid_from', '>', $starts)->exists()) {
                 throw new DomainException('price_overlaps_scheduled_version');
             }
 

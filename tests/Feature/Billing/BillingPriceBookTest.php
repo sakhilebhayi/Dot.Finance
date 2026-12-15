@@ -8,7 +8,9 @@ use App\Services\Billing\PriceBook;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CallsBillingApi;
+use Tests\Concerns\SimulatesRaces;
 use Tests\TestCase;
 
 /** Central billing 2c: platforms define products, Finance prices them in approved, versioned prices. */
@@ -16,6 +18,7 @@ class BillingPriceBookTest extends TestCase
 {
     use CallsBillingApi;
     use RefreshDatabase;
+    use SimulatesRaces;
 
     private PriceBook $book;
 
@@ -163,5 +166,44 @@ class BillingPriceBookTest extends TestCase
         $this->artisan('billing:price', ['action' => 'approve', 'target' => $price->id, '--by' => 'Owner'])->assertSuccessful();
         $this->assertSame('Owner', $price->fresh()->approved_by);
         $this->artisan('billing:price', ['action' => 'list'])->assertSuccessful();
+    }
+
+    public function test_a_version_approved_at_the_same_moment_replaces_the_old_one(): void
+    {
+        $product = $this->approvedProduct();
+        $this->freezeSecond();
+
+        $first = $this->book->approve($this->book->propose($product, 'month', 150000, true, 'Owner'), 'Owner');
+        $second = $this->book->approve($this->book->propose($product, 'month', 160000, true, 'Owner'), 'Owner');
+
+        $this->assertTrue($first->fresh()->valid_to->equalTo($second->valid_from));
+        $this->assertSame($second->id, $this->book->current($product, 'month')->id);
+        $this->assertSame(160000, $this->book->current($product, 'month')->amount_cents);
+    }
+
+    public function test_a_product_registered_by_two_requests_at_once_is_one_product(): void
+    {
+        $this->raceAfterQuery('from "billing_products" where "code"', fn () => DB::table('billing_products')->insert([
+            'billing_platform_id' => DB::table('billing_platforms')->where('code', 'mines')->value('id'), 'code' => 'mines.allocation.adt',
+            'name' => 'ADT allocation', 'kind' => 'allocation', 'unit' => 'machine', 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+        ]));
+
+        $this->register()->assertSuccessful()->assertJsonPath('product.code', 'mines.allocation.adt');
+
+        $this->assertSame(1, BillingProduct::count());
+    }
+
+    public function test_two_proposals_at_once_take_the_next_versions(): void
+    {
+        $product = $this->approvedProduct();
+        $this->raceAfterQuery('max("version")', fn () => DB::table('billing_prices')->insert([
+            'billing_product_id' => $product->id, 'interval' => 'month', 'version' => 1, 'amount_cents' => 100, 'currency' => 'ZAR',
+            'vat_inclusive' => true, 'status' => 'proposed', 'proposed_by' => 'Other', 'created_at' => now(), 'updated_at' => now(),
+        ]));
+
+        $price = DB::transaction(fn () => $this->book->propose($product, 'month', 150000, true, 'Owner'));
+
+        $this->assertSame(2, $price->version);
+        $this->assertSame(2, BillingPrice::count());
     }
 }
