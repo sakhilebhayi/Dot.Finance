@@ -3,6 +3,7 @@
 namespace App\Models\Licences;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One Paystack delivery, recorded once by key. Status: received (in progress, or failed and waiting for Paystack's retry),
@@ -14,9 +15,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $status
  * @property int $attempts
  * @property string|null $body
- * @property \Illuminate\Support\Carbon|null $occurred_at
- * @property \Illuminate\Support\Carbon|null $processed_at
- * @property \Illuminate\Support\Carbon|null $created_at
+ * @property Carbon|null $occurred_at
+ * @property Carbon|null $processed_at
+ * @property Carbon|null $created_at
  */
 class PaystackWebhookEvent extends Model
 {
