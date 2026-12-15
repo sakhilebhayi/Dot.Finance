@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -35,7 +36,8 @@ class BillingIdempotency
         $hash = hash('sha256', $request->method().' '.$request->getPathInfo().' '.$request->getContent());
 
         try {
-            $claim = BillingIdempotencyKey::query()->create(['billing_platform_id' => $platform->id, 'idempotency_key' => $key, 'request_hash' => $hash]);
+            // Its own savepoint: on Postgres a duplicate-key error would otherwise abort the surrounding transaction.
+            $claim = DB::transaction(fn () => BillingIdempotencyKey::query()->create(['billing_platform_id' => $platform->id, 'idempotency_key' => $key, 'request_hash' => $hash]));
         } catch (UniqueConstraintViolationException) {
             $stored = BillingIdempotencyKey::query()->where('billing_platform_id', $platform->id)->where('idempotency_key', $key)->first();
 
