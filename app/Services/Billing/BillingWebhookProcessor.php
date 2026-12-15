@@ -121,7 +121,9 @@ final class BillingWebhookProcessor
                 $locked->forceFill(array_filter([
                     'status' => BillingSubscription::ACTIVE, 'current_period_start' => $start, 'current_period_end' => $end,
                     'paystack_customer_code' => $locked->paystack_customer_code ?? $tx['customer_code'],
-                ], fn ($v) => $v !== null))->save();
+                ], fn ($v) => $v !== null));
+                $locked->suspended_at = null; // paid again: a later lapse is suspended (and announced) afresh
+                $locked->save();
 
                 $this->events->subscriptionChanged($locked, $initial ? 'subscription.activated' : ($wasActive ? 'subscription.renewed' : 'subscription.reactivated'), ['invoice' => $invoice->uuid, 'payment_reference' => $reference]);
 
