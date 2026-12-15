@@ -328,6 +328,11 @@ class ContextIsolationRoutesTest extends TestCase
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\GigEscrowController@'.$route->getActionMethod()) {
                 continue;
             }
+            // Central billing: Billing API v1 is reached only by a platform signing with its own key; its parameters are product codes and
+            // billing ids, never ledger row ids, and what one platform may see is held by the platform (tests/Feature/Billing).
+            if (str_starts_with($route->getActionName(), 'App\\Http\\Controllers\\Api\\Billing\\')) {
+                continue;
+            }
             // Work contract 0.4: the link on an InfoDot process step takes the request's uuid (not a ledger row id); the
             // controller opens it only for a member of the business it belongs to (tests/Feature/InfoDotProcessWorkTest.php).
             if ($route->getActionName() === 'App\\Http\\Controllers\\InfoDotWorkController@open') {

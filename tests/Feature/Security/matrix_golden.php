@@ -205,6 +205,7 @@ return [
     'POST /accounts' => 'OMAB',
     'POST /accounts/{account}/opening-balance' => 'OM',
     'GET /api/billing/v1/platform' => '',
+    'GET /api/billing/v1/prices' => '',
     'GET /api/gig-escrow/banks' => '',
     'POST /api/gig-escrow/charges' => '',
     'POST /api/gig-escrow/payouts' => '',
