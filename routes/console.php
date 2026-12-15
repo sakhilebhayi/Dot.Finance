@@ -8,6 +8,7 @@ use App\Console\Commands\Gl\Verify;
 use App\Console\Commands\Intelligence\RunNotifications;
 use App\Console\Commands\Intelligence\ScanInsights;
 use App\Console\Commands\Licences\PushOutbox;
+use App\Console\Commands\Licences\ReplayWebhooks;
 use App\Console\Commands\Ops\BackupCheck;
 use App\Console\Commands\PruneImports;
 use App\Console\Commands\PruneReportExports;
@@ -139,6 +140,12 @@ Schedule::job(new QueueHeartbeat)->everyFiveMinutes()->name('queue-heartbeat')->
 // R-53: the safety net under the licence confirmation queue. Minutes picked so no other command starts in them.
 Schedule::command(PushOutbox::class)
     ->cron('7,17,27,37,47,57 * * * *')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Central billing 2a: replay Paystack events that arrived before what they are about, expire old ones, clear old stored bodies.
+Schedule::command(ReplayWebhooks::class)
+    ->cron('19,49 * * * *')
     ->withoutOverlapping()
     ->onOneServer();
 
