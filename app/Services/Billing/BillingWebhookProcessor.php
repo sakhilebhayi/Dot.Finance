@@ -26,7 +26,12 @@ final class BillingWebhookProcessor
 {
     private ?CarbonImmutable $occurredAt = null;
 
-    public function __construct(private readonly PaystackGateway $gateway, private readonly BillingEvents $events) {}
+    public function __construct(
+        private readonly PaystackGateway $gateway,
+        private readonly BillingEvents $events,
+        private readonly BillingAudit $audit,
+        private readonly BillingRefunds $refunds,
+    ) {}
 
     /** Whether this event is about billing: our reference prefix, one of our subscriptions, or a plan made for billing. @param array<string, mixed> $data */
     public function claims(string $event, array $data): bool
@@ -125,7 +130,7 @@ final class BillingWebhookProcessor
                 $locked->suspended_at = null; // paid again: a later lapse is suspended (and announced) afresh
                 $locked->save();
 
-                $this->events->subscriptionChanged($locked, $initial ? 'subscription.activated' : ($wasActive ? 'subscription.renewed' : 'subscription.reactivated'), ['invoice' => $invoice->uuid, 'payment_reference' => $reference]);
+                $this->events->subscriptionChanged($locked, $initial ? 'subscription.activated' : ($wasActive ? 'subscription.renewed' : 'subscription.reactivated'), 'paystack', ['invoice' => $invoice->uuid, 'payment_reference' => $reference]);
 
                 return LicenceWebhookProcessor::PROCESSED;
             });
@@ -170,6 +175,7 @@ final class BillingWebhookProcessor
             'paystack_reference' => $reference, 'billing_subscription_id' => $subscription->id, 'billing_invoice_id' => $invoice->id, 'kind' => $kind,
             'amount_cents' => $tx['amount_minor'], 'currency' => $tx['currency'], 'status' => 'paid', 'paid_at' => $paidAt, 'verified_at' => now(),
         ]);
+        $this->audit->record('payment.recorded', 'payment', $reference, 'paystack', ['subscription' => $subscription->uuid, 'amount_cents' => (int) $tx['amount_minor'], 'kind' => $kind]);
     }
 
     /** @param  array<string, mixed>  $tx */
@@ -180,6 +186,7 @@ final class BillingWebhookProcessor
             'amount_cents' => $tx['amount_minor'], 'currency' => $tx['currency'], 'status' => 'unmatched', 'paid_at' => $paidAt, 'verified_at' => now(),
         ]);
         $subscription?->forceFill(['needs_review' => true])->save();
+        $this->audit->record('payment.unmatched', 'payment', $reference, 'paystack', ['subscription' => $subscription?->uuid, 'amount_cents' => (int) $tx['amount_minor']]);
         Log::warning('Billing payment recorded but not applied.', ['reference' => $reference, 'reason' => $subscription === null ? 'no subscription' : 'amount or state does not fit']);
     }
 
@@ -224,6 +231,8 @@ final class BillingWebhookProcessor
         }
 
         $subscription->forceFill(array_filter(['paystack_subscription_code' => $code, 'paystack_email_token' => $token]))->save();
+        $stopped = in_array($subscription->status, [BillingSubscription::CANCELLED, BillingSubscription::ENDED], true) && $token !== null;
+        $this->audit->record($stopped ? 'subscription.linked_and_stopped' : 'subscription.linked', 'subscription', $subscription->uuid, 'paystack', ['code' => $code]);
 
         return LicenceWebhookProcessor::PROCESSED;
     }
@@ -247,7 +256,7 @@ final class BillingWebhookProcessor
         }
 
         $subscription->forceFill(['status' => BillingSubscription::PAST_DUE])->save();
-        $this->events->subscriptionChanged($subscription, 'subscription.past_due', ['reason' => 'payment_failed']);
+        $this->events->subscriptionChanged($subscription, 'subscription.past_due', 'paystack', ['reason' => 'payment_failed']);
 
         return LicenceWebhookProcessor::PROCESSED;
     }
@@ -267,12 +276,12 @@ final class BillingWebhookProcessor
         }
 
         $subscription->forceFill(['status' => BillingSubscription::CANCELLED, 'cancelled_at' => $this->occurredAt ?? now(), 'cancel_at_period_end' => true])->save();
-        $this->events->subscriptionChanged($subscription, 'subscription.cancelled', []);
+        $this->events->subscriptionChanged($subscription, 'subscription.cancelled', 'paystack');
 
         return LicenceWebhookProcessor::PROCESSED;
     }
 
-    /** Records a refund on the payment. Access is not changed here: refunds are approved by a person in Finance (2g). @param array<string, mixed> $data */
+    /** Records a refund Paystack confirmed on the payment and closes the request it answers (2g). @param array<string, mixed> $data */
     private function refunded(array $data): string
     {
         $reference = (string) ($data['transaction_reference'] ?? $data['transaction']['reference'] ?? '');
@@ -299,6 +308,14 @@ final class BillingWebhookProcessor
 
             $total = $locked->refunded_cents + $amount;
             $locked->forceFill(['refunded_cents' => $total, 'refund_ids' => [...$applied, $refundId], 'status' => $total >= $locked->amount_cents ? 'refunded' : 'partially_refunded'])->save();
+
+            // The request it answers (if it came through Finance) is done; the platform is told. Access is the platform's call.
+            $refund = $this->refunds->processed($locked, $refundId, $amount);
+            if ($locked->subscription !== null) {
+                $this->events->subscriptionChanged($locked->subscription, 'refund.processed', 'paystack', [
+                    'payment_reference' => $locked->paystack_reference, 'refund' => ['id' => $refund?->uuid, 'amount_cents' => $amount, 'refunded_cents' => $total],
+                ]);
+            }
         });
 
         return LicenceWebhookProcessor::PROCESSED;

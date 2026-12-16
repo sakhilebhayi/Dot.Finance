@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Billing\PlatformController;
 use App\Http\Controllers\Api\Billing\PriceController;
 use App\Http\Controllers\Api\Billing\ProductController;
 use App\Http\Controllers\Api\Billing\QuoteController;
+use App\Http\Controllers\Api\Billing\RefundController;
 use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\EcosystemMembershipController;
 use App\Http\Controllers\Api\EmallSalesController;
@@ -73,5 +74,6 @@ Route::prefix('billing/v1')->middleware([VerifyBillingPlatformCall::class, 'thro
     Route::get('/accounts/{id}/invoices', [SubscriptionController::class, 'invoices'])->whereUuid('id')->name('invoices.index');
     Route::get('/accounts/{id}/entitlements', [EntitlementController::class, 'show'])->whereUuid('id')->name('entitlements');
     Route::get('/payments/{reference}', [EntitlementController::class, 'payment'])->where('reference', '[A-Za-z0-9_.-]{1,120}')->name('payments.show');
+    Route::post('/refund-requests', [RefundController::class, 'store'])->name('refunds.store');
     Route::post('/subscriptions/{id}/cancel', [SubscriptionController::class, 'cancel'])->whereUuid('id')->name('subscriptions.cancel');
 });

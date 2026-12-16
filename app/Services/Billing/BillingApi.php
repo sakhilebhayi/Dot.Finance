@@ -34,6 +34,10 @@ final class BillingApi
             'return_url_invalid' => [422, 'return_url must be an https:// URL.'],
             'account_closed' => [409, 'This billing account is closed.'],
             'payments_unavailable' => [503, 'Finance is not taking payments right now.'],
+            'payment_not_found' => [404, 'No payment with that reference belongs to this platform.'],
+            'payment_not_refundable' => [409, 'This payment is not one that can be refunded.'],
+            'amount_invalid' => [422, 'amount_cents must be a whole number from 1 up to what is still refundable on the payment.'],
+            'reason_required' => [422, 'Give a reason of up to 255 characters.'],
             default => [422, 'The request is not valid.'],
         };
 

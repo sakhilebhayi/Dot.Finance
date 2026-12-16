@@ -333,6 +333,11 @@ class ContextIsolationRoutesTest extends TestCase
             if (str_starts_with($route->getActionName(), 'App\\Http\\Controllers\\Api\\Billing\\')) {
                 continue;
             }
+            // Central billing 2g: the billing desk's ids are ecosystem billing rows (products, prices, refunds), owned by no ledger.
+            // Only an operator in the seller's own ledger reaches them; everyone else is refused (tests/Feature/Billing/BillingDeskTest).
+            if (str_starts_with($route->getActionName(), 'App\\Http\\Controllers\\Billing\\BillingDeskController')) {
+                continue;
+            }
             // Work contract 0.4: the link on an InfoDot process step takes the request's uuid (not a ledger row id); the
             // controller opens it only for a member of the business it belongs to (tests/Feature/InfoDotProcessWorkTest.php).
             if ($route->getActionName() === 'App\\Http\\Controllers\\InfoDotWorkController@open') {

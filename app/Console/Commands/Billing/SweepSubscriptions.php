@@ -27,7 +27,7 @@ class SweepSubscriptions extends Command
 
         BillingSubscription::query()->where('status', BillingSubscription::CANCELLED)->where('current_period_end', '<=', $now)->each(function (BillingSubscription $s) use ($events, &$ended) {
             $s->forceFill(['status' => BillingSubscription::ENDED])->save();
-            $events->subscriptionChanged($s, 'subscription.ended');
+            $events->subscriptionChanged($s, 'subscription.ended', 'system');
             $ended++;
         });
 
@@ -35,7 +35,7 @@ class SweepSubscriptions extends Command
             ->each(function (BillingSubscription $s) use ($entitlements, $events, $now, &$suspended) {
                 if ($entitlements->stateOf($s, $now)[0] === 'suspended') {
                     $s->forceFill(['suspended_at' => $now])->save();
-                    $events->subscriptionChanged($s, 'subscription.suspended');
+                    $events->subscriptionChanged($s, 'subscription.suspended', 'system');
                     $suspended++;
                 }
             });

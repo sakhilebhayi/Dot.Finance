@@ -14,15 +14,25 @@ use Illuminate\Support\Str;
  */
 final class BillingEvents
 {
-    public function __construct(private readonly BillingEntitlements $entitlements) {}
+    public function __construct(private readonly BillingEntitlements $entitlements, private readonly BillingAudit $audit) {}
 
-    /** @param  array<string, mixed>  $extra */
-    public function subscriptionChanged(BillingSubscription $subscription, string $type, array $extra = []): BillingEventOut
+    /**
+     * Records the change for the platform and in the audit chain. $actor names who caused it: paystack, system, platform:{code} or
+     * user:{id}.
+     *
+     * @param  array<string, mixed>  $extra
+     */
+    public function subscriptionChanged(BillingSubscription $subscription, string $type, string $actor = 'system', array $extra = []): BillingEventOut
     {
         $subscription->loadMissing(['account', 'items.product', 'items.price']);
 
         // Every event carries the whole entitlement answer, so a missed event is healed by the next one (2f).
         $entitlements = $this->entitlements->for($subscription->account, $subscription->platform()->firstOrFail());
+
+        $this->audit->record($type, 'subscription', $subscription->uuid, $actor, [
+            'status' => $subscription->status, 'period_end' => $subscription->current_period_end?->utc()->toIso8601String(),
+            'payment' => isset($extra['payment_reference']) ? (string) $extra['payment_reference'] : null,
+        ]);
 
         return $this->record($subscription->billing_platform_id, $subscription->billing_account_id, $type, ['subscription' => $subscription->toApi(), 'entitlements' => $entitlements['entitlements']] + $extra);
     }

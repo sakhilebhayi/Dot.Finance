@@ -3,6 +3,8 @@
 namespace App\Console\Commands\Billing;
 
 use App\Models\Billing\BillingProduct;
+use App\Services\Billing\PriceBook;
+use DomainException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -12,7 +14,7 @@ use Illuminate\Console\Command;
 #[Description('List billing products, or approve or retire one')]
 class ManageProducts extends Command
 {
-    public function handle(): int
+    public function handle(PriceBook $book): int
     {
         $code = $this->argument('code');
 
@@ -37,7 +39,13 @@ class ManageProducts extends Command
             return self::FAILURE;
         }
 
-        $product->forceFill(['status' => $this->option('approve') ? BillingProduct::APPROVED : BillingProduct::RETIRED])->save();
+        try {
+            $product = $this->option('approve') ? $book->approveProduct($product, 'console') : $book->retireProduct($product, 'console');
+        } catch (DomainException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
         $this->info("{$product->code}: {$product->status}");
 
         return self::SUCCESS;

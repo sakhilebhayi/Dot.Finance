@@ -12,6 +12,8 @@ final class BillingCredentials
 {
     public const MAX_ACTIVE = 2;
 
+    public function __construct(private readonly BillingAudit $audit) {}
+
     /** @return array{0: BillingPlatformCredential, 1: string} the key and its secret, shown once */
     public function issue(BillingPlatform $platform): array
     {
@@ -23,6 +25,7 @@ final class BillingCredentials
 
         $secret = Str::random(48);
         $credential = $platform->credentials()->create(['key_id' => 'bk_'.$platform->code.'_'.Str::lower(Str::random(12)), 'secret' => $secret]);
+        $this->audit->record('key.issued', 'platform', $platform->code, 'console', ['key_id' => $credential->key_id]);
 
         return [$credential, $secret];
     }
@@ -31,6 +34,7 @@ final class BillingCredentials
     {
         $credential = BillingPlatformCredential::query()->where('key_id', $keyId)->whereNull('revoked_at')->firstOrFail();
         $credential->forceFill(['revoked_at' => now()])->save();
+        $this->audit->record('key.revoked', 'platform', $credential->platform->code, 'console', ['key_id' => $credential->key_id]);
 
         return $credential;
     }
