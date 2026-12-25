@@ -146,7 +146,7 @@ class SyncTeamsFromInfoDot
     /** The role the person holds in the company here now, read from the membership table; null when they are not in it. */
     public static function roleNow(Team $team, User $user): ?string
     {
-        $role = DB::table('team_user')->where('team_id', $team->id)->where('user_id', $user->id)->value('role');
+        $role = $team->users()->whereKey($user->id)->first()?->getRelationValue('membership')?->getAttribute('role');
 
         return is_string($role) ? $role : null;
     }
