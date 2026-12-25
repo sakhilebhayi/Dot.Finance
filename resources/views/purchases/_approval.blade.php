@@ -7,6 +7,6 @@
         @else Request {{ $approval->status }}.
         @endif
     </p>
-    <x-slot name="foot">@if($approval->isPending())<a class="fx-link" href="{{ route('controls.approvals.index') }}">Open the approvals inbox</a>@endif</x-slot>
+    <x-slot name="foot">@if($approval->isPending() && auth()->user()->can('view-finance'))<a class="fx-link" href="{{ route('controls.approvals.index') }}">Open the approvals inbox</a>@endif</x-slot>
 </x-fx.panel>
 @endif

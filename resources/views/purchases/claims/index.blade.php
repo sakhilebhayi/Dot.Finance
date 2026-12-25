@@ -1,11 +1,11 @@
 <x-app-layout title="Expense claims">
-<x-fx.page-head title="Expense claims" sub="Money someone spent on the business and is owed back. Each receipt is checked for VAT on its own.">
+<x-fx.page-head title="Expense claims" :sub="$ownOnly ? 'What you spent on the business and are owed back.' : 'Money someone spent on the business and is owed back. Each receipt is checked for VAT on its own.'">
     <x-slot name="actions">@if ($canCreate)<x-fx.button :href="route('purchases.claims.create')" variant="primary" icon="plus">New claim</x-fx.button>@endif</x-slot>
 </x-fx.page-head>
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.flash />
 <x-fx.panel flush>
-@if ($claims->isEmpty())<x-fx.empty title="No claims yet.">Upload a receipt to the inbox, or start a claim and add receipts to it.</x-fx.empty>@else
+@if ($claims->isEmpty())<x-fx.empty title="No claims yet.">{{ auth()->user()->can('record-entries') ? 'Upload a receipt to the inbox, or start a claim and add receipts to it.' : 'Start a claim and add your receipts to it.' }}</x-fx.empty>@else
 <x-fx.table caption="Expense claims, newest first">
     <thead><tr><th scope="col">Claim</th><th scope="col">Claimant</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="is-num">Total</th></tr></thead>
     <tbody>@foreach ($claims as $c)<tr>

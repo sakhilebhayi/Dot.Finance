@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Support\Ledger\LedgerContext;
 use App\Support\Ledger\LedgerContextManager;
+use App\Support\Ledger\OwnClaimsOnly;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  *  - The session's choice is used. If it is stale (the person left that company
  *    since), the session falls back to the personal ledger and says so, rather than showing
  *    nothing or, worse, someone else's data.
+ *  - A person who may see only their own claims in that ledger is kept to those pages (OwnClaimsOnly).
  */
 class ResolveLedgerContext
 {
@@ -36,6 +38,6 @@ class ResolveLedgerContext
             $request->session()->flash('status', "You no longer have access to that company's ledger, so your personal ledger is showing.");
         }
 
-        return $next($request);
+        return OwnClaimsOnly::refusal($request, $user) ?? $next($request);
     }
 }

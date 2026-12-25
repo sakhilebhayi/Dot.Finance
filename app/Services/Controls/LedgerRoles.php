@@ -56,7 +56,7 @@ final class LedgerRoles
             return [
                 'user' => $user,
                 'access' => $access,
-                'infodot' => $user->id === $team->user_id ? 'owner' : (string) ($user->membership?->role ?? 'viewer'),
+                'infodot' => $user->id === $team->user_id ? 'owner' : (string) ($user->membership?->role ?? 'member'),
                 'grant' => $grants->get($user->id),
             ];
         })->filter(fn (array $row) => $row['access'] !== null)->sortBy(fn (array $row) => [-$row['access']->financeRole()->rank(), $row['user']->name])->values();
@@ -145,7 +145,7 @@ final class LedgerRoles
         }
 
         $role = $team->users()->wherePivot('user_id', $user->id)->first()?->membership?->role;
-        $baseline = FinanceRole::baselineFor(in_array($role, ['admin', 'editor', 'viewer'], true) ? $role : 'viewer');
+        $baseline = FinanceRole::baselineFor((string) $role);
 
         if ($grant->role->canBeGrantedOn($baseline)) {
             return;

@@ -26,7 +26,7 @@ class SpendLimitsController extends ControlsBaseController
         return view('controls.limits', [
             'limits' => SpendLimit::query()->with('member:id,name')->orderBy('id')->get(),
             'members' => $roles->members($this->ledger())->pluck('user'),
-            'roles' => FinanceRole::cases(),
+            'roles' => array_filter(FinanceRole::cases(), fn (FinanceRole $r) => $r !== FinanceRole::Member), // a member approves and spends nothing
             'periods' => SpendLimit::PERIODS,
             'currency' => Account::query()->orderBy('id')->value('currency') ?? 'ZAR',
             'canManage' => $access->can(Capability::ManageApprovals),

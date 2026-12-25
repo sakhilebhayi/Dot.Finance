@@ -24,7 +24,9 @@ use Illuminate\Database\Eloquent\Model;
  *                  and budgets. Cannot delete those, adjust opening balances, or read the
  *                  audit log.
  *   viewer         reads everything (reports, forecast, reconciliation) and changes nothing.
- *                  Any role this app does not define is a viewer too.
+ *   member         their own expense claims and nothing else: no books, reports or totals
+ *                  (OwnClaimsOnly keeps every other page closed). Any role this app does not
+ *                  define is a member too.
  *
  * A person who does not belong to the ledger has no access at all (null).
  *
@@ -73,7 +75,7 @@ final class LedgerAccess
         }
 
         $role = $user->teamRole($team)?->key;
-        $baseline = FinanceRole::baselineFor(in_array($role, ['admin', 'editor', 'viewer'], true) ? $role : 'viewer');
+        $baseline = FinanceRole::baselineFor((string) $role);
 
         // A local grant refines the baseline, but only inside what InfoDot allows for this person:
         // a grant above that ceiling (InfoDot lowered them since) is ignored, never honoured.
@@ -165,13 +167,21 @@ final class LedgerAccess
         return match (true) {
             $this->personal => 'Owner',
             $this->hasLocalRole => $this->financeRole->label(),
+            $this->ownClaimsOnly() => $this->financeRole->label(),
             default => ucfirst($this->role),
         };
     }
 
+    /** Read the books: everyone in the ledger except an ordinary member, who sees only their own claims. */
     public function canRead(): bool
     {
-        return true;
+        return $this->can(Capability::ViewFinance);
+    }
+
+    /** An ordinary member: their own expense claims are all there is for them here. */
+    public function ownClaimsOnly(): bool
+    {
+        return ! $this->canRead();
     }
 
     /** Record, edit and delete transactions and recurring rules, make transfers, run imports. */

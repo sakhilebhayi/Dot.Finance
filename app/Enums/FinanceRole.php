@@ -3,15 +3,17 @@
 namespace App\Enums;
 
 /**
- * The six finance roles of a ledger membership, and what each may do.
+ * The seven finance roles of a ledger membership, and what each may do.
  *
  * Two things are kept apart on purpose:
  *
  *  - the BASELINE comes from InfoDot (via the synced team role): InfoDot owner/admin are
- *    finance managers, an editor is a bookkeeper, a viewer is a viewer, and the company's
- *    local owner (the person who created the company here) is the owner;
+ *    finance managers, an InfoDot manager (synced as editor) is a bookkeeper, an ordinary
+ *    member is a member (their own expense claims and nothing else), a viewer is a viewer, and
+ *    the company's local owner (the person who created the company here) is the owner;
  *  - a LOCAL GRANT (ledger_member_roles) refines it for this ledger, but never beyond what
- *    InfoDot allows for that person (see grantableOn()): InfoDot is the ceiling.
+ *    InfoDot allows for that person (see grantable()): InfoDot is the ceiling. An owner may give
+ *    an ordinary member any day-to-day role here, up to accountant.
  *
  * rank() orders the roles for "you cannot give or change a role above your own".
  * Approver is a lateral role (it approves but writes nothing), so it ranks just above viewer.
@@ -24,6 +26,7 @@ enum FinanceRole: string
     case Bookkeeper = 'bookkeeper';
     case Approver = 'approver';
     case Viewer = 'viewer';
+    case Member = 'member';
 
     public function label(): string
     {
@@ -34,6 +37,7 @@ enum FinanceRole: string
             self::Bookkeeper => 'Bookkeeper',
             self::Approver => 'Approver',
             self::Viewer => 'Viewer',
+            self::Member => 'Own claims only',
         };
     }
 
@@ -44,8 +48,9 @@ enum FinanceRole: string
             self::FinanceManager => 'Everything an owner can do in the books, including members, roles and approvals.',
             self::Accountant => 'Posts journals, manages the chart, closes periods, prepares tax and exports. Does not approve spending.',
             self::Bookkeeper => 'Records day-to-day entries, bills, invoices and payments. Cannot post journals, close periods or approve.',
-            self::Approver => 'Reads the books and approves bills, payments, expenses, invoices and budgets. Records nothing.',
-            self::Viewer => 'Reads the books and reports. Changes nothing.',
+            self::Approver => 'Reads the books and approves bills, payments, expenses, invoices and budgets. Records nothing except their own expense claims.',
+            self::Viewer => 'Reads the books and reports. Changes nothing except their own expense claims.',
+            self::Member => 'Claims back their own expenses and sees what happened to them. Never sees the books.',
         };
     }
 
@@ -58,6 +63,7 @@ enum FinanceRole: string
             self::Bookkeeper => 3,
             self::Approver => 2,
             self::Viewer => 1,
+            self::Member => 0,
         };
     }
 
@@ -69,17 +75,19 @@ enum FinanceRole: string
             self::FinanceManager => 'admin',
             self::Accountant, self::Bookkeeper => 'editor',
             self::Approver, self::Viewer => 'viewer',
+            self::Member => 'member',
         };
     }
 
-    /** The finance role InfoDot's (synced) role gives with no local grant. Anything unknown is a viewer. */
+    /** The finance role InfoDot's (synced) role gives with no local grant. Anything unknown gets the least: their own claims. */
     public static function baselineFor(string $legacyRole): self
     {
         return match ($legacyRole) {
             'owner' => self::Owner,
             'admin' => self::FinanceManager,
             'editor' => self::Bookkeeper,
-            default => self::Viewer,
+            'viewer' => self::Viewer,
+            default => self::Member,
         };
     }
 
@@ -87,7 +95,8 @@ enum FinanceRole: string
      * Roles a local grant may give a person whose InfoDot-synced baseline is $this. This is the
      * ceiling that stops local grants (and the sync) from escalating beyond what InfoDot says:
      * a viewer can be made an approver (no write power) but never a bookkeeper; an editor can be
-     * refined up to accountant but never to finance manager; only an InfoDot owner/admin can be a
+     * refined up to accountant but never to finance manager, and so can an ordinary member (that is
+     * how an owner lets one of them into the books); only an InfoDot owner/admin can be a
      * finance manager. Narrowing is always allowed. Nobody is ever granted "owner" locally: the
      * owner is the company's local owner and no one else.
      *
@@ -97,9 +106,9 @@ enum FinanceRole: string
     {
         return match ($this) {
             self::Owner => [],
-            self::FinanceManager => [self::FinanceManager, self::Accountant, self::Bookkeeper, self::Approver, self::Viewer],
-            self::Bookkeeper, self::Accountant => [self::Accountant, self::Bookkeeper, self::Approver, self::Viewer],
-            self::Approver, self::Viewer => [self::Approver, self::Viewer],
+            self::FinanceManager => [self::FinanceManager, self::Accountant, self::Bookkeeper, self::Approver, self::Viewer, self::Member],
+            self::Bookkeeper, self::Accountant, self::Member => [self::Accountant, self::Bookkeeper, self::Approver, self::Viewer, self::Member],
+            self::Approver, self::Viewer => [self::Approver, self::Viewer, self::Member],
         };
     }
 
@@ -111,7 +120,7 @@ enum FinanceRole: string
     /** @return list<Capability> */
     public function capabilities(): array
     {
-        $read = [Capability::ViewFinance];
+        $read = [Capability::ViewFinance, Capability::ClaimOwnExpenses];
 
         return match ($this) {
             self::Owner, self::FinanceManager => Capability::cases(),
@@ -135,6 +144,7 @@ enum FinanceRole: string
                 Capability::ApproveBudget,
             ],
             self::Viewer => $read,
+            self::Member => [Capability::ClaimOwnExpenses],
         };
     }
 

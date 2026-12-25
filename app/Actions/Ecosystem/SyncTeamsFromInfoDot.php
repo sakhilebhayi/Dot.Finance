@@ -5,6 +5,7 @@ namespace App\Actions\Ecosystem;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Controls\LedgerRoles;
+use App\Support\Ledger\InfoDotRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\Log;
  *   an ordinary member is attached once it exists, so a member can never become
  *   the local owner of someone else's company.
  * - Membership and role follow InfoDot (owner and admin become admin, editor stays
- *   editor, viewer and anything unknown or empty become viewer: read-only).
+ *   editor or becomes member by the exact role, viewer stays viewer, anything unknown
+ *   or empty becomes member: their own claims only; see InfoDotRole).
  * - Companies InfoDot no longer lists for the person are detached, so removing
  *   someone in InfoDot removes their access here at their next sign-in.
  * - The company InfoDot says is active becomes the person's current team.
@@ -129,7 +131,7 @@ class SyncTeamsFromInfoDot
             return; // the local owner needs no membership row
         }
 
-        $localRole = $this->localRole($role);
+        $localRole = InfoDotRole::here($role, $info['infodot_role'] ?? null, self::roleNow($team, $user));
 
         if ($user->belongsToTeam($team)) {
             $team->users()->updateExistingPivot($user->id, ['role' => $localRole, 'infodot_synced_at' => now()]);
@@ -139,6 +141,14 @@ class SyncTeamsFromInfoDot
         } else {
             $team->users()->attach($user->id, ['role' => $localRole, 'infodot_synced_at' => now()]);
         }
+    }
+
+    /** The role the person holds in the company here now, read from the membership table; null when they are not in it. */
+    public static function roleNow(Team $team, User $user): ?string
+    {
+        $role = DB::table('team_user')->where('team_id', $team->id)->where('user_id', $user->id)->value('role');
+
+        return is_string($role) ? $role : null;
     }
 
     /**
@@ -181,12 +191,5 @@ class SyncTeamsFromInfoDot
                 $user->forceFill(['current_team_id' => null])->save();
             }
         }
-    }
-
-    private function localRole(string $infodotRole): string
-    {
-        // Anything that is not clearly owner, admin or editor is a viewer: a role this app
-        // has never heard of must not arrive with write access.
-        return in_array($infodotRole, ['owner', 'admin'], true) ? 'admin' : ($infodotRole === 'editor' ? 'editor' : 'viewer');
     }
 }

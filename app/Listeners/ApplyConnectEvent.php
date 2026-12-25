@@ -45,6 +45,7 @@ class ApplyConnectEvent
             'team_uuid' => (string) $event->companyUuid,
             'person_uuid' => (string) $event->personUuid,
             'role' => is_string($event->data['role'] ?? null) ? $event->data['role'] : null,
+            'infodot_role' => is_string($event->data['infodot_role'] ?? null) ? $event->data['infodot_role'] : null,
         ]);
     }
 

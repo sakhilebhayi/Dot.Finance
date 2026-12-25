@@ -4,7 +4,6 @@ namespace App\Services\InfoDot;
 
 use App\Models\InfoDotWork;
 use App\Models\User;
-use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -31,7 +30,7 @@ class InfoDotWorkLinks
             return null;
         }
 
-        return (LedgerAccess::for($user, $context)?->can(InfoDotWork::KINDS[$kind]['capability']) ?? false) ? $work : null;
+        return $work->isOpenTo($user) ? $work : null;
     }
 
     /** After a document is saved from a step's link: tie it to the step, and tell InfoDot it has started. */

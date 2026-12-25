@@ -66,7 +66,7 @@ class MembershipWebhookTest extends TestCase
         $this->assertSame(FinanceRole::Viewer, LedgerAccess::for($member->fresh(), LedgerContext::company($this->acme))->financeRole());
 
         $this->send(['event' => 'member.role_changed', 'team_uuid' => $this->acme->infodot_team_uuid, 'email' => $member->email, 'role' => 'mystery'])->assertStatus(202);
-        $this->assertSame('viewer', $this->acme->fresh()->users()->find($member->id)->membership->role, 'an unknown role is read-only, never more');
+        $this->assertSame('member', $this->acme->fresh()->users()->find($member->id)->membership->role, 'an unknown role gets the least, never more');
     }
 
     public function test_the_local_owner_is_never_removed(): void

@@ -5,6 +5,7 @@ namespace App\Actions\Ecosystem;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Controls\LedgerRoles;
+use App\Support\Ledger\InfoDotRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -15,8 +16,7 @@ use Illuminate\Support\Facades\Log;
  *  - member.removed: the person is detached from the linked company; their local role grant, spending limits and
  *    pending approval requests go with them (LedgerRoles::memberRemoved) and, if it was their current team, it is
  *    cleared. A company's local owner is never detached.
- *  - member.role_changed: their role is set with the same mapping as sign-in (owner/admin = admin, editor, else
- *    viewer) and any local finance role above what InfoDot now allows is dropped (LedgerRoles::reconcile).
+ *  - member.role_changed: their role is set with the same mapping as sign-in (see InfoDotRole) and any local finance role above what InfoDot now allows is dropped (LedgerRoles::reconcile).
  *  - team.deleted: every member except the local owner is detached. The link to the InfoDot company is KEPT and
  *    nothing is deleted: the books of a company are records the owner must be able to keep and export, so deleting a
  *    company in InfoDot ends everyone else's access but never destroys or hides the ledger from its owner.
@@ -29,7 +29,7 @@ class ApplyMembershipChange
     public function __construct(private readonly LedgerRoles $roles) {}
 
     /**
-     * @param  array{event: string, team_uuid: string, email?: string|null, person_uuid?: string|null, role?: string|null}  $change
+     * @param  array{event: string, team_uuid: string, email?: string|null, person_uuid?: string|null, role?: string|null, infodot_role?: string|null}  $change
      */
     public function __invoke(array $change): void
     {
@@ -42,7 +42,7 @@ class ApplyMembershipChange
         DB::transaction(function () use ($team, $change) {
             match ($change['event']) {
                 'member.removed' => $this->remove($team, $this->person($change)),
-                'member.role_changed' => $this->changeRole($team, $this->person($change), (string) ($change['role'] ?? '')),
+                'member.role_changed' => $this->changeRole($team, $this->person($change), (string) ($change['role'] ?? ''), $change['infodot_role'] ?? null),
                 'team.deleted' => $this->detachEveryone($team),
                 default => null,
             };
@@ -86,13 +86,13 @@ class ApplyMembershipChange
         }
     }
 
-    private function changeRole(Team $team, ?User $user, string $infodotRole): void
+    private function changeRole(Team $team, ?User $user, string $infodotRole, ?string $exact = null): void
     {
         if (! $user || $team->user_id === $user->id || ! $team->users()->where('users.id', $user->id)->exists()) {
             return;
         }
 
-        $team->users()->updateExistingPivot($user->id, ['role' => $this->localRole($infodotRole)]);
+        $team->users()->updateExistingPivot($user->id, ['role' => InfoDotRole::here($infodotRole, $exact, SyncTeamsFromInfoDot::roleNow($team, $user))]);
         $this->roles->reconcile($team, $user->fresh());
     }
 
@@ -103,11 +103,5 @@ class ApplyMembershipChange
                 $this->remove($team, $member);
             }
         }
-    }
-
-    /** The same mapping as the sign-in sync: anything not clearly owner, admin or editor is read-only. */
-    private function localRole(string $infodotRole): string
-    {
-        return in_array($infodotRole, ['owner', 'admin'], true) ? 'admin' : ($infodotRole === 'editor' ? 'editor' : 'viewer');
     }
 }

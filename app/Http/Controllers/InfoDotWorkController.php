@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InfoDotWork;
+use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContextManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class InfoDotWorkController extends Controller
         $context = $found !== null ? $contexts->resolve($request->user(), $found->team_id) : null;
 
         abort_if($found === null || $context === null, 404);
+        abort_if(LedgerAccess::for($request->user(), $context)?->ownClaimsOnly() === true && ! $found->isOpenTo($request->user()), 404);
 
         $contexts->remember($context);
         $document = $found->document();

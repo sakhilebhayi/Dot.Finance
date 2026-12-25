@@ -96,11 +96,12 @@ final class ApprovalService
     /**
      * Ask for approval of $subject. Returns the open request if there already is one for the same
      * amount (so a retry is harmless), replaces one whose amount has since changed, and refuses
-     * when no policy applies.
+     * when no policy applies, unless $always: then any one person who may approve this kind has to
+     * (used for a claim by someone who does not record entries themselves).
      *
      * @throws ControlsViolation
      */
-    public function request(User $requester, Approvable $subject, ?string $note = null): ApprovalRequest
+    public function request(User $requester, Approvable $subject, ?string $note = null, bool $always = false): ApprovalRequest
     {
         if (! $subject instanceof Model || ! $subject->exists) {
             throw new ControlsViolation('invalid', 'Only a saved record can be sent for approval.');
@@ -113,6 +114,7 @@ final class ApprovalService
         $amount = $subject->approvalAmountCents();
         $currency = $subject->approvalCurrency();
         $policy = self::policyFor($kind->value, $amount, $currency, $context)
+            ?? ($always ? new ApprovalPolicy(['approver_capability' => $kind->defaultCapability(), 'steps_required' => 1, 'allow_self_approval' => false]) : null)
             ?? throw new ControlsViolation('no_policy', 'No approval policy applies to this record, so it does not need approval.');
 
         try {

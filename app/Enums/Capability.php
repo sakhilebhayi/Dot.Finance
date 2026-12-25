@@ -28,6 +28,7 @@ enum Capability: string
     case EnterBill = 'enter-bill';
     case ApproveBill = 'approve-bill';
     case ApproveExpense = 'approve-expense';
+    case ClaimOwnExpenses = 'claim-own-expenses';
     case ManageTax = 'manage-tax';
     case PrepareTaxReturn = 'prepare-tax-return';
     case RecordTaxSubmission = 'record-tax-submission';
@@ -61,6 +62,7 @@ enum Capability: string
             self::EnterBill => 'Enter supplier bills',
             self::ApproveBill => 'Approve supplier bills',
             self::ApproveExpense => 'Approve expense claims',
+            self::ClaimOwnExpenses => 'Claim back their own expenses',
             self::ManageTax => 'Manage tax settings and codes',
             self::PrepareTaxReturn => 'Prepare tax returns',
             self::RecordTaxSubmission => 'Record a tax submission reference',

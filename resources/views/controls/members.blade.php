@@ -2,7 +2,7 @@
 <x-fx.page-head title="Members and roles">
     <x-slot name="sub">
         @if ($activeLedger?->isCompany())
-            InfoDot decides how far each person can go. A role set here can narrow it or refine it inside that limit, but never go beyond it, and you cannot give a role above your own.
+            InfoDot decides how far each person can go. An ordinary member sees only their own expense claims until you give them a role here, up to accountant. A role set here never goes beyond what InfoDot allows, and you cannot give a role above your own.
         @else
             A personal ledger has one member, you, and you are its owner.
         @endif
