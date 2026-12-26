@@ -267,14 +267,20 @@ class PurchaseOrdersTest extends TestCase
         $this->as($other)->get(route('purchases.orders.show', $own))->assertOk()->assertDontSee('Send the request');
         $this->as($other)->put(route('purchases.orders.update', $own), $this->form())->assertForbidden();
         $this->as($other)->post(route('purchases.orders.submit', $own))->assertForbidden();
-        $this->as($viewer)->put(route('purchases.orders.update', $own), $this->form())->assertSessionHasNoErrors();
-        $this->as($keeper)->put(route('purchases.orders.update', $own), $this->form())->assertSessionHasNoErrors();
+        $this->as($viewer)->put(route('purchases.orders.update', $own), $this->form(['title' => 'By the viewer', 'version' => $own->fresh()->version]))->assertRedirect();
+        $this->assertSame('By the viewer', $own->fresh()->title);
+        $this->as($keeper)->put(route('purchases.orders.update', $own), $this->form(['title' => 'By the bookkeeper', 'version' => $own->fresh()->version]))->assertRedirect();
+        $this->assertSame('By the bookkeeper', $own->fresh()->title);
 
+        // With no rule, the person who sends it on decides whether an approver is needed: the owner could have asked for it alone.
         $approved = $this->orders()->submit($this->owner, $own->fresh());
+        $this->assertSame('approved', $approved->status);
         $this->as($viewer)->post(route('purchases.orders.place', $approved), ['party_id' => $this->supplier->id])->assertForbidden();
         $this->as($this->member('approver'))->post(route('purchases.orders.place', $approved), ['party_id' => $this->supplier->id])->assertForbidden();
         $this->as($other)->post(route('purchases.orders.cancel', $approved), ['cancel_reason' => 'x'])->assertForbidden();
-        $this->as($keeper)->post(route('purchases.orders.place', $approved), ['party_id' => $this->supplier->id])->assertSessionHasNoErrors();
+        $this->assertSame('approved', $approved->fresh()->status);
+        $this->as($keeper)->post(route('purchases.orders.place', $approved), ['party_id' => $this->supplier->id])->assertRedirect();
+        $this->assertSame(['ordered', $keeper->id], [$approved->fresh()->status, $approved->fresh()->ordered_by]);
         $this->as($viewer)->post(route('purchases.orders.cancel', $approved), ['cancel_reason' => 'x'])->assertForbidden();
         $this->as($viewer)->post(route('purchases.orders.send', $approved), ['to' => 'a@example.test'])->assertForbidden();
 
@@ -360,5 +366,52 @@ class PurchaseOrdersTest extends TestCase
         $viewer = $this->member('viewer');
         $order = $this->orders()->submit($viewer, $this->ask($viewer, ['title' => 'Secret project']));
         $this->assertStringNotContainsString('Secret', app(ApprovalService::class)->latestFor($order)->label);
+    }
+
+    public function test_save_and_send_on_makes_one_request_and_one_question_however_often_it_is_pressed(): void
+    {
+        $viewer = $this->member('viewer');
+        $form = $this->form(['submit_now' => '1', 'client_token' => 'one-press']);
+        $this->as($viewer)->post(route('purchases.orders.store'), $form)->assertRedirect();
+        $this->as($viewer)->post(route('purchases.orders.store'), $form)->assertRedirect();
+
+        $order = PurchaseOrder::query()->forContext($this->ctx)->sole();
+        $this->assertSame(['awaiting_approval', $viewer->id], [$order->status, $order->submitted_by]);
+        $this->assertSame(1, ApprovalRequest::query()->forContext($this->ctx)->count());
+    }
+
+    public function test_the_person_who_asked_sends_their_own_draft_on_from_its_page(): void
+    {
+        $viewer = $this->member('viewer');
+        $order = $this->ask($viewer);
+        $this->as($viewer)->post(route('purchases.orders.submit', $order))->assertRedirect(route('purchases.orders.show', $order));
+
+        $this->assertSame('awaiting_approval', $order->fresh()->status);
+    }
+
+    public function test_the_form_carries_the_version_so_an_old_tab_cannot_overwrite(): void
+    {
+        $order = $this->ask($this->owner);
+        $old = $order->fresh()->version;
+        $this->as($this->owner)->get(route('purchases.orders.edit', $order))->assertSee('name="version" value="'.$old.'"', false);
+        $this->as($this->owner)->put(route('purchases.orders.update', $order), $this->form(['title' => 'First tab', 'version' => $old]))->assertSessionHasNoErrors();
+        $this->as($this->owner)->put(route('purchases.orders.update', $order), $this->form(['title' => 'Old tab', 'version' => $old]))->assertSessionHasErrors();
+
+        $this->assertSame('First tab', $order->fresh()->title);
+    }
+
+    public function test_typed_markup_is_shown_as_text_on_the_page_the_order_and_the_email(): void
+    {
+        $bad = '<script>alert(1)</script>';
+        $approved = $this->orders()->submit($this->owner, $this->ask($this->owner, ['title' => $bad, 'reason' => $bad, 'party_id' => $this->supplier->id, 'lines' => [['description' => $bad, 'quantity' => '1', 'unit_price_cents' => 100]]]));
+        $order = $this->orders()->place($this->owner, $approved, ['delivery_address' => "1 Main Rd\n".$bad, 'supplier_note' => $bad]);
+        $renderer = app(PurchaseOrderRenderer::class);
+        $mail = (new PurchaseOrderMail($order, 'Roastery '.$bad, $bad, '%PDF', 'order.pdf', null))->render();
+
+        foreach ([(string) $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertOk()->getContent(), $renderer->html($order), $mail] as $html) {
+            $this->assertStringNotContainsString($bad, $html);
+            $this->assertStringContainsString('&lt;script&gt;', $html);
+        }
+        $this->assertStringContainsString('1 Main Rd<br', $renderer->html($order));
     }
 }

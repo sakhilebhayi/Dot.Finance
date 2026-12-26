@@ -21,7 +21,8 @@ Rules the code keeps:
 - What was approved is what is ordered. An approved request and an order are never edited: they are copied to a new request, which is approved
   again. If the request named a supplier, the order goes to that supplier.
 - The person who asked, and the person who sent it on, cannot approve it. The approvals engine enforces this for `purchase` as for every other kind.
-- With no approval rule, someone who may enter bills needs no approval. Anyone else always does.
+- With no approval rule, someone who may enter bills needs no approval. Anyone else always does. It is the person who sends the request on
+  that counts, not the one who wrote it: a bookkeeper who sends on a viewer's draft has decided to buy it, as they could have written it themselves.
 - The reason for the purchase is the business's own: it is not on the PDF or in the email. The approval label carries only the record's number.
 - The email is queued. The order says it was sent only once the mail system has taken it.
 
