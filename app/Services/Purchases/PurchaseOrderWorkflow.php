@@ -247,6 +247,9 @@ final class PurchaseOrderWorkflow
             if (! in_array($locked->status, $from, true)) {
                 throw new PurchasesException($refusal, 'bad_state');
             }
+            if ($to === 'cancelled' && $locked->receipts()->whereNull('undone_at')->exists()) {
+                throw new PurchasesException('Some of it has already arrived, so it cannot be cancelled. Close it instead, and say what did not come.', 'has_receipts');
+            }
             $locked->fill(['status' => $to, 'ended_reason' => mb_substr(trim($reason), 0, 255), 'ended_at' => now(), 'ended_by' => $by->id])->save();
         });
     }

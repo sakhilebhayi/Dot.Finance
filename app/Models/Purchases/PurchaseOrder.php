@@ -74,6 +74,18 @@ class PurchaseOrder extends Model implements Approvable
         return $this->hasMany(PurchaseOrderLine::class)->orderBy('line_no');
     }
 
+    /** @return HasMany<PurchaseReceipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(PurchaseReceipt::class)->orderByDesc('received_on')->orderByDesc('id');
+    }
+
+    /** @return HasMany<Bill, $this> */
+    public function bills(): HasMany
+    {
+        return $this->hasMany(Bill::class)->orderByDesc('bill_date')->orderByDesc('id');
+    }
+
     /** @return BelongsTo<Party, $this> */
     public function party(): BelongsTo
     {

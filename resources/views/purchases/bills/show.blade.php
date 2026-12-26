@@ -31,6 +31,13 @@
 </x-fx.panel>
 @endif
 
+@if ($order)
+<x-fx.panel :title="$differences ? 'Different from the order' : 'Agrees with the order'">
+    @if ($differences)<ul class="fx-list">@foreach ($differences as $d)<li>{{ $d }}</li>@endforeach</ul>@else<p>What is billed was ordered, has arrived, and is at the price that was agreed.</p>@endif
+    <x-slot name="foot"><a class="fx-link" href="{{ route('purchases.orders.show', $order) }}">Order {{ $order->number }}</a></x-slot>
+</x-fx.panel>
+@endif
+
 <div class="fx-grid fx-grid--split">
 <div class="fx-stack">
     <x-fx.panel title="Lines" flush>

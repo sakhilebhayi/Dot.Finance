@@ -5,6 +5,7 @@ namespace App\Services\Purchases;
 use App\Models\Accounting\JournalEntry;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Purchases\Bill;
+use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\SupplierProfile;
 use App\Models\Shared\Currency;
 use App\Models\Shared\Party;
@@ -47,7 +48,7 @@ final class BillWorkflow
     /**
      * @param  array<string, mixed>  $data  party_id, kind, bill_date, due_date, currency, fx_rate_e8, tax_inclusive, supplier_reference, document_type,
      *                                      supplier_vat_number, notes, early_payment_discount_bp, early_payment_days, credit_for_bill_id, credit_reason,
-     *                                      client_token, source, recurring_bill_id, recurring_period, lines[]
+     *                                      purchase_order_id (when it is created; kept afterwards), client_token, source, recurring_bill_id, recurring_period, lines[]
      *
      * @throws PurchasesException
      */
@@ -125,6 +126,11 @@ final class BillWorkflow
                 throw new PurchasesException('Say why the supplier issued this credit note (returned goods, a price correction, a discount).', 'credit_reason_required');
             }
 
+            // A bill started from an order stays with that order, and each line may say which line of it is being billed.
+            $order = $this->orderFor($kind, $bill !== null ? $bill->purchase_order_id : ($data['purchase_order_id'] ?? null), $party);
+            $orderLines = $order?->lines->modelKeys() ?? [];
+            $asked = array_values($data['lines'] ?? []);
+
             $attributes = [
                 'kind' => $kind, 'party_id' => $party->id, 'supplier_reference' => $reference !== '' ? $reference : null,
                 'supplier_reference_norm' => DuplicateDetector::normalise($reference), 'bill_date' => $date->toDateString(), 'due_date' => $due->toDateString(),
@@ -139,11 +145,11 @@ final class BillWorkflow
             ];
 
             try {
-                return DB::transaction(function () use ($bill, $context, $by, $attributes, $computed, $data) {
+                return DB::transaction(function () use ($bill, $context, $by, $attributes, $computed, $data, $order, $orderLines, $asked) {
                     if ($bill === null) {
                         $bill = Bill::query()->create($context->ownerAttributes() + $attributes + [
                             'status' => 'draft', 'source' => $data['source'] ?? 'manual', 'recurring_bill_id' => $data['recurring_bill_id'] ?? null,
-                            'recurring_period' => $data['recurring_period'] ?? null, 'client_token' => $data['client_token'] ?? null, 'created_by' => $by->id,
+                            'recurring_period' => $data['recurring_period'] ?? null, 'purchase_order_id' => $order?->id, 'client_token' => $data['client_token'] ?? null, 'created_by' => $by->id,
                         ]);
                     } else {
                         $locked = Bill::query()->whereKey($bill->getKey())->lockForUpdate()->firstOrFail();
@@ -159,7 +165,8 @@ final class BillWorkflow
                     }
 
                     foreach ($computed->lines as $line) {
-                        $bill->lines()->create($context->ownerAttributes() + $line);
+                        $orderLine = (int) ($asked[$line['line_no'] - 1]['purchase_order_line_id'] ?? 0);
+                        $bill->lines()->create($context->ownerAttributes() + $line + ['purchase_order_line_id' => in_array($orderLine, $orderLines, true) ? $orderLine : null]);
                     }
 
                     return $bill->load('lines');
@@ -174,6 +181,22 @@ final class BillWorkflow
                 throw new PurchasesException('That bill was already created.', 'already_created');
             }
         });
+    }
+
+    private function orderFor(string $kind, mixed $id, Party $party): ?PurchaseOrder
+    {
+        if ($kind !== 'bill' || ! $id) {
+            return null;
+        }
+        $order = PurchaseOrder::query()->with('lines')->find((int) $id);
+        if ($order === null || ! $order->wasOrdered()) {
+            throw new PurchasesException('That purchase order is not in this ledger.', 'bad_order');
+        }
+        if ($order->party_id !== $party->id) {
+            throw new PurchasesException('Order '.$order->number.' was placed with '.$order->party?->name.'. A bill from another supplier is entered on its own.', 'bad_order');
+        }
+
+        return $order;
     }
 
     /**

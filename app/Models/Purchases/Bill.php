@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  *
  * Statuses: draft, awaiting_approval, approved (approved but not yet posted: see post_error), open, partially_paid,
  * paid, void. "Paid" only ever comes from live payment allocations that cover what is owed.
+ *
+ * @property int|null $purchase_order_id
  */
 class Bill extends Model implements Allocatable, Approvable
 {
@@ -45,7 +47,7 @@ class Bill extends Model implements Allocatable, Approvable
         'document_type', 'supplier_vat_number', 'vat_review', 'rule_versions', 'rounding_level', 'tax_confidence', 'credit_for_bill_id',
         'credit_reason', 'early_payment_discount_bp', 'early_payment_days', 'posted_entry_id', 'posted_at', 'posted_by', 'void_entry_id',
         'voided_at', 'voided_by', 'void_reason', 'post_error', 'rejection_reason', 'source', 'recurring_bill_id', 'recurring_period',
-        'client_token', 'duplicate_ack', 'created_by', 'submitted_by', 'submitted_at', 'notes', 'version',
+        'purchase_order_id', 'client_token', 'duplicate_ack', 'created_by', 'submitted_by', 'submitted_at', 'notes', 'version',
     ];
 
     protected $casts = [
@@ -73,7 +75,7 @@ class Bill extends Model implements Allocatable, Approvable
 
     public function ledgerReferences(): array
     {
-        return ['party_id' => Party::class, 'credit_for_bill_id' => self::class];
+        return ['party_id' => Party::class, 'credit_for_bill_id' => self::class, 'purchase_order_id' => PurchaseOrder::class];
     }
 
     // ── relations ───────────────────────────────────────────────────────
@@ -81,6 +83,12 @@ class Bill extends Model implements Allocatable, Approvable
     public function party(): BelongsTo
     {
         return $this->belongsTo(Party::class)->withTrashed();
+    }
+
+    /** The order this bill is for, when it was started from one. @return BelongsTo<PurchaseOrder, $this> */
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class);
     }
 
     public function lines(): HasMany

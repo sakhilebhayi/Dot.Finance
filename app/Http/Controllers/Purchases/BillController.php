@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Purchases;
 
 use App\Enums\Capability;
 use App\Models\Purchases\Bill;
+use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\SupplierProfile;
 use App\Models\Shared\Party;
 use App\Services\Controls\ApprovalService;
@@ -14,6 +15,7 @@ use App\Services\Purchases\CategorySuggester;
 use App\Services\Purchases\DuplicateDetector;
 use App\Services\Purchases\DuplicateSuspected;
 use App\Services\Purchases\PurchaseLedger;
+use App\Services\Purchases\PurchaseMatch;
 use App\Services\Purchases\Settlement;
 use App\Services\Shared\Attachments;
 use App\Services\Shared\FxMath;
@@ -65,14 +67,31 @@ class BillController extends PurchasesController
         return view('purchases.bills.index', ['bills' => $bills, 'filters' => $v + ['status' => null, 'party_id' => null, 'q' => null, 'kind' => null], 'suppliers' => $this->suppliers(), 'canCreate' => $this->gate(Capability::EnterBill)]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, PurchaseMatch $match): View
     {
         $this->authorize('create', Bill::class);
+
+        if (PurchaseOrder::enabled() && ($orderId = (int) $request->query('order')) > 0) {
+            return $this->createFromOrder(PurchaseOrder::query()->with('lines')->findOrFail($orderId), $match);
+        }
 
         $partyId = (int) $request->query('party_id');
         $bill = new Bill(['kind' => 'bill', 'bill_date' => now()->toDateString(), 'currency' => app(PurchaseLedger::class)->baseCurrencyOrDefault($this->ledger()), 'party_id' => $partyId ?: null, 'tax_inclusive' => false]);
 
         return view('purchases.bills.form', $this->formData($bill) + ['lines' => []]);
+    }
+
+    /** A bill that starts with what arrived on an order and is not billed yet. Everything on it can still be changed. */
+    private function createFromOrder(PurchaseOrder $order, PurchaseMatch $match): View
+    {
+        $this->authorize('view', $order);
+        abort_unless($order->wasOrdered() && $order->status !== 'cancelled', 404);
+
+        $bill = new Bill(['kind' => 'bill', 'bill_date' => now()->toDateString(), 'currency' => $order->currency, 'party_id' => $order->party_id, 'tax_inclusive' => $order->tax_inclusive, 'purchase_order_id' => $order->id]);
+        $data = $this->formData($bill);
+        $charge = ['gl_account_id' => $data['suggestion']['gl_account_id'] ?? '', 'tax_code' => $data['suggestion']['tax_code'] ?? 'ZA_VAT_STD', 'discount' => '', 'dimension' => ''];
+
+        return view('purchases.bills.form', $data + ['lines' => array_map(fn (array $line) => $line + $charge, $match->billLines($order))]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -111,6 +130,7 @@ class BillController extends PurchasesController
             'open' => $this->status->openCents($bill), 'paid' => $bill->isCreditNote() ? 0 : $this->status->allocatedCents($bill), 'carrying' => $bill->isPosted() && ! $bill->isCreditNote() ? $settlement->carryingBase($bill) : null,
             'allocations' => $bill->isCreditNote() ? collect() : $bill->allocations()->with('payment')->whereNull('released_at')->get(),
             'baseCurrency' => app(PurchaseLedger::class)->baseCurrencyOrDefault($this->ledger()),
+            'order' => PurchaseOrder::enabled() ? $bill->purchaseOrder : null, 'differences' => app(PurchaseMatch::class)->differences($bill),
             'needsApproval' => $bill->status === 'draft' && ApprovalService::requiresApproval('bill', $bill->baseTotalCents(), app(PurchaseLedger::class)->baseCurrency($this->ledger()), $this->ledger()),
         ]);
     }
@@ -121,7 +141,7 @@ class BillController extends PurchasesController
 
         return view('purchases.bills.form', $this->formData($bill->load('lines')) + ['lines' => $bill->lines->map(fn ($l) => [
             'description' => $l->description, 'gl_account_id' => $l->gl_account_id, 'quantity' => $l->quantity(), 'unit_price' => Money::toDecimalString($l->unit_price_cents),
-            'discount' => $l->discount_bp > 0 ? rtrim(rtrim(number_format($l->discount_bp / 100, 2, '.', ''), '0'), '.') : '', 'tax_code' => $l->tax_code, 'dimension' => $l->dimension,
+            'discount' => $l->discount_bp > 0 ? rtrim(rtrim(number_format($l->discount_bp / 100, 2, '.', ''), '0'), '.') : '', 'tax_code' => $l->tax_code, 'dimension' => $l->dimension, 'purchase_order_line_id' => $l->getAttribute('purchase_order_line_id'),
         ])->all()]);
     }
 
@@ -272,6 +292,7 @@ class BillController extends PurchasesController
             'early_payment_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'client_token' => ['nullable', 'string', 'max:60'],
+            'purchase_order_id' => ['nullable', 'integer'],
         ] + $this->lineRules();
 
         $v = $request->validate($rules);
@@ -282,6 +303,9 @@ class BillController extends PurchasesController
             'credit_reason' => $v['credit_reason'] ?? null, 'notes' => $v['notes'] ?? null, 'client_token' => $v['client_token'] ?? null, 'lines' => $this->lineRows($request),
         ];
 
+        if (PurchaseOrder::enabled() && ! empty($v['purchase_order_id'])) {
+            $data['purchase_order_id'] = (int) $v['purchase_order_id'];
+        }
         if (($v['document_type'] ?? null) === null) {
             unset($data['document_type']);
         }
@@ -305,6 +329,10 @@ class BillController extends PurchasesController
 
     private function afterSave(Request $request, Bill $bill, string $message): RedirectResponse
     {
+        if ($request->boolean('submit_now') && app(PurchaseMatch::class)->differences($bill) !== []) {
+            return redirect()->route('purchases.bills.show', $bill)->with('status', 'Saved as a draft. It differs from the order: read the differences below, then submit it from here if it is right.');
+        }
+
         if ($request->boolean('submit_now')) {
             try {
                 $bill = $this->workflow->submit($this->user($request), $bill);
@@ -335,6 +363,7 @@ class BillController extends PurchasesController
         $party = $bill->party_id ? Party::query()->find($bill->party_id) : null;
 
         return [
+            'order' => PurchaseOrder::enabled() && $bill->purchase_order_id ? PurchaseOrder::query()->find($bill->purchase_order_id) : null,
             'bill' => $bill, 'suppliers' => $this->suppliers(), 'accounts' => $this->accounts(), 'taxCodes' => $this->taxCodes($on), 'currencies' => $this->currencies(),
             'baseCurrency' => app(PurchaseLedger::class)->baseCurrencyOrDefault($ledger), 'token' => $bill->exists ? null : Str::uuid()->toString(),
             'suggestion' => $party ? app(CategorySuggester::class)->forSupplier($ledger, $party->id) : null,

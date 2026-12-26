@@ -18,6 +18,9 @@
     @if ($bill->exists) @method('PUT') <input type="hidden" name="version" value="{{ $bill->version }}"> @endif
     @if ($token) <input type="hidden" name="client_token" value="{{ $token }}"> @endif
 
+    @if ($order)<input type="hidden" name="purchase_order_id" value="{{ $order->id }}">
+    <div class="fx-notice" role="note"><x-fx.icon name="info" /><p>This bill is for order <a class="fx-link" href="{{ route('purchases.orders.show', $order) }}">{{ $order->number }}</a>. @unless ($bill->exists)It starts with what is not billed yet. Change it to say what the supplier's invoice says.@endunless</p></div>@endif
+
     <x-fx.panel title="The document">
         <div class="fx-row fx-row--3">
             @if ($credit)
@@ -63,7 +66,7 @@
             <tbody>
             @foreach ($rows as $i => $row)
             <tr>
-                <td data-label="Description"><input class="fx-input" name="lines[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" maxlength="255" aria-label="Line {{ $i + 1 }} description"></td>
+                <td data-label="Description">@if ($order && ! empty($row['purchase_order_line_id']))<input type="hidden" name="lines[{{ $i }}][purchase_order_line_id]" value="{{ $row['purchase_order_line_id'] }}">@endif<input class="fx-input" name="lines[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" maxlength="255" aria-label="Line {{ $i + 1 }} description"></td>
                 <td data-label="Charge to"><select class="fx-select" name="lines[{{ $i }}][gl_account_id]" aria-label="Line {{ $i + 1 }} account">
                     <option value="">Choose</option>
                     @foreach ($accounts as $a)<option value="{{ $a->id }}" @selected((int) ($row['gl_account_id'] ?? 0) === $a->id)>{{ $a->code }} {{ $a->name }}</option>@endforeach

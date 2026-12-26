@@ -8,6 +8,7 @@ use App\Models\Purchases\ExpenseClaim;
 use App\Models\Purchases\ExpenseClaimLine;
 use App\Models\Purchases\PaymentRun;
 use App\Models\Purchases\PurchaseOrder;
+use App\Models\Purchases\PurchaseReceipt;
 use App\Models\Purchases\PurchaseSetting;
 use App\Models\Purchases\RecurringBill;
 use App\Models\Purchases\SupplierProfile;
@@ -57,7 +58,7 @@ class PurchasesServiceProvider extends ServiceProvider
         }
         Gate::policy(PurchaseOrder::class, PurchaseOrderPolicy::class);
 
-        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class, PurchaseOrder::class] as $model) {
+        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class, PurchaseOrder::class, PurchaseReceipt::class] as $model) {
             $model::observe(FinanceAuditObserver::class);
         }
 
