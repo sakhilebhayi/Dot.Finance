@@ -32,7 +32,8 @@
         <x-fx.statement>
             <x-fx.statement-row label="Supplier">@if ($order->party)<a class="fx-link" href="{{ route('purchases.suppliers.show', $order->party_id) }}">{{ $order->party->name }}</a>@else Not chosen @endif</x-fx.statement-row>
             @if ($order->needed_by)<x-fx.statement-row label="Needed by">{{ $order->needed_by->format('j M Y') }}</x-fx.statement-row>@endif
-            @if ($order->ordered_on)<x-fx.statement-row label="Ordered">{{ $order->ordered_on->format('j M Y') }}@if ($order->orderer) by {{ $order->orderer->name }}@endif</x-fx.statement-row>@endif
+            @if ($order->ordered_on)<x-fx.statement-row label="Ordered">{{ $order->ordered_on->format('j M Y') }}</x-fx.statement-row>@endif
+            @if ($order->orderer)<x-fx.statement-row label="Ordered by">{{ $order->orderer->name }}</x-fx.statement-row>@endif
             @if ($order->expected_on)<x-fx.statement-row label="Expected">{{ $order->expected_on->format('j M Y') }}</x-fx.statement-row>@endif
             <x-fx.statement-row :label="'Total '.($order->tax_inclusive ? 'including' : 'excluding').' VAT'" kind="total"><x-fx.money :cents="$order->total_cents" :currency="$order->currency" /></x-fx.statement-row>
             @if ($order->currency !== $baseCurrency)<x-fx.statement-row :label="'In '.$baseCurrency"><x-fx.money :cents="$order->base_total_cents" :currency="$baseCurrency" /></x-fx.statement-row>@endif

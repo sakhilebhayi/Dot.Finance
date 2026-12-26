@@ -15,7 +15,7 @@
         <option value="">Anyone</option>
         <option value="1" @selected($filters['mine'])>Me</option>
     </x-fx.select>
-    <x-fx.field label="Number, supplier or what it is for" for="orders-q" optional><x-dot.filter-search name="q" id="orders-q" label="Number, supplier or what it is for" :value="$filters['q']" maxlength="100" placeholder="Search orders" /></x-fx.field>
+    <x-fx.field label="Number, name or supplier" for="orders-q" optional><x-dot.filter-search name="q" id="orders-q" label="Number, name or supplier" :value="$filters['q']" maxlength="100" placeholder="Search orders" /></x-fx.field>
     <div class="fx-formactions"><x-fx.button icon="search">Filter</x-fx.button></div>
 </form>
 

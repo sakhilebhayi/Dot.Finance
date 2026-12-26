@@ -15,7 +15,8 @@
     @if ($token) <input type="hidden" name="client_token" value="{{ old('client_token', $token) }}"> @endif
 
     <x-fx.panel title="What and why">
-        <div class="fx-row">
+        <div class="fx-form">
+        <div class="fx-row fx-row--2">
             <x-fx.input name="title" id="order-title" label="What is needed" :value="$order->title" maxlength="120" required />
             <x-fx.input name="needed_by" id="order-needed" type="date" label="Needed by" :value="$order->needed_by?->toDateString()" optional />
         </div>
@@ -24,6 +25,7 @@
             <option value="">Not chosen</option>
             @foreach ($suppliers as $s)<option value="{{ $s->id }}" @selected((int) old('party_id', $order->party_id) === $s->id)>{{ $s->name }}</option>@endforeach
         </x-fx.select>
+        </div>
     </x-fx.panel>
 
     <x-fx.panel title="What it should cost" flush>
