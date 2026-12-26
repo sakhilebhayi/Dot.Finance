@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  *   bills, credit notes, recurring bills     enter-bill        edit only while a draft
  *   void a bill                              approve-bill
  *   expense claims                           record-entries    void: approve-expense
+ *   a person's own expense claim             claim-own-expenses: they see, write, submit and take back their own, and never post it
  *   payment runs                             record-payment
  */
 class PurchasePolicy
@@ -33,7 +34,23 @@ class PurchasePolicy
             $record = $record->claim;
         }
 
-        return LedgerAccess::forRow($user, $record)?->canRead() ?? false;
+        return (LedgerAccess::forRow($user, $record)?->canRead() ?? false) || $this->isOwnClaim($user, $record);
+    }
+
+    /** Post an approved record to the books, or one that needs no approval: only someone who records entries. */
+    public function post(User $user, Model $record): bool
+    {
+        return $this->can($user, $record, $this->writeCapability($record));
+    }
+
+    private function isOwnClaim(User $user, Model $record): bool
+    {
+        return $record instanceof ExpenseClaim && $record->claimant_user_id === $user->id && $this->can($user, $record, Capability::ClaimOwnExpenses);
+    }
+
+    private function mayWrite(User $user, Model $record): bool
+    {
+        return $this->can($user, $record, $this->writeCapability($record)) || $this->isOwnClaim($user, $record);
     }
 
     public function viewAny(User $user): bool
@@ -48,7 +65,7 @@ class PurchasePolicy
 
     public function update(User $user, Model $record): bool
     {
-        return $this->can($user, $record, $this->writeCapability($record)) && $this->isDraft($record);
+        return $this->mayWrite($user, $record) && $this->isDraft($record);
     }
 
     public function delete(User $user, Model $record): bool
@@ -59,13 +76,13 @@ class PurchasePolicy
     /** Submit for approval / post. */
     public function submit(User $user, Model $record): bool
     {
-        return $this->can($user, $record, $this->writeCapability($record));
+        return $this->mayWrite($user, $record);
     }
 
     /** Attach a document to it. */
     public function attach(User $user, Model $record): bool
     {
-        return $this->can($user, $record, $this->writeCapability($record));
+        return $this->mayWrite($user, $record);
     }
 
     /** Void a posted record. */

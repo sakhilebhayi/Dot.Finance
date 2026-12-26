@@ -65,5 +65,9 @@ class JetstreamServiceProvider extends ServiceProvider
         Jetstream::role('viewer', 'Viewer', [
             'read',
         ])->description('Reads everything, including reports and the forecast. Cannot change anything.');
+
+        Jetstream::role('member', 'Member', [
+            'read',
+        ])->description('Claims back their own expenses and never sees the books. Every ordinary member in InfoDot lands here; an owner or finance manager can give them a role in Members and roles.');
     }
 }

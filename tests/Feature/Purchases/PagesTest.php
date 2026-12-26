@@ -224,7 +224,7 @@ class PagesTest extends TestCase
             ['get', fn () => route('purchases.bills.edit', $this->draft), ['owner', 'manager', 'accountant', 'bookkeeper']],
             ['get', fn () => route('purchases.suppliers.create'), ['owner', 'manager', 'accountant', 'bookkeeper']],
             ['get', fn () => route('purchases.suppliers.bank.edit', $this->supplier), ['owner', 'manager', 'accountant', 'bookkeeper']],
-            ['get', fn () => route('purchases.claims.create'), ['owner', 'manager', 'accountant', 'bookkeeper']],
+            ['get', fn () => route('purchases.claims.create'), ['owner', 'manager', 'accountant', 'bookkeeper', 'approver', 'viewer']], // their own
             ['get', fn () => route('purchases.payments.create'), ['owner', 'manager', 'accountant', 'bookkeeper']],
             ['get', fn () => route('purchases.runs.create'), ['owner', 'manager', 'accountant', 'bookkeeper']],
             ['get', fn () => route('purchases.recurring.create'), ['owner', 'manager', 'accountant', 'bookkeeper']],

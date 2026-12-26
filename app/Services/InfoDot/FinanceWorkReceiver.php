@@ -4,6 +4,7 @@ namespace App\Services\InfoDot;
 
 use App\Actions\Ecosystem\FollowInfoDotContext;
 use App\Actions\Ecosystem\ProvisionUserFromInfoDot;
+use App\Enums\Capability;
 use App\Exceptions\ClaimRequired;
 use App\Models\InfoDotWork;
 use App\Models\Team;
@@ -69,6 +70,11 @@ class FinanceWorkReceiver implements WorkReceiver
 
         if ($order->assigneeUuid === null) {
             throw new WorkRefused(WorkRefused::ASSIGNEE_NEEDED);
+        }
+
+        // Someone who may only claim their own expenses asks for themselves, never for a colleague.
+        if ($order->assigneeUuid !== $order->requestedBy && $order->kind === 'expense_claim' && ! LedgerAccess::for($requester, $ledger)->can(Capability::RecordEntries)) {
+            throw new WorkRefused(WorkRefused::NOT_ALLOWED);
         }
 
         $assignee = $order->assigneeUuid === $order->requestedBy ? $requester : $this->person($order->assigneeUuid);

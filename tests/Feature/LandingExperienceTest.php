@@ -145,7 +145,6 @@ class LandingExperienceTest extends TestCase
             'admin' => ['Add transaction', route('transactions.create')],
             'editor' => ['Add transaction', route('transactions.create')],
             'viewer' => ['Read the entries', route('transactions.index')],
-            'something-else' => ['Read the entries', route('transactions.index')],
         ];
 
         foreach ($expected as $role => [$label, $href]) {

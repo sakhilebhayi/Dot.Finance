@@ -7,6 +7,7 @@ use App\Models\Purchases\Bill;
 use App\Models\Purchases\ExpenseClaim;
 use App\Models\Sales\SalesDocument;
 use App\Services\InfoDot\FinanceWorkReceiver;
+use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
 use Dot\Connect\Work\WorkUpdates;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,7 @@ class InfoDotWork extends Model
 {
     /** Each kind of record a step can ask for: the document's model, the right it needs here, and where it is made. */
     public const KINDS = [
-        'expense_claim' => ['model' => ExpenseClaim::class, 'capability' => Capability::RecordEntries, 'create' => 'purchases.claims.create', 'show' => 'purchases.claims.show', 'words' => 'an expense claim'],
+        'expense_claim' => ['model' => ExpenseClaim::class, 'capability' => Capability::ClaimOwnExpenses, 'create' => 'purchases.claims.create', 'show' => 'purchases.claims.show', 'words' => 'an expense claim'],
         'invoice' => ['model' => SalesDocument::class, 'capability' => Capability::IssueInvoice, 'create' => 'sales.invoices.create', 'show' => 'sales.documents.show', 'words' => 'a sales invoice'],
         'bill' => ['model' => Bill::class, 'capability' => Capability::EnterBill, 'create' => 'purchases.bills.create', 'show' => 'purchases.bills.show', 'words' => 'a supplier bill'],
     ];
@@ -71,6 +72,18 @@ class InfoDotWork extends Model
         $model = self::KINDS[$this->kind]['model'];
 
         return LedgerContext::run(LedgerContext::company($this->team_id), fn () => $model::query()->whereKey($this->document_id)->first());
+    }
+
+    /**
+     * May this person answer the step here? They need the right to make that kind of document, and someone who may only claim their own
+     * expenses answers only a step given to them.
+     */
+    public function isOpenTo(User $person): bool
+    {
+        $access = LedgerAccess::for($person, LedgerContext::company($this->team_id));
+
+        return ($access?->can(self::KINDS[$this->kind]['capability']) ?? false)
+            && ($this->kind !== 'expense_claim' || $access->can(Capability::RecordEntries) || $this->assignee_id === $person->id);
     }
 
     /** @return BelongsTo<Team, $this> */

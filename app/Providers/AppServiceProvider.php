@@ -116,11 +116,14 @@ class AppServiceProvider extends ServiceProvider
         // per page render for the active ledger. Only the authenticated shell asks for them.
         View::composer('layouts.app', function ($view): void {
             $ledger = LedgerContext::current();
+            $person = auth()->user();
+            // What needs attention and the first steps are about the books, which an ordinary member never sees.
+            $books = $person instanceof User && LedgerAccess::current($person)?->ownClaimsOnly() !== true;
             $view->with([
                 'fxNav' => Navigation::resolved(Route::currentRouteName()),
                 'fxQuick' => Navigation::quickActions(),
-                'fxState' => auth()->check() ? StateLine::for($ledger) : [],
-                'fxStart' => auth()->check() && $ledger ? StartHere::for() : [],
+                'fxState' => $books ? StateLine::for($ledger) : [],
+                'fxStart' => $books && $ledger ? StartHere::for() : [],
             ]);
         });
 

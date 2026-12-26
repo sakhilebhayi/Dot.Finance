@@ -2,6 +2,7 @@
 
 namespace App\Policies\Shared;
 
+use App\Models\Purchases\ExpenseClaimLine;
 use App\Models\Shared\Attachment;
 use App\Models\User;
 use App\Support\Ledger\LedgerAccess;
@@ -20,11 +21,18 @@ class AttachmentPolicy
 
     public function view(User $user, Attachment $attachment): bool
     {
-        if (! (LedgerAccess::forRow($user, $attachment)?->canRead() ?? false)) {
+        $access = LedgerAccess::forRow($user, $attachment);
+
+        if ($access === null) {
             return false;
         }
 
         $owner = $this->owningRecord($attachment);
+
+        // An ordinary member opens only the receipts on their own expense claims.
+        if ($access->ownClaimsOnly()) {
+            return $owner instanceof ExpenseClaimLine && Gate::forUser($user)->allows('view', $owner);
+        }
 
         if ($owner === null) {
             return $attachment->attachable_type === null;

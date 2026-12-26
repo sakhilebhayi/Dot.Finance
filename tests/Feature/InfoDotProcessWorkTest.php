@@ -79,7 +79,7 @@ class InfoDotProcessWorkTest extends TestCase
             'contract' => 1, 'platform' => 'finance',
             'person' => ['uuid' => $uuid, 'status' => 'active', 'name' => $name, 'email' => Str::lower($name).'@example.test', 'email_verified' => true],
             'active_company_uuid' => self::COMPANY,
-            'companies' => [['uuid' => self::COMPANY, 'name' => $this->company->name, 'personal' => false, 'role' => $role, 'infodot_role' => $role === 'editor' ? 'member' : $role,
+            'companies' => [['uuid' => self::COMPANY, 'name' => $this->company->name, 'personal' => false, 'role' => $role, 'infodot_role' => $role === 'editor' ? 'manager' : $role,
                 'access' => ['allowed' => true, 'reason' => null]]],
         ];
     }
@@ -203,11 +203,18 @@ class InfoDotProcessWorkTest extends TestCase
     public function test_someone_without_the_right_here_is_refused_and_told_why(): void
     {
         $this->send(self::VIEWER)->assertStatus(422)->assertJson(['error' => 'refused', 'reason' => 'not_allowed']);
-        $this->send(order: ['assignee' => self::VIEWER])->assertStatus(422)->assertJson(['reason' => 'assignee_not_allowed']);
+        $this->send(order: ['kind' => 'invoice', 'assignee' => self::VIEWER])->assertStatus(422)->assertJson(['reason' => 'assignee_not_allowed']);
         $this->send(order: ['kind' => 'payslip'])->assertStatus(422)->assertJson(['reason' => 'kind_unknown']);
         $this->send(company: '99999999-9999-4999-8999-999999999999')->assertStatus(422)->assertJson(['reason' => 'company_not_here']);
 
         $this->assertSame(0, InfoDotWork::count());
+    }
+
+    public function test_someone_without_a_recording_role_may_be_asked_for_their_own_claim(): void
+    {
+        $this->send(order: ['assignee' => self::VIEWER])->assertCreated();
+
+        $this->inCompany($this->viewer, $this->company)->get(route('purchases.claims.create', ['infodot_work' => $this->work()->uuid]))->assertOk()->assertSee($this->work()->uuid);
     }
 
     public function test_the_link_is_closed_to_anyone_outside_the_business(): void

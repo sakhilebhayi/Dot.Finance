@@ -6,7 +6,7 @@
 @endphp
 <x-app-layout :title="$title">
 <x-fx.page-head :title="$title" sub="One row per receipt, with what you actually paid. The VAT is worked out from the tax code, and claimed only when the receipt is a valid tax invoice." />
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.errors />
 <form method="POST" action="{{ $claim->exists ? route('purchases.claims.update', $claim) : route('purchases.claims.store') }}" class="fx-form">
     @csrf @if ($claim->exists) @method('PUT') <input type="hidden" name="version" value="{{ $claim->version }}"> @endif
