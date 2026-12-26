@@ -74,7 +74,7 @@
         <form method="POST" action="{{ route('purchases.orders.send', $order) }}" class="fx-form">@csrf
             <x-fx.input name="to" id="send-to" type="email" label="Email address" :value="$order->sent_to ?? $order->party?->email" required maxlength="255" />
             <x-fx.textarea name="message" id="send-message" label="Message" rows="3" maxlength="2000" optional hint="The order goes along as a PDF." />
-            <x-fx.button :variant="$order->sent_at ? 'default' : 'primary'" icon="send">{{ $order->sent_at ? 'Send it again' : 'Email the order' }}</x-fx.button>
+            <x-fx.button :variant="$order->sent_at ? 'secondary' : 'primary'" icon="send">{{ $order->sent_at ? 'Send it again' : 'Email the order' }}</x-fx.button>
         </form>
         @endunless
     </x-fx.panel>
