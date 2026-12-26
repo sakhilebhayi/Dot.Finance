@@ -6,6 +6,7 @@ use App\Models\Sales\SalesDocument;
 use App\Models\Shared\Party;
 use App\Services\Sales\Gateways\ManualGateway;
 use App\Services\Shared\FxMath;
+use App\Support\Ledger\LedgerContext;
 use App\Support\Money;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -89,7 +90,25 @@ final class DocumentRenderer
         return $this->toPdf($this->statementHtml($statement, true));
     }
 
-    private function toPdf(string $html): string
+    /**
+     * What a printed page needs to look like it comes from this business, for a document that is not a sales document (a purchase order).
+     *
+     * @return array{business: array<string, mixed>, logo: ?string, brand: string}
+     */
+    public function letterhead(LedgerContext $context): array
+    {
+        $profile = $this->profiles->for($context);
+
+        return ['business' => $this->checklist->supplierArray($profile), 'logo' => $this->profiles->logoDataUri($profile), 'brand' => $this->brand($profile->brand_color)];
+    }
+
+    /** @return array<string, mixed> the other side's details as they are now */
+    public function partyDetails(Party $party): array
+    {
+        return $this->checklist->customerArray($party);
+    }
+
+    public function toPdf(string $html): string
     {
         $options = new Options;
         $options->set('isRemoteEnabled', false);

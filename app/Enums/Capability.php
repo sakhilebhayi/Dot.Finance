@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\Purchases\PurchaseOrder;
+
 /**
  * Everything a person can be allowed to do in a ledger. LedgerAccess::can() is the single
  * place that answers "may this person do X here"; every policy, gate and service asks it.
@@ -29,6 +31,8 @@ enum Capability: string
     case ApproveBill = 'approve-bill';
     case ApproveExpense = 'approve-expense';
     case ClaimOwnExpenses = 'claim-own-expenses';
+    case RequestPurchase = 'request-purchase';
+    case ApprovePurchase = 'approve-purchase';
     case ManageTax = 'manage-tax';
     case PrepareTaxReturn = 'prepare-tax-return';
     case RecordTaxSubmission = 'record-tax-submission';
@@ -63,6 +67,8 @@ enum Capability: string
             self::ApproveBill => 'Approve supplier bills',
             self::ApproveExpense => 'Approve expense claims',
             self::ClaimOwnExpenses => 'Claim back their own expenses',
+            self::RequestPurchase => 'Ask for something to be bought',
+            self::ApprovePurchase => 'Approve purchase requests',
             self::ManageTax => 'Manage tax settings and codes',
             self::PrepareTaxReturn => 'Prepare tax returns',
             self::RecordTaxSubmission => 'Record a tax submission reference',
@@ -78,6 +84,12 @@ enum Capability: string
             self::DestroyStructure => 'Delete accounts, categories and budgets',
             self::AdjustOpeningBalance => 'Adjust opening balances',
         };
+    }
+
+    /** The capabilities to show on a page: everything except what belongs to a feature that is switched off. @return list<self> */
+    public static function shown(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $c) => PurchaseOrder::enabled() || ! in_array($c, [self::RequestPurchase, self::ApprovePurchase], true)));
     }
 
     /** @return list<string> */

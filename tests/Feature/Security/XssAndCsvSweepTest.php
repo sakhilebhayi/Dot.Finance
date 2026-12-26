@@ -53,6 +53,7 @@ class XssAndCsvSweepTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['purchases.orders.enabled' => true]);
         Storage::fake('local');
         $this->seed(TaxModuleRulesSeeder::class);
         $this->seed(TaxHolidaysSeeder::class);

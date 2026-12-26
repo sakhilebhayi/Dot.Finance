@@ -51,6 +51,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Purchase requests and orders
+    |--------------------------------------------------------------------------
+    | Off unless this is turned on: while it is off the pages answer 404, nothing in the menus, search or settings mentions them, and no
+    | approval rule can be written for them. See docs/PURCHASE_ORDERS.md.
+    */
+    'orders' => [
+        'enabled' => (bool) env('FINANCE_PURCHASE_ORDERS_ENABLED', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Payment runs
     |--------------------------------------------------------------------------
     */

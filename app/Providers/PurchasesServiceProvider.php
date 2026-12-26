@@ -2,14 +2,17 @@
 
 namespace App\Providers;
 
+use App\Enums\Capability;
 use App\Models\Purchases\Bill;
 use App\Models\Purchases\ExpenseClaim;
 use App\Models\Purchases\ExpenseClaimLine;
 use App\Models\Purchases\PaymentRun;
+use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseSetting;
 use App\Models\Purchases\RecurringBill;
 use App\Models\Purchases\SupplierProfile;
 use App\Observers\FinanceAuditObserver;
+use App\Policies\Purchases\PurchaseOrderPolicy;
 use App\Policies\Purchases\PurchasePolicy;
 use App\Services\Purchases\ApLedger;
 use App\Services\Purchases\Extraction\ExtractorManager;
@@ -46,13 +49,15 @@ class PurchasesServiceProvider extends ServiceProvider
             'bill' => Bill::class,
             'expense_claim' => ExpenseClaim::class,
             'expense_claim_line' => ExpenseClaimLine::class,
+            'purchase_order' => PurchaseOrder::class,
         ]);
 
         foreach ([Bill::class, ExpenseClaim::class, ExpenseClaimLine::class, PaymentRun::class, RecurringBill::class] as $model) {
             Gate::policy($model, PurchasePolicy::class);
         }
+        Gate::policy(PurchaseOrder::class, PurchaseOrderPolicy::class);
 
-        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class] as $model) {
+        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class, PurchaseOrder::class] as $model) {
             $model::observe(FinanceAuditObserver::class);
         }
 
@@ -66,6 +71,7 @@ class PurchasesServiceProvider extends ServiceProvider
     private function navigation(): void
     {
         $group = 'purchases';
+        Navigation::add($group, ['key' => 'purchase-orders', 'label' => 'Purchase orders', 'icon' => 'shopping-bag', 'routes' => ['purchases.orders.index'], 'switch' => 'purchases.orders.enabled', 'match' => ['purchases.orders.*']]);
         Navigation::add($group, ['key' => 'purchase-payments', 'label' => 'Supplier payments', 'icon' => 'send', 'routes' => ['purchases.payments.index'], 'match' => ['purchases.payments.*', 'purchases.runs.*']]);
         Navigation::add($group, ['key' => 'purchase-receipts', 'label' => 'Receipts inbox', 'icon' => 'inbox', 'routes' => ['purchases.receipts.index'], 'can' => 'record-entries', 'match' => ['purchases.receipts.*']]);
         Navigation::add($group, ['key' => 'purchase-documents', 'label' => 'Needs documents', 'icon' => 'file-up', 'routes' => ['purchases.documents.index'], 'match' => ['purchases.documents.*']]);
@@ -88,6 +94,13 @@ class PurchasesServiceProvider extends ServiceProvider
             $waiting = Bill::query()->where('status', 'awaiting_approval')->count() + ExpenseClaim::query()->where('status', 'awaiting_approval')->count();
             if ($waiting > 0 && ($url = fx_route(['controls.approvals.index', 'approvals.index']))) {
                 $items[] = ['key' => 'purchases-awaiting', 'tone' => 'neutral', 'count' => $waiting, 'text' => $waiting === 1 ? '1 bill or claim is waiting for approval' : "{$waiting} bills and claims are waiting for approval", 'href' => $url];
+            }
+
+            if (PurchaseOrder::enabled() && Gate::allows(Capability::EnterBill->value) && ($url = fx_route(['purchases.orders.index']))) {
+                $toOrder = PurchaseOrder::query()->where('status', 'approved')->count();
+                if ($toOrder > 0) {
+                    $items[] = ['key' => 'purchases-to-order', 'tone' => 'neutral', 'count' => $toOrder, 'text' => $toOrder === 1 ? '1 approved purchase is waiting to be ordered' : "{$toOrder} approved purchases are waiting to be ordered", 'href' => $url.'?status=approved'];
+                }
             }
 
             // the two heavy checks are cached briefly: the state line runs on every page

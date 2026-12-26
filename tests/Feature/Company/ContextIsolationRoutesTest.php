@@ -27,6 +27,8 @@ use App\Models\Purchases\Bill;
 use App\Models\Purchases\ExpenseClaim;
 use App\Models\Purchases\ExpenseClaimLine;
 use App\Models\Purchases\PaymentRun;
+use App\Models\Purchases\PurchaseOrder;
+use App\Models\Purchases\PurchaseOrderLine;
 use App\Models\Purchases\RecurringBill;
 use App\Models\Purchases\SupplierBankDetail;
 use App\Models\RecurringRule;
@@ -91,7 +93,7 @@ class ContextIsolationRoutesTest extends TestCase
         // R-44 bank tables
         'bank_statements', 'bank_statement_lines', 'bank_reconciliations', 'bank_matches', 'bank_reconciliation_events', 'bank_adjustments', 'bank_rules',
         // R-44 purchases tables
-        'payments', 'payment_allocations', 'purchase_settings', 'supplier_profiles', 'supplier_bank_details', 'bills', 'bill_lines', 'expense_claims', 'expense_claim_lines', 'recurring_bills', 'payment_runs', 'payment_run_items',
+        'payments', 'payment_allocations', 'purchase_settings', 'supplier_profiles', 'supplier_bank_details', 'bills', 'bill_lines', 'expense_claims', 'expense_claim_lines', 'purchase_orders', 'purchase_order_lines', 'recurring_bills', 'payment_runs', 'payment_run_items',
         // R-44 reporting and planning
         'report_exports', 'report_presets', 'dimensions', 'plan_budgets', 'plan_budget_lines', 'plan_scenarios',
         // R-44 Sales
@@ -119,6 +121,7 @@ class ContextIsolationRoutesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['purchases.orders.enabled' => true]);
         Storage::fake('local');
 
         $this->me = $this->user();
@@ -191,6 +194,8 @@ class ContextIsolationRoutesTest extends TestCase
         $supplier = Party::factory()->create($owner + ['type' => 'supplier', 'name' => "Sentinel supplier {$label}"]);
         $bill = Bill::create($owner + ['party_id' => $supplier->id, 'bill_date' => '2026-11-01', 'currency' => 'ZAR', 'status' => 'draft', 'kind' => 'bill']);
         $claim = ExpenseClaim::create($owner + ['claimant_user_id' => $ownerUser, 'title' => "Sentinel claim {$label}", 'claim_date' => '2026-11-01', 'currency' => 'ZAR', 'status' => 'draft']);
+        $purchaseOrder = PurchaseOrder::create($owner + ['created_by' => $ownerUser, 'title' => "Sentinel purchase {$label}", 'reason' => 'x', 'party_id' => $supplier->id, 'currency' => 'ZAR', 'total_cents' => 100, 'base_total_cents' => 100]);
+        PurchaseOrderLine::create($owner + ['purchase_order_id' => $purchaseOrder->id, 'line_no' => 1, 'description' => 'x', 'quantity_e4' => 10000, 'unit_price_cents' => 100, 'amount_cents' => 100]);
         $claimLine = ExpenseClaimLine::create($owner + ['expense_claim_id' => $claim->id, 'line_no' => 1, 'spent_on' => '2026-11-01', 'merchant' => 'Sentinel merchant', 'description' => 'x', 'gl_account_id' => $glAccount, 'tax_code' => 'ZA_VAT_ZERO']);
         $run = PaymentRun::create($owner + ['name' => "Sentinel run {$label}", 'due_by' => '2026-11-30', 'paid_on' => '2026-11-30', 'cash_account_id' => $account->id, 'currency' => 'ZAR', 'status' => 'draft', 'idempotency_key' => "sentinel-run-{$label}"]);
         $recurring = RecurringBill::create($owner + ['party_id' => $supplier->id, 'name' => "Sentinel schedule {$label}", 'frequency' => 'monthly', 'start_on' => '2026-11-01', 'next_run_on' => '2026-12-01', 'currency' => 'ZAR', 'template' => []]);
@@ -236,7 +241,7 @@ class ContextIsolationRoutesTest extends TestCase
         $taxDocument = TaxDocument::create($owner + ['category' => 'other', 'title' => "Sentinel document {$label}", 'retention_until' => '2031-01-01', 'retention_basis' => 'Sentinel']);
         $correspondence = TaxCorrespondence::create($owner + ['direction' => 'received', 'channel' => 'letter', 'subject' => "Sentinel letter {$label}", 'occurred_on' => '2026-10-01']);
 
-        return $bank + ['taxDeadline' => $deadline->id, 'taxReturn' => $taxReturn->id, 'returnAdjustment' => $returnAdjustment->id, 'taxPayrollRun' => $payrollRun->id, 'taxAdjustment' => $taxAdjustment->id, 'provisionalPayment' => $provisional->id, 'taxDocument' => $taxDocument->id, 'taxCorrespondence' => $correspondence->id, 'document' => $document, 'application' => $application, 'template' => $template, 'link' => $link, 'shareToken' => 'notatoken', 'planBudget' => $plan->id, 'dimension' => $dimension->id, 'scenario' => $scenario->id, 'reportPreset' => $preset->id, 'reportExport' => $export->id, 'bill' => $bill->id, 'claim' => $claim->id, 'claimLine' => $claimLine->id, 'run' => $run->id, 'recurring' => $recurring->id, 'detail' => $detail->id, 'payment' => $payment->id, 'glAccount' => $glAccount, 'entry' => $journalEntry, 'period' => $period, 'account' => $account->id, 'transaction' => $entry->id, 'category' => $category->id, 'budget' => $budget->id, 'rule' => $rule->id, 'token' => $token, 'second_account' => $other->id, 'party' => $party->id, 'attachment' => $attachment->id, 'message' => $message->id, 'draft' => $draft->id, 'insight' => $insight2->id, 'notification' => $notification->id, 'line' => $line->id];
+        return $bank + ['taxDeadline' => $deadline->id, 'taxReturn' => $taxReturn->id, 'returnAdjustment' => $returnAdjustment->id, 'taxPayrollRun' => $payrollRun->id, 'taxAdjustment' => $taxAdjustment->id, 'provisionalPayment' => $provisional->id, 'taxDocument' => $taxDocument->id, 'taxCorrespondence' => $correspondence->id, 'document' => $document, 'application' => $application, 'template' => $template, 'link' => $link, 'shareToken' => 'notatoken', 'planBudget' => $plan->id, 'dimension' => $dimension->id, 'scenario' => $scenario->id, 'reportPreset' => $preset->id, 'reportExport' => $export->id, 'bill' => $bill->id, 'claim' => $claim->id, 'claimLine' => $claimLine->id, 'purchaseOrder' => $purchaseOrder->id, 'run' => $run->id, 'recurring' => $recurring->id, 'detail' => $detail->id, 'payment' => $payment->id, 'glAccount' => $glAccount, 'entry' => $journalEntry, 'period' => $period, 'account' => $account->id, 'transaction' => $entry->id, 'category' => $category->id, 'budget' => $budget->id, 'rule' => $rule->id, 'token' => $token, 'second_account' => $other->id, 'party' => $party->id, 'attachment' => $attachment->id, 'message' => $message->id, 'draft' => $draft->id, 'insight' => $insight2->id, 'notification' => $notification->id, 'line' => $line->id];
     }
 
     /** @return array<string, int> */
@@ -428,7 +433,7 @@ class ContextIsolationRoutesTest extends TestCase
             'accounting.trial-balance', 'accounting.general-ledger', 'accounting.journals.index', 'accounting.chart.index', 'accounting.periods.index', 'accounting.journals.create',
             'intel.assistant.index', 'intel.attention.index', 'intel.notifications.index', 'intel.notifications.preferences', 'intel.integrations.index', 'intel.integrations.emall.index',
             'bank.statements.index', 'bank.reconciliation.index', 'bank.rules.index', 'bank.import.create',
-            'purchases.index', 'purchases.bills.index', 'purchases.suppliers.index', 'purchases.claims.index', 'purchases.payments.index', 'purchases.runs.index', 'purchases.ap.index', 'purchases.documents.index', 'purchases.recurring.index', 'purchases.receipts.index',
+            'purchases.index', 'purchases.bills.index', 'purchases.suppliers.index', 'purchases.claims.index', 'purchases.orders.index', 'purchases.payments.index', 'purchases.runs.index', 'purchases.ap.index', 'purchases.documents.index', 'purchases.recurring.index', 'purchases.receipts.index',
             'reports.index', 'reports.profit-loss', 'reports.balance-sheet', 'reports.general-ledger', 'reports.budget-vs-actual', 'reports.exports.index', 'planning.budgets.index', 'planning.scenarios.index', 'planning.dimensions.index', 'planning.cash.index', 'planning.afford',
             'sales.invoices.index', 'sales.quotes.index', 'sales.credit-notes.index', 'sales.payments.index', 'sales.customers.index', 'sales.receivables.index', 'sales.recurring.index', 'sales.reminders.index', 'sales.invoices.create'];
 

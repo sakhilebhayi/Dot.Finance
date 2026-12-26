@@ -96,7 +96,7 @@ class AppServiceProvider extends ServiceProvider
         // quietly says "not found". Now both are a plain 404 before any query (QA security D-1418). Tokens (uuid, share) are not here.
         foreach ([
             'account', 'application', 'approval', 'attachment', 'bankMatch', 'bankRule', 'bill', 'budget', 'category', 'claim', 'claimLine', 'detail', 'dimension', 'document', 'draft', 'entry',
-            'glAccount', 'insight', 'limit', 'line', 'link', 'member', 'message', 'notification', 'party', 'payment', 'period', 'planBudget', 'policy', 'provisionalPayment', 'reconciliation',
+            'glAccount', 'insight', 'limit', 'line', 'link', 'member', 'message', 'notification', 'party', 'payment', 'period', 'planBudget', 'policy', 'provisionalPayment', 'purchaseOrder', 'reconciliation',
             'recurring', 'reportExport', 'reportPreset', 'returnAdjustment', 'rule', 'run', 'scenario', 'statement', 'taxAdjustment', 'taxCorrespondence', 'taxDeadline', 'taxDocument',
             'taxPayrollRun', 'taxReturn', 'template', 'transaction',
         ] as $parameter) {

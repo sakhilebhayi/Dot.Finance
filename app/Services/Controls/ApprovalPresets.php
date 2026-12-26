@@ -46,6 +46,10 @@ final class ApprovalPresets
                 'subject' => ApprovalSubject::Budget, 'takes_amount' => false, 'default_cents' => 0, 'steps' => 1,
                 'min_role' => null, 'summary' => 'Every budget is approved by an approver before it takes effect.',
             ],
+            'approver_purchases' => [
+                'subject' => ApprovalSubject::Purchase, 'takes_amount' => true, 'default_cents' => 500_000, 'steps' => 1,
+                'min_role' => null, 'summary' => 'An approver decides purchase requests over an amount before anything is ordered.',
+            ],
         ];
     }
 
@@ -62,6 +66,7 @@ final class ApprovalPresets
             'manager_journals' => 'A finance manager approves every manual journal',
             'manager_period_close' => 'A finance manager approves every period close',
             'approver_budgets' => 'An approver approves every budget',
+            'approver_purchases' => "An approver decides purchase requests{$over}",
             default => 'Approval policy',
         };
     }

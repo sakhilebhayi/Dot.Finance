@@ -120,7 +120,7 @@ enum FinanceRole: string
     /** @return list<Capability> */
     public function capabilities(): array
     {
-        $read = [Capability::ViewFinance, Capability::ClaimOwnExpenses];
+        $read = [Capability::ViewFinance, Capability::ClaimOwnExpenses, Capability::RequestPurchase];
 
         return match ($this) {
             self::Owner, self::FinanceManager => Capability::cases(),
@@ -141,7 +141,7 @@ enum FinanceRole: string
             self::Approver => [
                 ...$read,
                 Capability::ApproveInvoice, Capability::ApprovePayment, Capability::ApproveBill, Capability::ApproveExpense,
-                Capability::ApproveBudget,
+                Capability::ApproveBudget, Capability::ApprovePurchase,
             ],
             self::Viewer => $read,
             self::Member => [Capability::ClaimOwnExpenses],

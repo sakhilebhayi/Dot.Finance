@@ -90,7 +90,7 @@
             </tr>
         </thead>
         <tbody>
-        @foreach (\App\Enums\Capability::cases() as $capability)
+        @foreach (\App\Enums\Capability::shown() as $capability)
             <tr>
                 <th scope="row">{{ $capability->label() }}</th>
                 @foreach ($roles as $role)
