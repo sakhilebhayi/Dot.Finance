@@ -112,7 +112,9 @@ class PurchaseReceivingTest extends TestCase
     public function test_an_order_with_deliveries_is_closed_not_cancelled_and_anothers_delivery_is_not_found_here(): void
     {
         $order = $this->order();
+        $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertSee('Not going ahead?');
         $this->arrive($order, ['4']);
+        $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertDontSee('Not going ahead?');
         $this->as($this->owner)->post(route('purchases.orders.cancel', $order), ['cancel_reason' => 'x'])->assertSessionHasErrors();
         $this->assertSame('ordered', $order->fresh()->status);
 

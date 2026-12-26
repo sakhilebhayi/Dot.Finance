@@ -86,7 +86,7 @@
     </x-fx.panel>
     @endcan @endif
 
-    @if (in_array($order->status, ['approved', 'ordered'])) @can('cancel', $order)
+    @if (in_array($order->status, ['approved', 'ordered']) && $order->receipts->whereNull('undone_at')->isEmpty()) @can('cancel', $order)
     <x-fx.panel title="Not going ahead?">
         <form method="POST" action="{{ route('purchases.orders.cancel', $order) }}" class="fx-form" data-fx-confirm="Cancel this {{ $order->wasOrdered() ? 'order? The supplier is not told: let them know yourself.' : 'request?' }}" data-fx-confirm-label="Cancel it">@csrf<x-fx.input name="cancel_reason" id="cancel-reason" label="Why you are cancelling it" required maxlength="255" /><x-fx.button variant="danger" icon="ban">Cancel the {{ $order->wasOrdered() ? 'order' : 'request' }}</x-fx.button></form>
     </x-fx.panel>
