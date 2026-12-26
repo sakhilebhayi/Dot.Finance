@@ -130,7 +130,8 @@ class PurchaseReceivingTest extends TestCase
         $this->arrive($order, ['4'], $this->member('viewer'))->assertForbidden();
         $this->arrive($order, ['4'], $asker)->assertRedirect(route('purchases.orders.show', $order));
         $this->assertSame([[4, 0], [0, 0]], $this->progress($order));
-        $this->as($asker)->get(route('purchases.orders.show', $order))->assertOk()->assertDontSee('Enter the supplier&#039;s bill', false);
+        $this->as($asker)->get(route('purchases.orders.show', $order))->assertOk()->assertDontSee("Enter the supplier's bill", false);
+        $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertOk()->assertSee("Enter the supplier's bill", false);
     }
 
     public function test_a_bill_starts_with_what_arrived_and_is_not_billed_and_is_saved_against_the_order(): void
