@@ -9,6 +9,7 @@ use App\Models\Purchases\PurchaseOrderLine;
 use App\Models\Purchases\StockItem;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
+use App\Services\InfoDot\InfoDotWorkLinks;
 use App\Services\Purchases\DeliveredEquipment;
 use App\Services\Purchases\PurchaseLedger;
 use App\Services\Purchases\PurchaseMatch;
@@ -71,7 +72,12 @@ class PurchaseOrderController extends PurchasesController
         $this->authorize('create', PurchaseOrder::class);
         $data = $this->validated($request);
 
-        return $this->attempt(fn () => $this->afterSave($request, $this->workflow->saveDraft($this->ledger(), $this->user($request), $data)));
+        return $this->attempt(function () use ($request, $data) {
+            $order = $this->workflow->saveDraft($this->ledger(), $this->user($request), $data);
+            app(InfoDotWorkLinks::class)->attach($request, $order);
+
+            return $this->afterSave($request, $order);
+        });
     }
 
     public function show(Request $request, PurchaseOrder $purchaseOrder, ApprovalService $approvals, PurchaseOrderRenderer $renderer, PurchaseMatch $match): View

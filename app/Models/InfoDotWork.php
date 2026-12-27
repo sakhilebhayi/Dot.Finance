@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Capability;
 use App\Models\Purchases\Bill;
 use App\Models\Purchases\ExpenseClaim;
+use App\Models\Purchases\PurchaseOrder;
 use App\Models\Sales\SalesDocument;
 use App\Services\InfoDot\FinanceWorkReceiver;
 use App\Support\Ledger\LedgerAccess;
@@ -16,8 +17,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * A step of a business process in InfoDot that is done here (work contract 0.4): it asks the person it is given to for an
- * expense claim, a sales invoice or a supplier bill, and the document they save from the step's link is tied to it. Read
- * by the work receiver, the step's link and the three document forms, each of which checks the team itself, so this
+ * expense claim, a sales invoice, a supplier bill or a purchase request, and the document they save from the step's link is tied to it. Read
+ * by the work receiver, the step's link and the document forms, each of which checks the team itself, so this
  * model carries no ledger scope.
  *
  * @property int $id
@@ -41,7 +42,11 @@ class InfoDotWork extends Model
         'expense_claim' => ['model' => ExpenseClaim::class, 'capability' => Capability::ClaimOwnExpenses, 'create' => 'purchases.claims.create', 'show' => 'purchases.claims.show', 'words' => 'an expense claim'],
         'invoice' => ['model' => SalesDocument::class, 'capability' => Capability::IssueInvoice, 'create' => 'sales.invoices.create', 'show' => 'sales.documents.show', 'words' => 'a sales invoice'],
         'bill' => ['model' => Bill::class, 'capability' => Capability::EnterBill, 'create' => 'purchases.bills.create', 'show' => 'purchases.bills.show', 'words' => 'a supplier bill'],
+        'purchase_request' => ['model' => PurchaseOrder::class, 'capability' => Capability::RequestPurchase, 'create' => 'purchases.orders.create', 'show' => 'purchases.orders.show', 'words' => 'a purchase request'],
     ];
+
+    /** Kinds that anyone in the books may make for themselves, and the right that lets someone act on a colleague's step. */
+    public const OWN_ONLY_WITHOUT = ['expense_claim' => Capability::RecordEntries, 'purchase_request' => Capability::EnterBill];
 
     protected $table = 'infodot_work';
 
@@ -61,6 +66,12 @@ class InfoDotWork extends Model
         return null;
     }
 
+    /** Can a step ask for this kind here now? Purchase requests have their own switch. */
+    public static function takes(?string $kind): bool
+    {
+        return $kind !== null && array_key_exists($kind, self::KINDS) && ($kind !== 'purchase_request' || PurchaseOrder::enabled());
+    }
+
     /** The document tied to this step, read inside the business's own ledger, whatever ledger the caller has open. */
     public function document(): ?Model
     {
@@ -76,14 +87,14 @@ class InfoDotWork extends Model
 
     /**
      * May this person answer the step here? They need the right to make that kind of document, and someone who may only claim their own
-     * expenses answers only a step given to them.
+     * expenses, or only ask for things themselves, answers only a step given to them.
      */
     public function isOpenTo(User $person): bool
     {
         $access = LedgerAccess::for($person, LedgerContext::company($this->team_id));
 
         return ($access?->can(self::KINDS[$this->kind]['capability']) ?? false)
-            && ($this->kind !== 'expense_claim' || $access->can(Capability::RecordEntries) || $this->assignee_id === $person->id);
+            && (! isset(self::OWN_ONLY_WITHOUT[$this->kind]) || $access->can(self::OWN_ONLY_WITHOUT[$this->kind]) || $this->assignee_id === $person->id);
     }
 
     /** @return BelongsTo<Team, $this> */

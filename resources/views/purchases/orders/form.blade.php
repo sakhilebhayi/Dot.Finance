@@ -13,6 +13,7 @@
     @csrf
     @if ($order->exists) @method('PUT') <input type="hidden" name="version" value="{{ $order->version }}"> @endif
     @if ($token) <input type="hidden" name="client_token" value="{{ old('client_token', $token) }}"> @endif
+    @unless ($order->exists) @include('infodot._work', ['kind' => 'purchase_request']) @endunless
 
     <x-fx.panel title="What and why">
         <div class="fx-form">

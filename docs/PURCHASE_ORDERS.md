@@ -75,4 +75,6 @@ at every bill sets a rule for bills. Supplier credit notes are not counted again
 
 - **From InfoDot**: a process step asking for a purchase request, as it asks for a bill today. The kind would be `purchase_request`, needing the
   capability `request-purchase`, opened at `purchases.orders.create` and shown at `purchases.orders.show`. The step is finished when the order is
-  `ordered` or `closed`; a cancelled one is not finished. Not accepted yet: InfoDot must not send this kind until this page says so.
+  `ordered` or `closed`; a cancelled one is not finished. Built 2026-12-27, and accepted only while purchase orders are switched on. The step is
+  answered by the person it is given to, or by someone who enters bills; an ordinary member needs the business's own setting too. InfoDot has
+  its own switch, `CONNECT_PURCHASE_REQUEST_STEPS`: turn it on only after purchase orders are on here.
