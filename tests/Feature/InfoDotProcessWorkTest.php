@@ -4,8 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\InfoDotWork;
 use App\Models\Purchases\ExpenseClaim;
+use App\Models\Purchases\PurchaseOrder;
+use App\Models\Purchases\PurchaseSetting;
 use App\Models\User;
+use App\Services\Controls\ApprovalService;
 use App\Services\InfoDot\FinanceWorkReceiver;
+use App\Services\Purchases\PurchaseOrderWorkflow;
 use Dot\Connect\Tests\Support\FakeHub;
 use Dot\Connect\Work\WorkReceipt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -236,5 +240,108 @@ class InfoDotProcessWorkTest extends TestCase
 
         $this->assertSame([$this->source], array_keys($work));
         $this->assertSame('open', $work[$this->source]['status']);
+    }
+
+    /** @return array<string, mixed> one thing to buy, as the request form posts it */
+    private function requestForm(InfoDotWork $work, array $over = []): array
+    {
+        return $over + ['title' => 'Safety gloves', 'reason' => 'The old ones are torn', 'infodot_work' => $work->uuid, 'lines' => [['description' => 'Gloves', 'quantity' => '2', 'unit_price' => '50.00']]];
+    }
+
+    private function standing(InfoDotWork $work): string
+    {
+        return FinanceWorkReceiver::receipt($work->fresh())->status;
+    }
+
+    public function test_a_purchase_request_is_refused_while_purchase_orders_are_off(): void
+    {
+        config(['purchases.orders.enabled' => false]);
+        $this->send(order: ['kind' => 'purchase_request'])->assertStatus(422)->assertJson(['reason' => 'kind_unknown']);
+        $this->assertSame(0, InfoDotWork::count());
+
+        // Switched off after a step was taken: the form's link no longer ties anything.
+        config(['purchases.orders.enabled' => true]);
+        $this->send(order: ['kind' => 'purchase_request'])->assertCreated();
+        config(['purchases.orders.enabled' => false]);
+        $this->inCompany($this->clerk, $this->company)->post(route('purchases.orders.store'), $this->requestForm($this->work()))->assertNotFound();
+        $this->assertNull($this->work()->document_id);
+    }
+
+    public function test_a_purchase_request_answers_the_step_and_ordering_it_finishes_the_step(): void
+    {
+        config(['purchases.orders.enabled' => true]);
+        $this->send(order: ['kind' => 'purchase_request', 'assignee' => self::VIEWER, 'title' => 'Ask for the gloves'])->assertCreated();
+        $work = $this->work();
+        $create = route('purchases.orders.create', ['infodot_work' => $work->uuid]);
+
+        $this->actingAs($this->viewer)->get(route('infodot.work.open', $work->uuid))->assertRedirect($create);
+        $this->inCompany($this->viewer, $this->company)->get($create)->assertOk()->assertSee('For the InfoDot process step "Ask for the gloves"', false)->assertSee($work->uuid);
+        $this->inCompany($this->viewer, $this->company)->post(route('purchases.orders.store'), $this->requestForm($work, ['submit_now' => '1']))->assertSessionHasNoErrors()->assertRedirect();
+
+        $order = PurchaseOrder::query()->withoutGlobalScopes()->sole();
+        $this->assertSame($order->id, $work->fresh()->document_id);
+        $this->assertSame('awaiting_approval', $order->status);
+        $this->assertSame(WorkReceipt::STARTED, $this->standing($work));
+        $this->actingAs($this->viewer)->get(route('infodot.work.open', $work->uuid))->assertRedirect(route('purchases.orders.show', $order));
+
+        $approvals = app(ApprovalService::class);
+        $approvals->approve($this->owner, $approvals->latestFor($order));
+        $this->assertSame('approved', $order->fresh()->status);
+        $this->assertSame(WorkReceipt::STARTED, $this->standing($work));
+
+        $workflow = app(PurchaseOrderWorkflow::class);
+        $workflow->place($this->clerk, $order->fresh(), ['party_id' => $this->supplier->id, 'ordered_on' => now()->toDateString()]);
+        $this->assertSame(WorkReceipt::DONE, $this->standing($work));
+        $workflow->close($this->clerk, $order->fresh(), 'All here');
+        $this->assertSame(WorkReceipt::DONE, $this->standing($work));
+
+        // A second request from the same link does not take the step over.
+        $this->inCompany($this->viewer, $this->company)->post(route('purchases.orders.store'), $this->requestForm($work, ['title' => 'More']))->assertRedirect();
+        $this->assertSame($order->id, $work->fresh()->document_id);
+    }
+
+    public function test_a_cancelled_request_does_not_finish_the_step_and_a_deleted_draft_puts_it_back(): void
+    {
+        config(['purchases.orders.enabled' => true]);
+        $this->send(order: ['kind' => 'purchase_request'])->assertCreated();
+        $work = $this->work();
+        $this->inCompany($this->clerk, $this->company)->post(route('purchases.orders.store'), $this->requestForm($work))->assertRedirect();
+        $draft = PurchaseOrder::query()->withoutGlobalScopes()->sole();
+        $this->inCompany($this->clerk, $this->company)->delete(route('purchases.orders.destroy', $draft))->assertRedirect();
+        $this->assertSame(WorkReceipt::OPEN, $this->standing($work));
+
+        $this->inCompany($this->clerk, $this->company)->post(route('purchases.orders.store'), $this->requestForm($work, ['submit_now' => '1']))->assertRedirect();
+        $order = PurchaseOrder::query()->withoutGlobalScopes()->sole();
+        $this->assertSame('approved', $order->status);
+        app(PurchaseOrderWorkflow::class)->cancel($this->clerk, $order, 'Not needed any more');
+        $this->assertSame(WorkReceipt::CANCELLED, $this->standing($work));
+    }
+
+    public function test_only_the_person_asked_or_whoever_enters_bills_answers_a_purchase_request(): void
+    {
+        config(['purchases.orders.enabled' => true]);
+        $this->send(self::VIEWER, ['kind' => 'purchase_request'])->assertStatus(422)->assertJson(['reason' => 'not_allowed']);
+
+        $this->send(order: ['kind' => 'purchase_request', 'assignee' => self::OWNER])->assertCreated();
+        $work = $this->work();
+        $this->assertFalse($work->isOpenTo($this->viewer));
+        $this->assertTrue($work->isOpenTo($this->clerk));
+        $this->inCompany($this->viewer, $this->company)->post(route('purchases.orders.store'), $this->requestForm($work))->assertRedirect();
+        $this->assertNull($work->fresh()->document_id);
+    }
+
+    public function test_an_ordinary_member_is_asked_only_when_the_business_lets_members_ask(): void
+    {
+        config(['purchases.orders.enabled' => true]);
+        $member = $this->memberOf($this->company, 'member');
+        $uuid = '55555555-5555-4555-8555-555555555555';
+        $member->forceFill(['infodot_user_uuid' => $uuid])->save();
+        $this->says($uuid, 'Mpho', 'member');
+        $this->send(order: ['kind' => 'purchase_request', 'assignee' => $uuid])->assertStatus(422)->assertJson(['reason' => 'assignee_not_allowed']);
+
+        PurchaseSetting::forLedger($this->ctx)->fill($this->ctx->ownerAttributes() + ['members_may_request' => true])->save();
+        $this->send(order: ['kind' => 'purchase_request', 'assignee' => $uuid])->assertCreated();
+        $this->inCompany($member, $this->company)->post(route('purchases.orders.store'), $this->requestForm($this->work()))->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame(WorkReceipt::STARTED, $this->standing($this->work()));
     }
 }
