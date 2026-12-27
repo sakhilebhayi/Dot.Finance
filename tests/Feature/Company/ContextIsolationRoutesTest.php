@@ -342,6 +342,11 @@ class ContextIsolationRoutesTest extends TestCase
             if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\GigEscrowController@'.$route->getActionMethod()) {
                 continue;
             }
+            // Delivered equipment, read by Dot.Assets with a pass InfoDot issued for one person in one company: a reference, not a row id, looked up
+            // in that company's ledger only and refused to anyone who may not see its books (tests/Feature/Purchases/EquipmentToAssetsTest.php).
+            if ($route->getActionName() === 'App\\Http\\Controllers\\Api\\ConnectEquipmentController') {
+                continue;
+            }
             // Central billing: Billing API v1 is reached only by a platform signing with its own key; its parameters are product codes and
             // billing ids, never ledger row ids, and what one platform may see is held by the platform (tests/Feature/Billing).
             if (str_starts_with($route->getActionName(), 'App\\Http\\Controllers\\Api\\Billing\\')) {

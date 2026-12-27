@@ -237,6 +237,7 @@ class StockTest extends TestCase
         $item = $this->item('Bags', '5', ['low_at' => '4']);
         $this->item('Boxes', '1');
         $this->as($this->owner)->get(route('purchases.stock.show', $this->item('Milk', null)))->assertOk()->assertSee('None left');
+        $this->as($this->owner)->get(route('purchases.stock.index'))->assertOk()->assertSee('None left');
         $low = fn () => $this->as($this->owner)->get(route('purchases.stock.index', ['show' => 'low']))->assertOk();
         $low()->assertSee('Nothing is running low.');
         $this->as($this->owner)->post(route('purchases.stock.move', $item), ['kind' => 'used', 'quantity' => '1', 'happened_on' => '2026-11-09']);

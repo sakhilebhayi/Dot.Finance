@@ -14,12 +14,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $team_id
  * @property string|null $goes_to
  * @property int|null $stock_item_id
+ * @property string|null $equipment_uuid the reference Dot.Assets keeps, given once when the line is marked as equipment
  */
 class PurchaseOrderLine extends Model
 {
     use HasLedgerContext;
 
-    protected $fillable = ['user_id', 'team_id', 'purchase_order_id', 'line_no', 'description', 'quantity_e4', 'unit_price_cents', 'amount_cents', 'goes_to', 'stock_item_id'];
+    protected $fillable = ['user_id', 'team_id', 'purchase_order_id', 'line_no', 'description', 'quantity_e4', 'unit_price_cents', 'amount_cents', 'goes_to', 'stock_item_id', 'equipment_uuid'];
 
     protected $casts = ['line_no' => 'integer', 'quantity_e4' => 'integer', 'unit_price_cents' => 'integer', 'amount_cents' => 'integer', 'stock_item_id' => 'integer'];
 

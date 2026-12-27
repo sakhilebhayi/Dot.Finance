@@ -73,6 +73,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Equipment in Dot.Assets
+    |--------------------------------------------------------------------------
+    | Off unless this is turned on. Equipment that arrived on an order is offered to the asset register in Dot.Assets. It also needs purchase
+    | orders, stock and Dot Connect to be on, here and in Dot.Assets.
+    */
+    'assets_link' => [
+        'enabled' => (bool) env('FINANCE_ASSETS_LINK_ENABLED', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Payment runs
     |--------------------------------------------------------------------------
     */
