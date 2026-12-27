@@ -23,3 +23,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# --- Browser storage ---
+# Vite names every built file after its content (app-D7qgVDF9.css): a changed file gets a new name, so a browser can
+# keep the old one for a year. A missing file answers through the front controller and does not get this header.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
