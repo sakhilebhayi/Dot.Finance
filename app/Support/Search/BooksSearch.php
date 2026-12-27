@@ -193,7 +193,7 @@ final class BooksSearch
             return null;
         }
 
-        $rows = PurchaseOrder::query()->with('party:id,name')
+        $rows = PurchaseOrder::query()->visibleTo($user)->with('party:id,name')
             ->where(fn (Builder $w) => $this->contains($w, ['number', 'title'], $like)->orWhereHas('party', fn (Builder $p) => $this->contains($p, ['name'], $like)))
             ->orderByDesc('id')->limit(self::LIMIT)->get();
 

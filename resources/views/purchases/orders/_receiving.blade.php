@@ -38,7 +38,7 @@
 @endif
 
 @php $mayBill = $order->status !== 'cancelled' && auth()->user()->can('create', \App\Models\Purchases\Bill::class); @endphp
-@if ($mayBill || $order->bills->isNotEmpty())
+@if ($mayBill || ($seesBooks && $order->bills->isNotEmpty()))
 <x-fx.panel title="Bills for this order">
     @if ($order->bills->isNotEmpty())<ul class="fx-list">@foreach ($order->bills as $b)<li><a class="fx-link" href="{{ route('purchases.bills.show', $b) }}">{{ $b->displayNumber() }}</a>, {{ $b->bill_date->format('j M Y') }}, <x-fx.money :cents="$b->total_cents" :currency="$b->currency" /></li>@endforeach</ul>
     @else<p>None yet. When the supplier's invoice comes, enter it from here and it is compared with what was ordered and what arrived.</p>@endif

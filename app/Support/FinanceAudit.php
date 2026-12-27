@@ -153,7 +153,7 @@ class FinanceAudit
         ],
         PurchaseSetting::class => [
             'type' => 'purchase_setting',
-            'values' => ['vat_registered', 'missing_document_threshold_cents'],
+            'values' => ['vat_registered', 'missing_document_threshold_cents', 'members_may_request'],
             'text' => [],
         ],
         SupplierProfile::class => [

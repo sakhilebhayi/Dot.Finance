@@ -62,13 +62,14 @@ final class Navigation
         $groups = [];
         $accountingOn = self::accountingOn();
         $ownClaimsOnly = self::ownClaimsOnly();
+        $theirs = $ownClaimsOnly ? ['claims', ...(Gate::allows('request-purchase') ? ['purchase-orders'] : [])] : [];
 
         foreach (self::groupLabels() as $group) {
             $items = [];
 
             foreach (array_merge(self::definitions()[$group['key']] ?? [], self::$added[$group['key']] ?? []) as $item) {
-                // An ordinary member is shown the one place that is theirs, not sixty closed doors (OwnClaimsOnly).
-                if ((isset($item['can']) && ! Gate::allows($item['can'])) || ($ownClaimsOnly && $item['key'] !== 'claims')) {
+                // An ordinary member is shown what is theirs, not sixty closed doors (OwnClaimsOnly).
+                if ((isset($item['can']) && ! Gate::allows($item['can'])) || ($ownClaimsOnly && ! in_array($item['key'], $theirs, true))) {
                     continue;
                 }
 

@@ -6,7 +6,7 @@
 @endphp
 <x-app-layout :title="$title">
 <x-fx.page-head :title="$title" :sub="$ordersThemselves ? 'Say what is needed and what it should cost. If an approval rule covers the amount it goes for approval first.' : 'Say what is needed and what it should cost. Someone who may approve it decides, and then it is ordered.'" />
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.errors />
 
 <form method="POST" action="{{ $order->exists ? route('purchases.orders.update', $order) : route('purchases.orders.store') }}" class="fx-form">
@@ -21,10 +21,10 @@
             <x-fx.input name="needed_by" id="order-needed" type="date" label="Needed by" :value="$order->needed_by?->toDateString()" optional />
         </div>
         <x-fx.textarea name="reason" id="order-reason" label="Why it is needed" :value="$order->reason" rows="3" maxlength="2000" required hint="The person who approves it reads this. The supplier does not." />
-        <x-fx.select name="party_id" id="order-party" label="Supplier" optional hint="Leave it open if you do not know yet: whoever orders it chooses.">
+        @if ($suppliers !== null)<x-fx.select name="party_id" id="order-party" label="Supplier" optional hint="Leave it open if you do not know yet: whoever orders it chooses.">
             <option value="">Not chosen</option>
             @foreach ($suppliers as $s)<option value="{{ $s->id }}" @selected((int) old('party_id', $order->party_id) === $s->id)>{{ $s->name }}</option>@endforeach
-        </x-fx.select>
+        </x-fx.select>@else<p class="fx-hint">If you know where to buy it, say so above. Whoever places the order chooses the supplier.</p>@endif
         </div>
     </x-fx.panel>
 

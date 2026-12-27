@@ -7,6 +7,7 @@ use App\Http\Controllers\Controls\MembersController;
 use App\Http\Controllers\Controls\PoliciesController;
 use App\Http\Controllers\Controls\SpendLimitsController;
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Http\Middleware\PurchaseOrdersOn;
 use App\Http\Middleware\ResolveLedgerContext;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/', ControlsIndexController::class)->name('index');
 
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
+        Route::put('/members/purchase-requests', [MembersController::class, 'purchaseRequests'])->middleware(PurchaseOrdersOn::class)->name('members.purchase-requests');
         Route::put('/members/{member}', [MembersController::class, 'update'])->where('member', '[0-9]{1,18}')->name('members.update');
 
         Route::get('/policies', [PoliciesController::class, 'index'])->name('policies.index');

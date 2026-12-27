@@ -4,13 +4,16 @@ namespace App\Models\Purchases;
 
 use App\Casts\DateOnly;
 use App\Contracts\Approvable;
+use App\Enums\Capability;
 use App\Models\Concerns\HasLedgerContext;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Shared\Party;
 use App\Models\User;
 use App\Services\Purchases\PurchaseLedger;
 use App\Services\Purchases\PurchaseOrderWorkflow;
+use App\Support\Ledger\LedgerAccess;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -102,6 +105,16 @@ class PurchaseOrder extends Model implements Approvable
     public function orderer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ordered_by');
+    }
+
+    /**
+     * The ones $user may open: all of them for someone who reads the books, else only what they asked for (PurchaseOrderPolicy::view).
+     *
+     * @param  Builder<PurchaseOrder>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->when(! LedgerAccess::allows(Capability::ViewFinance, $user), fn (Builder $q) => $q->where('created_by', $user->id));
     }
 
     /** It was placed with a supplier, whatever happened to it afterwards. */
