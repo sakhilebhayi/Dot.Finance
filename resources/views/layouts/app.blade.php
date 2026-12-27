@@ -17,6 +17,7 @@
     $ledgerLabel = $activeLedger?->isCompany() ? $activeLedger->label() : 'Personal';
     $ledgerAccess = Auth::check() ? \App\Support\Ledger\LedgerAccess::current(Auth::user()) : null;
     $canRecord = $ledgerAccess?->canRecordEntries() ?? false;
+    $ownClaimsOnly = $ledgerAccess?->ownClaimsOnly() ?? false;
     // The platform switcher asks InfoDot about the company the entitlement check asks about (a {team} in the address wins when the
     // person belongs to it, otherwise the active ledger). The personal ledger has no company: the switcher shows its personal state.
     $switcherCompany = Auth::check() ? app(\App\Support\Ledger\EntitledCompany::class)->for(request(), Auth::user()) : null;
@@ -57,6 +58,7 @@
             <img class="dh-logo-night" src="{{ asset('images/logo-light.png') }}" alt="Dot.Finance" width="1181" height="886" loading="lazy" decoding="async">
         </x-slot:brand>
         @auth
+        @unless ($ownClaimsOnly)
         <x-slot:search>
             {{-- Search for every page and width (the phone gets dot-ui's sheet). Enter and the arrow still search the transactions (the same GET form,
                  the same parameter); typing also lists matches in the books that are open (App\Support\Search\BooksSearch, via search.suggest).
@@ -78,9 +80,10 @@
                 </x-slot:results>
             </x-dot.search>
         </x-slot:search>
+        @endunless
         <x-slot:tools>
             <x-dot.switcher platform="finance" :company="$switcherCompany?->infodot_team_uuid" :company-name="$switcherCompany?->name" logos="/dot-ui/img/platforms" />
-            @if (fx_route_exists('intel.notifications.index'))
+            @if (! $ownClaimsOnly && fx_route_exists('intel.notifications.index'))
             <x-dot.bell :href="route('intel.notifications.index')" :count="$intelUnread ?? 0" always />
             @endif
         </x-slot:tools>
@@ -98,7 +101,9 @@
             <div class="fx-side__scroll">
                 <x-ledger-switcher />
 
+                @unless ($ownClaimsOnly)
                 <button type="button" class="fx-cmdbtn" data-fx-command-open aria-keyshortcuts="Control+K Meta+K"><x-fx.icon name="search" /><span>Quick actions</span><kbd>Ctrl K</kbd></button>
+                @endunless
 
                 @if (! empty($fxStart))
                 <section class="fx-start" aria-labelledby="fx-start-h">
@@ -138,14 +143,19 @@
 
         <div class="fx-column">
             {{-- What needs the owner, as one slim line under the header at every width (it used to share the header's row). --}}
-            <div class="fx-statebar"><x-fx.state-line :items="$fxState" /></div>
+            @unless ($ownClaimsOnly)<div class="fx-statebar"><x-fx.state-line :items="$fxState" /></div>@endunless
 
             <main id="main" class="fx-main" tabindex="-1">
                 <div @class(['fx-page', 'page-pad' => ! $bare])>
-                    @if ($activeLedger?->isCompany() && $ledgerAccess && ! $ledgerAccess->canRecordEntries())
+                    @if ($ownClaimsOnly)
                     <div class="fx-notice" role="note">
                         <x-fx.icon name="lock" />
-                        <p>You have read-only access to {{ $activeLedger->label() }}: everything here, reports and the forecast included, can be read but not changed. A company owner or admin can change your role in InfoDot.</p>
+                        <p>You see your own expense claims in {{ $activeLedger->label() }}. If your work needs more, the company owner or a finance manager can give you a role in Dot.Finance.</p>
+                    </div>
+                    @elseif ($activeLedger?->isCompany() && $ledgerAccess && ! $ledgerAccess->canRecordEntries())
+                    <div class="fx-notice" role="note">
+                        <x-fx.icon name="lock" />
+                        <p>You have read-only access to {{ $activeLedger->label() }}: everything here, reports and the forecast included, can be read but not changed, except your own expense claims. A company owner or admin can change your role in InfoDot.</p>
                     </div>
                     @endif
                     {{ $slot }}
@@ -156,6 +166,11 @@
 
     {{-- Four places, each 44px or more, always reachable. Everything else is behind the header's menu button (the sidebar). --}}
     <nav class="fx-bar" aria-label="Quick navigation">
+        @if ($ownClaimsOnly)
+        <a href="{{ route('purchases.claims.index') }}" class="fx-bar__item" @if (request()->routeIs('purchases.claims.index')) aria-current="page" @endif><x-fx.icon name="hand-coins" />My claims</a>
+        <a href="{{ route('purchases.claims.create') }}" class="fx-bar__item" @if (request()->routeIs('purchases.claims.create')) aria-current="page" @endif><x-fx.icon name="plus" />New claim</a>
+        <a href="{{ route('profile.show') }}" class="fx-bar__item"><x-fx.icon name="user" />Profile</a>
+        @else
         <a href="{{ route('dashboard') }}" class="fx-bar__item" @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-fx.icon name="layout-dashboard" />Home</a>
         <a href="{{ route('transactions.index') }}" class="fx-bar__item" @if (request()->routeIs('transactions.*')) aria-current="page" @endif><x-fx.icon name="receipt-text" />Activity</a>
         @if ($canRecord)
@@ -164,9 +179,10 @@
         <a href="{{ route('budgets.index') }}" class="fx-bar__item" @if (request()->routeIs('budgets.*')) aria-current="page" @endif><x-fx.icon name="piggy-bank" />Budgets</a>
         @endif
         <a href="{{ route('accounts.index') }}" class="fx-bar__item" @if (request()->routeIs('accounts.*')) aria-current="page" @endif><x-fx.icon name="landmark" />Accounts</a>
+        @endif
     </nav>
 
-    <x-fx.command :nav="$fxNav" :quick="$fxQuick" />
+    @unless ($ownClaimsOnly)<x-fx.command :nav="$fxNav" :quick="$fxQuick" />@endunless
     <x-fx.confirm />
     <x-fx.toasts />
 

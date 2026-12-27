@@ -280,7 +280,10 @@ class PartyTest extends TestCase
             $this->assertSame('By '.$writer->id, $party->fresh()->name);
         }
 
-        foreach ([$viewer, $unknown] as $reader) {
+        $this->inCompany($unknown, $company)->get(route('parties.index'))->assertForbidden();
+        $this->get(route('parties.show', $party))->assertForbidden();
+
+        foreach ([$viewer] as $reader) {
             $this->inCompany($reader, $company)->get(route('parties.index'))->assertOk();
             $this->get(route('parties.show', $party))->assertOk()->assertDontSee('Archive')->assertDontSee('Edit details')->assertDontSee('Upload');
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Purchases;
 
+use App\Enums\Capability;
 use App\Models\Accounting\JournalEntry;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Purchases\ExpenseClaim;
@@ -160,10 +161,13 @@ final class ClaimWorkflow
                 return $claim;
             }
 
-            if (ApprovalService::requiresApproval('expense', $claim->total_cents, $this->ledger->baseCurrency($context), $context) && ! $this->approvals->isApproved($claim)) {
-                DB::transaction(function () use ($by, $claim) {
+            // Someone who does not record entries never posts their own claim: with no approval policy it still waits for an approver.
+            $always = ! $this->recordsEntries($by, $context);
+
+            if (($always || $this->needsApproval($claim, $context)) && ! $this->approvals->isApproved($claim)) {
+                DB::transaction(function () use ($by, $claim, $always) {
                     $claim->forceFill(['status' => 'awaiting_approval'])->save();
-                    $this->approvals->request($by, $claim);
+                    $this->approvals->request($by, $claim, always: $always);
                 });
 
                 return $claim->refresh();
@@ -171,6 +175,16 @@ final class ClaimWorkflow
 
             return $this->post($by, $claim);
         });
+    }
+
+    private function recordsEntries(User $user, LedgerContext $context): bool
+    {
+        return LedgerAccess::for($user, $context)?->can(Capability::RecordEntries) ?? false;
+    }
+
+    private function needsApproval(ExpenseClaim $claim, LedgerContext $context): bool
+    {
+        return ApprovalService::requiresApproval('expense', $claim->total_cents, $this->ledger->baseCurrency($context), $context);
     }
 
     public function approvalDecided(ExpenseClaim $claim, ApprovalRequest $request): void
@@ -210,6 +224,11 @@ final class ClaimWorkflow
             }
             if (! in_array($locked->status, ['draft', 'approved', 'awaiting_approval'], true)) {
                 throw new PurchasesException('This claim is '.$locked->status.' and cannot be posted.', 'bad_state');
+            }
+
+            // Posting is not a way round approval: a claim that is waiting, or whose amount needs approving, is posted by the decision.
+            if ($locked->status === 'awaiting_approval' || ($locked->status === 'draft' && $this->needsApproval($locked, $context) && ! $this->approvals->isApproved($locked))) {
+                throw new PurchasesException('This claim has to be approved before it is posted to the books.', 'needs_approval');
             }
 
             $settings = $this->ledger->requireAccounting($context);

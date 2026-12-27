@@ -21,9 +21,10 @@ use Tests\TestCase;
  * R-44 security sweep, part 1: the authorisation matrix.
  *
  * Every route of the application (found from the route list, so a route added later is covered with no edit here) is
- * called as nine kinds of person against ONE company ledger ("Mine Ltd") whose own ids are filled into the URL:
+ * called as eleven kinds of person against ONE company ledger ("Mine Ltd") whose own ids are filled into the URL:
  *
  *   owner, manager, accountant, bookkeeper, approver, viewer   the six finance roles inside Mine Ltd
+ *   member             an ordinary member: their own expense claims and nothing else
  *   foreign-owner      owns ANOTHER company ledger and sits in it, smuggling Mine Ltd's ids
  *   personal-user      has only a personal ledger, smuggling Mine Ltd's ids
  *   outsider           belongs to nothing but claims Mine Ltd in the session
@@ -95,6 +96,7 @@ class AuthorisationMatrixTest extends TestCase
             'bookkeeper' => $this->memberOf($this->mine, 'editor'),
             'approver' => $this->memberOf($this->mine, 'viewer'),
             'viewer' => $this->memberOf($this->mine, 'viewer'),
+            'member' => $this->memberOf($this->mine, 'member'),
         ];
         foreach (['accountant' => FinanceRole::Accountant, 'approver' => FinanceRole::Approver] as $who => $role) {
             LedgerMemberRole::create(['team_id' => $this->mine->id, 'member_user_id' => $this->people[$who]->id, 'role' => $role->value, 'granted_by' => $this->me->id, 'granted_at' => now()]);
@@ -118,6 +120,7 @@ class AuthorisationMatrixTest extends TestCase
             'bookkeeper' => [$this->people['bookkeeper'], $this->mine],
             'approver' => [$this->people['approver'], $this->mine],
             'viewer' => [$this->people['viewer'], $this->mine],
+            'member' => [$this->people['member'], $this->mine],
             'foreign-owner' => [$this->stranger, $this->theirs],
             'personal-user' => [$this->personalUser, 'personal'],
             'outsider' => [$this->outsider, $this->mine],
@@ -201,9 +204,15 @@ class AuthorisationMatrixTest extends TestCase
                 $problems[] = "MISSING SECURITY HEADERS: {$where}";
             }
 
-            // A foreign caller (or a guest) must never read a sentinel row of Mine Ltd, whichever page they are given.
-            if (in_array($who, ['foreign-owner', 'personal-user', 'outsider', 'guest'], true) && $name !== 'sales.share.show'
-                && preg_match('/Sentinel [a-z ]+ mine\b/', (string) $response->getContent()) === 1) {
+            // A foreign caller (or a guest) must never read a sentinel row of Mine Ltd, whichever page they are given. Nor may an ordinary
+            // member of Mine Ltd: none of these rows is their own claim. Their claim form names the expense categories to charge a receipt to,
+            // so that one name, and nothing else, is allowed there.
+            $body = (string) $response->getContent();
+            if ($who === 'member' && $name === 'purchases.claims.create') {
+                $body = preg_replace('/Sentinel category mine\b/', '', $body);
+            }
+            if (in_array($who, ['foreign-owner', 'personal-user', 'outsider', 'guest', 'member'], true) && $name !== 'sales.share.show'
+                && preg_match('/Sentinel [a-z ]+ mine\b/', $body) === 1) {
                 $problems[] = "LEAK OF MINE LTD ROW: {$where}";
             }
 
@@ -236,11 +245,11 @@ class AuthorisationMatrixTest extends TestCase
                 return;
             }
 
-            if (in_array($who, ['viewer', 'approver'], true) && $changed && ! $this->writeAllowed($name, $who)) {
+            if (in_array($who, ['viewer', 'approver', 'member'], true) && $changed && ! $this->writeAllowed($name, $who)) {
                 $problems[] = "READ-ONLY ROLE CHANGED DATA: {$where}";
             }
 
-            if (in_array($who, ['owner', 'manager', 'accountant', 'bookkeeper', 'approver', 'viewer'], true)) {
+            if (in_array($who, ['owner', 'manager', 'accountant', 'bookkeeper', 'approver', 'viewer', 'member'], true)) {
                 $passed[$this->methodOf($route).' /'.ltrim($route->uri(), '/')][$who] = ! in_array($outcome, ['forbidden', 'not-found', 'unauthenticated', 'method'], true);
             }
         });
@@ -248,13 +257,13 @@ class AuthorisationMatrixTest extends TestCase
         // The gate pass-set of every route (which roles get past the authorisation check) is frozen in a reviewed table.
         $observed = [];
         foreach ($passed as $label => $byRole) {
-            $observed[$label] = collect(['owner' => 'O', 'manager' => 'M', 'accountant' => 'A', 'bookkeeper' => 'B', 'approver' => 'P', 'viewer' => 'V'])
+            $observed[$label] = collect(['owner' => 'O', 'manager' => 'M', 'accountant' => 'A', 'bookkeeper' => 'B', 'approver' => 'P', 'viewer' => 'V', 'member' => 'S'])
                 ->filter(fn ($letter, $role) => $byRole[$role] ?? false)->implode('');
         }
         ksort($observed);
         $goldenFile = __DIR__.'/matrix_golden.php';
         if (getenv('SECURITY_MATRIX_REGEN')) {
-            file_put_contents($goldenFile, "<?php\n\n// Reviewed gate pass-sets: O owner, M finance manager, A accountant, B bookkeeper, P approver, V viewer.\n// Regenerate with SECURITY_MATRIX_REGEN=1 and READ THE DIFF: a letter appearing is a permission being granted.\nreturn ".var_export($observed, true).";\n");
+            file_put_contents($goldenFile, "<?php\n\n// Reviewed gate pass-sets: O owner, M finance manager, A accountant, B bookkeeper, P approver, V viewer, S an ordinary member (own claims).\n// Regenerate with SECURITY_MATRIX_REGEN=1 and READ THE DIFF: a letter appearing is a permission being granted.\nreturn ".var_export($observed, true).";\n");
         }
         $golden = is_file($goldenFile) ? require $goldenFile : [];
         foreach ($observed as $label => $set) {

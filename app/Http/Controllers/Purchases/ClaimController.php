@@ -29,26 +29,28 @@ class ClaimController extends PurchasesController
 
     public function index(Request $request): View
     {
-        $this->authorize('viewAny', ExpenseClaim::class);
+        $all = $this->gate(Capability::ViewFinance);
+        abort_unless($all || $this->gate(Capability::ClaimOwnExpenses), 403);
 
         $status = $request->validate(['status' => ['nullable', Rule::in([...Bill::STATUSES, 'unpaid'])]])['status'] ?? null;
         $claims = ExpenseClaim::query()->with('claimant')
+            ->when(! $all, fn ($q) => $q->where('claimant_user_id', $request->user()->id))
             ->when($status, fn ($q) => $status === 'unpaid' ? $q->whereIn('status', ['open', 'partially_paid']) : $q->where('status', $status))
             ->orderByDesc('claim_date')->orderByDesc('id')->paginate(25)->withQueryString();
 
-        return view('purchases.claims.index', ['claims' => $claims, 'status' => $status, 'canCreate' => $this->gate(Capability::RecordEntries)]);
+        return view('purchases.claims.index', ['claims' => $claims, 'status' => $status, 'canCreate' => $this->gate(Capability::ClaimOwnExpenses), 'ownOnly' => ! $all]);
     }
 
     public function create(): View
     {
-        $this->requireCapability(Capability::RecordEntries);
+        $this->requireCapability(Capability::ClaimOwnExpenses);
 
         return view('purchases.claims.form', $this->formData(new ExpenseClaim(['claim_date' => now()->toDateString(), 'claimant_user_id' => auth()->id()]), []));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $this->requireCapability(Capability::RecordEntries);
+        $this->requireCapability(Capability::ClaimOwnExpenses);
         $data = $this->validated($request);
 
         return $this->attempt(function () use ($request, $data) {
@@ -123,7 +125,7 @@ class ClaimController extends PurchasesController
 
     public function post(Request $request, ExpenseClaim $claim): RedirectResponse
     {
-        $this->authorize('submit', $claim);
+        $this->authorize('post', $claim);
 
         return $this->attempt(function () use ($request, $claim) {
             $done = $this->workflow->post($this->user($request), $claim);
@@ -198,7 +200,7 @@ class ClaimController extends PurchasesController
             ];
         }
 
-        return ['title' => $v['title'], 'claim_date' => $v['claim_date'], 'claimant_user_id' => $v['claimant_user_id'] ?? $request->user()->id, 'notes' => $v['notes'] ?? null, 'client_token' => $v['client_token'] ?? null, 'lines' => $lines];
+        return ['title' => $v['title'], 'claim_date' => $v['claim_date'], 'claimant_user_id' => $this->gate(Capability::RecordEntries) ? ($v['claimant_user_id'] ?? $request->user()->id) : $request->user()->id, 'notes' => $v['notes'] ?? null, 'client_token' => $v['client_token'] ?? null, 'lines' => $lines];
     }
 
     private function afterSave(Request $request, ExpenseClaim $claim, string $message): RedirectResponse
@@ -225,7 +227,8 @@ class ClaimController extends PurchasesController
     private function formData(ExpenseClaim $claim, array $lines): array
     {
         $ledger = $this->ledger();
-        $members = $ledger->isCompany() ? ($ledger->team()?->allUsers() ?? collect()) : collect([auth()->user()]);
+        // Someone who does not record entries claims for themselves only, so the list of colleagues is not theirs to choose from.
+        $members = $ledger->isCompany() && $this->gate(Capability::RecordEntries) ? ($ledger->team()?->allUsers() ?? collect()) : collect([auth()->user()]);
 
         return [
             'claim' => $claim, 'lines' => $lines, 'accounts' => $this->accounts(), 'taxCodes' => $this->taxCodes(), 'members' => $members->unique('id')->values(),

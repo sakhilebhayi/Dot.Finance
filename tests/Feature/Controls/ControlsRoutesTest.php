@@ -299,9 +299,9 @@ class ControlsRoutesTest extends TestCase
         $this->inCompany($owner, $this->acme)->post(route('controls.access-review.store'), ['notes' => 'Quarterly check'])->assertRedirect()->assertSessionHas('status');
         $review = AccessReview::query()->forContext($this->ctx())->firstOrFail();
         $this->assertSame($owner->id, $review->reviewed_by);
-        $this->assertSame(6, $review->member_count);
+        $this->assertSame(7, $review->member_count);
         $this->assertSame('Quarterly check', $review->notes);
-        $this->assertCount(6, $review->snapshot);
+        $this->assertCount(7, $review->snapshot);
         $this->assertSame('accountant', collect($review->snapshot)->firstWhere('user_id', $this->people['accountant']->id)['role']);
 
         $this->inCompany($owner, $this->acme)->get(route('controls.access-review.index'))->assertSee('Last confirmed');
@@ -342,7 +342,7 @@ class ControlsRoutesTest extends TestCase
 
         $csv = $response->getContent();
         $lines = array_values(array_filter(explode("\n", $csv)));
-        $this->assertCount(7, $lines, 'header + 6 people');
+        $this->assertCount(8, $lines, 'header + 7 people');
         $this->assertStringContainsString('Role from InfoDot', $lines[0]);
         $this->assertStringContainsString("'=HYPERLINK", $csv, 'a cell starting with = is made literal');
         $this->assertStringNotContainsString(',"=HYPERLINK', $csv);

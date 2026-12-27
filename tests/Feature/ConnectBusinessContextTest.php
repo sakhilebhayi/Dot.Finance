@@ -57,7 +57,7 @@ class ConnectBusinessContextTest extends TestCase
     private function company(string $uuid, string $name, string $role, bool $allowed = true, bool $personal = false): array
     {
         return [
-            'uuid' => $uuid, 'name' => $name, 'personal' => $personal, 'role' => $role, 'infodot_role' => $role === 'editor' ? 'member' : $role,
+            'uuid' => $uuid, 'name' => $name, 'personal' => $personal, 'role' => $role, 'infodot_role' => $role === 'editor' ? 'manager' : $role,
             'access' => ['allowed' => $allowed, 'reason' => $allowed ? null : 'not_activated'],
         ];
     }
@@ -202,14 +202,14 @@ class ConnectBusinessContextTest extends TestCase
         $this->assertFalse($this->user->fresh()->belongsToTeam($team));
     }
 
-    public function test_a_role_changed_in_infodot_is_followed_and_an_unknown_role_only_reads(): void
+    public function test_a_role_changed_in_infodot_is_followed_and_an_unknown_role_gets_the_least(): void
     {
         $team = $this->memberOf(self::ACME, 'Acme', 'admin');
         $this->infodotSays([$this->company(self::ACME, 'Acme', 'something_new')]);
 
         $this->open()->assertOk();
 
-        $this->assertSame('viewer', $this->role($team));
+        $this->assertSame('member', $this->role($team));
     }
 
     public function test_a_renamed_company_is_renamed_here(): void
@@ -339,15 +339,18 @@ class ConnectBusinessContextTest extends TestCase
         $this->assertNull($person->current_team_id);
     }
 
-    public function test_a_role_change_event_is_applied_at_once_and_an_unknown_role_only_reads(): void
+    public function test_a_role_change_event_is_applied_at_once_and_an_unknown_role_gets_the_least(): void
     {
         $team = $this->memberOf(self::ACME, 'Acme', 'admin');
 
-        $this->deliver('member.role_changed', self::ACME, self::PERSON, ['role' => 'editor', 'infodot_role' => 'member'])->assertOk();
+        $this->deliver('member.role_changed', self::ACME, self::PERSON, ['role' => 'editor', 'infodot_role' => 'manager'])->assertOk();
         $this->assertSame('editor', $this->role($team));
 
+        $this->deliver('member.role_changed', self::ACME, self::PERSON, ['role' => 'editor', 'infodot_role' => 'member'])->assertOk();
+        $this->assertSame('member', $this->role($team));
+
         $this->deliver('member.role_changed', self::ACME, self::PERSON, ['role' => 'something_new'])->assertOk();
-        $this->assertSame('viewer', $this->role($team));
+        $this->assertSame('member', $this->role($team));
     }
 
     public function test_a_closed_company_loses_its_members_and_the_owner_keeps_the_books(): void

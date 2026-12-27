@@ -38,6 +38,7 @@ class EcosystemMembershipController extends Controller
             'team_uuid' => ['required', 'uuid'],
             'email' => ['nullable', 'email'],
             'role' => ['nullable', 'string', 'max:40'],
+            'infodot_role' => ['nullable', 'string', 'max:40'],
         ]);
 
         if ($change->fails()) {

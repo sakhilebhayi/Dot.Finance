@@ -51,7 +51,7 @@ class BankAccessTest extends TestCase
         $this->rule = BankRule::create($this->ctx()->ownerAttributes() + ['name' => 'R', 'pattern' => 'x']);
     }
 
-    public function test_everyone_in_the_ledger_can_read_the_bank_pages(): void
+    public function test_everyone_with_the_books_can_read_the_bank_pages_and_an_ordinary_member_cannot(): void
     {
         $pages = [
             route('bank.statements.index'), route('bank.reconciliation.index'), route('bank.reconciliation.show', $this->draft),
@@ -60,7 +60,7 @@ class BankAccessTest extends TestCase
 
         foreach ($this->people as $role => $person) {
             foreach ($pages as $url) {
-                $this->inCompany($person, $this->acme)->get($url)->assertOk("{$role} should read {$url}");
+                $this->inCompany($person, $this->acme)->get($url)->assertStatus($role === 'member' ? 403 : 200);
             }
         }
     }

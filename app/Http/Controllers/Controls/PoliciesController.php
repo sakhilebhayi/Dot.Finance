@@ -27,7 +27,7 @@ class PoliciesController extends ControlsBaseController
             'policies' => ApprovalPolicy::query()->orderBy('subject_type')->orderBy('id')->get(),
             'presets' => array_filter(ApprovalPresets::all(), fn (array $p) => $p['subject']->enforced()),
             'subjects' => ApprovalSubject::enforcedCases(),
-            'roles' => FinanceRole::cases(),
+            'roles' => array_filter(FinanceRole::cases(), fn (FinanceRole $r) => $r !== FinanceRole::Member), // a member approves and spends nothing
             'currency' => Account::query()->orderBy('id')->value('currency') ?? 'ZAR',
             'canManage' => $this->authorizeAny(Capability::ViewFinance)->can(Capability::ManageApprovals),
         ]);

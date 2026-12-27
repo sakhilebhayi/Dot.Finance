@@ -2,7 +2,9 @@
 
 namespace App\Support\Ui;
 
+use App\Models\User;
 use App\Services\Accounting\GlSync;
+use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Support\Facades\Gate;
 
@@ -59,12 +61,14 @@ final class Navigation
     {
         $groups = [];
         $accountingOn = self::accountingOn();
+        $ownClaimsOnly = self::ownClaimsOnly();
 
         foreach (self::groupLabels() as $group) {
             $items = [];
 
             foreach (array_merge(self::definitions()[$group['key']] ?? [], self::$added[$group['key']] ?? []) as $item) {
-                if (isset($item['can']) && ! Gate::allows($item['can'])) {
+                // An ordinary member is shown the one place that is theirs, not sixty closed doors (OwnClaimsOnly).
+                if ((isset($item['can']) && ! Gate::allows($item['can'])) || ($ownClaimsOnly && $item['key'] !== 'claims')) {
                     continue;
                 }
 
@@ -125,6 +129,13 @@ final class Navigation
     }
 
     /** Whether the active ledger has the double-entry books switched on. A person with no ledger (or a failed lookup) counts as on, so nothing disappears by mistake. */
+    private static function ownClaimsOnly(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && LedgerAccess::current($user)?->ownClaimsOnly() === true;
+    }
+
     private static function accountingOn(): bool
     {
         try {
@@ -154,7 +165,7 @@ final class Navigation
 
         $actions = [];
         foreach ($defs as $def) {
-            if (isset($def['can']) && ! Gate::allows($def['can'])) {
+            if ((isset($def['can']) && ! Gate::allows($def['can'])) || self::ownClaimsOnly()) {
                 continue;
             }
             $url = fx_route($def['routes']);

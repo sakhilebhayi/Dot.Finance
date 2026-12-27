@@ -223,7 +223,7 @@ class InfoDotTeamSyncTest extends TestCase
         $this->assertTrue(LedgerAccess::for($vera, LedgerContext::company($team))->canRead());
     }
 
-    public function test_a_role_infodot_sends_that_this_app_does_not_know_is_a_viewer_never_an_editor(): void
+    public function test_a_role_infodot_sends_that_this_app_does_not_know_gets_the_least_never_an_editor(): void
     {
         $this->signIn('ann@acme.test', [$this->company(self::ACME, 'Acme Ltd', 'owner')], self::ACME);
         $team = Team::where('infodot_team_uuid', self::ACME)->firstOrFail();
@@ -233,12 +233,13 @@ class InfoDotTeamSyncTest extends TestCase
             $person = User::where('email', $email)->firstOrFail();
             $team = $team->fresh();
 
-            $this->assertSame('viewer', $person->teamRole($team)->key, "InfoDot role '{$role}' must map to viewer");
+            $this->assertSame('member', $person->teamRole($team)->key, "InfoDot role '{$role}' must map to member");
+            $this->assertFalse(LedgerAccess::for($person, LedgerContext::company($team))->canRead());
             $this->assertFalse(LedgerAccess::for($person, LedgerContext::company($team))->canRecordEntries());
         }
     }
 
-    public function test_an_infodot_role_with_no_role_key_at_all_is_a_viewer(): void
+    public function test_a_company_with_no_role_key_at_all_gives_the_least(): void
     {
         $this->signIn('ann@acme.test', [$this->company(self::ACME, 'Acme Ltd', 'owner')], self::ACME);
         $company = $this->company(self::ACME, 'Acme Ltd', 'x');
@@ -246,7 +247,7 @@ class InfoDotTeamSyncTest extends TestCase
         $this->signIn('noel@acme.test', [$company], self::ACME);
 
         $team = Team::where('infodot_team_uuid', self::ACME)->firstOrFail();
-        $this->assertSame('viewer', User::where('email', 'noel@acme.test')->firstOrFail()->teamRole($team)->key);
+        $this->assertSame('member', User::where('email', 'noel@acme.test')->firstOrFail()->teamRole($team)->key);
     }
 
     public function test_an_editor_who_becomes_a_viewer_in_infodot_loses_write_access_at_next_sign_in(): void

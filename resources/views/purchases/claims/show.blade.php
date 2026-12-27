@@ -1,8 +1,8 @@
 <x-app-layout :title="$claim->title">
-<x-fx.page-head :title="$claim->title" :sub="'Claim '.$claim->displayNumber().' by '.$claim->claimant?->name">
+<x-fx.page-head :title="$claim->title" :sub="($claim->number ? 'Claim '.$claim->number.' by ' : 'Claimed by ').$claim->claimant?->name">
     <x-slot name="actions">@include('purchases._status', ['status' => $claim->status])@can('update', $claim)<x-fx.button :href="route('purchases.claims.edit', $claim)" icon="pencil">Edit</x-fx.button>@endcan</x-slot>
 </x-fx.page-head>
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.flash />
 <x-fx.errors />
 @if ($claim->status === 'approved' && $claim->post_error)
@@ -27,7 +27,7 @@
             </tr>@endforeach</tbody>
         </x-fx.table>
     </x-fx.panel>
-    @if ($claim->vat_review)<x-fx.panel title="VAT that is not being claimed"><ul class="fx-list">@foreach ($claim->vat_review as $r)<li>Receipt {{ $r['line_no'] }}: {{ $r['message'] }}</li>@endforeach</ul></x-fx.panel>@endif
+    @if ($claim->vat_review && auth()->user()->can('view-finance'))<x-fx.panel title="VAT that is not being claimed"><ul class="fx-list">@foreach ($claim->vat_review as $r)<li>Receipt {{ $r['line_no'] }}: {{ $r['message'] }}</li>@endforeach</ul></x-fx.panel>@endif
     @include('purchases._approval', ['approval' => $approval])
 </div>
 <div class="fx-stack">
@@ -39,14 +39,14 @@
             <x-fx.statement-row label="VAT claimed"><x-fx.money :cents="$claim->claimable_tax_cents" :currency="$claim->currency" /></x-fx.statement-row>
             @if ($claim->isPosted())<x-fx.statement-row label="Still to pay back" kind="subtotal"><x-fx.money :cents="$open" :currency="$claim->currency" /></x-fx.statement-row>@endif
         </x-fx.statement>
-        <x-slot name="foot">@if($claim->posted_entry_id)<a class="fx-link" href="{{ route('accounting.journals.show', $claim->posted_entry_id) }}">Show the journal entry</a>@endif</x-slot>
+        <x-slot name="foot">@if($claim->posted_entry_id && auth()->user()->can('view-finance'))<a class="fx-link" href="{{ route('accounting.journals.show', $claim->posted_entry_id) }}">Show the journal entry</a>@endif</x-slot>
     </x-fx.panel>
     @if ($claim->status === 'draft') @can('submit', $claim)
     <x-fx.panel title="Send it on"><form method="POST" action="{{ route('purchases.claims.submit', $claim) }}">@csrf<x-fx.button variant="primary" icon="send">Submit the claim</x-fx.button></form>
         <x-slot name="foot">@can('delete', $claim)<form method="POST" action="{{ route('purchases.claims.destroy', $claim) }}" data-fx-confirm="Delete this draft claim?" data-fx-confirm-label="Delete">@csrf @method('DELETE')<x-fx.button variant="danger" icon="trash-2">Delete draft</x-fx.button></form>@endcan</x-slot></x-fx.panel>
     @endcan
     @elseif (in_array($claim->status, ['awaiting_approval', 'approved'])) @can('submit', $claim)
-    <x-fx.panel title="Not posted yet"><form method="POST" action="{{ route('purchases.claims.withdraw', $claim) }}">@csrf<x-fx.button>Take back to draft</x-fx.button></form></x-fx.panel>
+    <x-fx.panel :title="$claim->status === 'awaiting_approval' ? 'Waiting for approval' : 'Not posted yet'">@if ($claim->status === 'awaiting_approval')<p>An approver looks at it next. You can take it back to change it.</p>@endif<form method="POST" action="{{ route('purchases.claims.withdraw', $claim) }}">@csrf<x-fx.button>Take back to draft</x-fx.button></form></x-fx.panel>
     @endcan @endif
     @if ($claim->isPosted() && $open > 0 && auth()->user()->can('record-payment'))
     <x-fx.panel title="Pay it back"><x-fx.button :href="route('purchases.payments.create', ['party_id' => $claim->party_id])" variant="primary" icon="send">Pay the claimant</x-fx.button></x-fx.panel>

@@ -100,6 +100,7 @@ class FollowInfoDotContext
                 'name' => (string) ($company['name'] ?? ''),
                 'personal' => (bool) ($company['personal'] ?? false),
                 'role' => (string) ($company['role'] ?? ''),
+                'infodot_role' => is_string($company['infodot_role'] ?? null) ? $company['infodot_role'] : null,
                 'entitled' => ($company['access']['allowed'] ?? false) === true,
                 'access' => is_string($company['access']['reason'] ?? null) ? $company['access']['reason'] : null,
             ];

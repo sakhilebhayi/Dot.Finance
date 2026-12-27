@@ -168,11 +168,12 @@ class BooksSearchTest extends TestCase
         $unknown = $this->memberOf($acme, 'some-role-this-app-does-not-define');
 
         // read-only people read the books: the same groups, and nothing that needs a recording right is offered as a record to change
-        foreach ([$viewer, $unknown] as $person) {
-            $groups = $this->found($this->inCompany($person, $acme)->getJson(route('search.suggest', ['q' => 'Viewword'])));
-            $this->assertArrayHasKey('Transactions', $groups);
-            $this->assertArrayHasKey('Accounts', $groups);
-        }
+        $groups = $this->found($this->inCompany($viewer, $acme)->getJson(route('search.suggest', ['q' => 'Viewword'])));
+        $this->assertArrayHasKey('Transactions', $groups);
+        $this->assertArrayHasKey('Accounts', $groups);
+
+        // a role this app does not define gets the least: their own expense claims, so no search of the books
+        $this->inCompany($unknown, $acme)->getJson(route('search.suggest', ['q' => 'Viewword']))->assertForbidden()->assertDontSee('Viewword');
 
         // pages are filtered by the same gates as the sidebar: a viewer is not offered "Transfers" (record-entries), the owner is
         $viewerPages = $this->found($this->inCompany($viewer, $acme)->getJson(route('search.suggest', ['q' => 'transfers'])))['Pages'] ?? [];

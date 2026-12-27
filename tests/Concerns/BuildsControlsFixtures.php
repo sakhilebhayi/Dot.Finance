@@ -20,6 +20,7 @@ use Tests\Support\ControlsBill;
  *   bookkeeper   InfoDot editor, no grant            -> bookkeeper
  *   approver     InfoDot viewer + local grant        -> approver
  *   viewer       InfoDot viewer, no grant            -> viewer
+ *   member       InfoDot member, no grant            -> own claims only
  */
 trait BuildsControlsFixtures
 {
@@ -61,6 +62,7 @@ trait BuildsControlsFixtures
             'bookkeeper' => $this->memberOf($this->acme, 'editor'),
             'approver' => $this->memberOf($this->acme, 'viewer'),
             'viewer' => $this->memberOf($this->acme, 'viewer'),
+            'member' => $this->memberOf($this->acme, 'member'),
         ];
 
         $this->grant($this->acme, $this->people['accountant'], FinanceRole::Accountant);

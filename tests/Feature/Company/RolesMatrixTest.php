@@ -27,7 +27,7 @@ use Tests\TestCase;
  *                  accounts, categories and budgets; NOT deleting those, NOT opening balances,
  *                  NOT the audit log
  *   viewer         read everything (reports, forecast, reconciliation) and nothing else
- *   unknown role   treated as viewer
+ *   unknown role   the least: their own expense claims, never the books (OwnClaimsOnlyTest)
  */
 class RolesMatrixTest extends TestCase
 {
@@ -45,6 +45,9 @@ class RolesMatrixTest extends TestCase
     private const UNKNOWN = 'mystery-role';
 
     private const ALL = [self::OWNER, self::ADMIN, self::EDITOR, self::VIEWER, self::UNKNOWN];
+
+    /** Who may read the books: not a role this app does not define, which gets its own claims only. */
+    private const READERS = [self::OWNER, self::ADMIN, self::EDITOR, self::VIEWER];
 
     private const MANAGERS = [self::OWNER, self::ADMIN];
 
@@ -97,17 +100,17 @@ class RolesMatrixTest extends TestCase
         $day = now()->toDateString();
 
         return [
-            // reads: every member
+            // reads: everyone with the books (the dashboard sends the rest to their claims)
             'view dashboard' => ['get', fn ($w) => route('dashboard'), fn ($w) => [], self::ALL],
-            'view accounts' => ['get', fn ($w) => route('accounts.index'), fn ($w) => [], self::ALL],
-            'view transactions' => ['get', fn ($w) => route('transactions.index'), fn ($w) => [], self::ALL],
-            'view categories' => ['get', fn ($w) => route('categories.index'), fn ($w) => [], self::ALL],
-            'view budgets' => ['get', fn ($w) => route('budgets.index'), fn ($w) => [], self::ALL],
-            'view recurring' => ['get', fn ($w) => route('recurring.index'), fn ($w) => [], self::ALL],
-            'view cash flow report' => ['get', fn ($w) => route('reports.cash-flow'), fn ($w) => [], self::ALL],
-            'view forecast' => ['get', fn ($w) => route('forecast.index'), fn ($w) => [], self::ALL],
-            'view weekly summaries' => ['get', fn ($w) => route('insights.index'), fn ($w) => [], self::ALL],
-            'view reconciliation' => ['get', fn ($w) => route('reconciliation.index'), fn ($w) => [], self::ALL],
+            'view accounts' => ['get', fn ($w) => route('accounts.index'), fn ($w) => [], self::READERS],
+            'view transactions' => ['get', fn ($w) => route('transactions.index'), fn ($w) => [], self::READERS],
+            'view categories' => ['get', fn ($w) => route('categories.index'), fn ($w) => [], self::READERS],
+            'view budgets' => ['get', fn ($w) => route('budgets.index'), fn ($w) => [], self::READERS],
+            'view recurring' => ['get', fn ($w) => route('recurring.index'), fn ($w) => [], self::READERS],
+            'view cash flow report' => ['get', fn ($w) => route('reports.cash-flow'), fn ($w) => [], self::READERS],
+            'view forecast' => ['get', fn ($w) => route('forecast.index'), fn ($w) => [], self::READERS],
+            'view weekly summaries' => ['get', fn ($w) => route('insights.index'), fn ($w) => [], self::READERS],
+            'view reconciliation' => ['get', fn ($w) => route('reconciliation.index'), fn ($w) => [], self::READERS],
             // the company audit log: owners and admins only
             'view audit log' => ['get', fn ($w) => route('audit.index'), fn ($w) => [], self::MANAGERS],
 
@@ -224,11 +227,11 @@ class RolesMatrixTest extends TestCase
     public function test_the_policies_say_the_same_thing_as_the_routes(): void
     {
         $rows = [
-            'account' => [fn ($w) => $w['account'], ['view' => self::ALL, 'update' => self::WRITERS, 'delete' => self::MANAGERS, 'adjustOpeningBalance' => self::MANAGERS]],
-            'category' => [fn ($w) => $w['category'], ['view' => self::ALL, 'update' => self::WRITERS, 'delete' => self::MANAGERS]],
-            'budget' => [fn ($w) => $w['budget'], ['view' => self::ALL, 'update' => self::WRITERS, 'delete' => self::MANAGERS]],
-            'transaction' => [fn ($w) => $w['entry'], ['view' => self::ALL, 'update' => self::WRITERS, 'delete' => self::WRITERS]],
-            'rule' => [fn ($w) => $w['rule'], ['view' => self::ALL, 'update' => self::WRITERS, 'delete' => self::WRITERS]],
+            'account' => [fn ($w) => $w['account'], ['view' => self::READERS, 'update' => self::WRITERS, 'delete' => self::MANAGERS, 'adjustOpeningBalance' => self::MANAGERS]],
+            'category' => [fn ($w) => $w['category'], ['view' => self::READERS, 'update' => self::WRITERS, 'delete' => self::MANAGERS]],
+            'budget' => [fn ($w) => $w['budget'], ['view' => self::READERS, 'update' => self::WRITERS, 'delete' => self::MANAGERS]],
+            'transaction' => [fn ($w) => $w['entry'], ['view' => self::READERS, 'update' => self::WRITERS, 'delete' => self::WRITERS]],
+            'rule' => [fn ($w) => $w['rule'], ['view' => self::READERS, 'update' => self::WRITERS, 'delete' => self::WRITERS]],
         ];
 
         $w = $this->world();
@@ -373,8 +376,8 @@ class RolesMatrixTest extends TestCase
     {
         $w = $this->world();
 
-        foreach ([self::OWNER => 'Owner', self::ADMIN => 'Admin', self::EDITOR => 'Editor', self::VIEWER => 'Viewer', self::UNKNOWN => 'Viewer'] as $role => $label) {
-            $this->inCompany($w[$role], $w['company'])->get(route('dashboard'))->assertSee("Your role: {$label}", false);
+        foreach ([self::OWNER => 'Owner', self::ADMIN => 'Admin', self::EDITOR => 'Editor', self::VIEWER => 'Viewer', self::UNKNOWN => 'Own claims only'] as $role => $label) {
+            $this->inCompany($w[$role], $w['company'])->followingRedirects()->get(route('dashboard'))->assertSee("Your role: {$label}", false);
         }
     }
 

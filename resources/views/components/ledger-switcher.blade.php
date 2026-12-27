@@ -18,7 +18,7 @@
                 </button>
             @endforeach
             @if ($ledgerActive?->isCompany() && $ledgerRole)
-                <p class="fx-ledger-role">Your role: {{ $ledgerRole->roleLabel() }}@unless ($ledgerRole->canRecordEntries()) (read-only)@endunless</p>
+                <p class="fx-ledger-role">Your role: {{ $ledgerRole->roleLabel() }}@unless ($ledgerRole->canRecordEntries() || $ledgerRole->ownClaimsOnly()) (read-only)@endunless</p>
             @endif
         </form>
     @else
