@@ -2,7 +2,7 @@
 <x-fx.page-head title="Members and roles">
     <x-slot name="sub">
         @if ($activeLedger?->isCompany())
-            InfoDot decides how far each person can go. An ordinary member sees only their own expense claims until you give them a role here, up to accountant. A role set here never goes beyond what InfoDot allows, and you cannot give a role above your own.
+            InfoDot decides how far each person can go. An ordinary member sees only their own expense claims{{ $membersMayRequest ? ' and purchase requests' : '' }} until you give them a role here, up to accountant. A role set here never goes beyond what InfoDot allows, and you cannot give a role above your own.
         @else
             A personal ledger has one member, you, and you are its owner.
         @endif
@@ -44,7 +44,7 @@
                         <span class="fx-quiet">None</span>
                     @endif
                 </span></td>
-                <td data-label="Role in force"><x-fx.pill kind="plain">{{ $target->financeRole()->label() }}</x-fx.pill></td>
+                <td data-label="Role in force"><x-fx.pill kind="plain">{{ $target->ownClaimsOnly() ? $target->roleLabel() : $target->financeRole()->label() }}</x-fx.pill></td>
                 <td data-label="Change">
                     @if ($canChange)
                         <form method="POST" action="{{ route('controls.members.update', $user->id) }}" class="fx-inline">
@@ -71,6 +71,22 @@
     </x-fx.table>
 </x-fx.panel>
 
+@if (\App\Models\Purchases\PurchaseOrder::enabled() && $activeLedger?->isCompany())
+<x-fx.panel title="Purchase requests from ordinary members">
+    @if ($access->can(\App\Enums\Capability::ManageMembers))
+    <form method="POST" action="{{ route('controls.members.purchase-requests') }}" class="fx-form">
+        @csrf
+        @method('PUT')
+        <x-fx.check name="members_may_request" id="members-may-request" :checked="$membersMayRequest" aria-describedby="members-may-request-hint">Ordinary members may ask for something to be bought</x-fx.check>
+        <p class="fx-hint" id="members-may-request-hint">They see only their own requests, never the books or your list of suppliers. Every request waits for someone who may approve it.</p>
+        <div class="fx-formactions"><x-fx.button>Save</x-fx.button></div>
+    </form>
+    @else
+    <p>Ordinary members {{ $membersMayRequest ? 'may' : 'may not' }} ask for something to be bought. The owner or a finance manager decides this.</p>
+    @endif
+</x-fx.panel>
+@endif
+
 <x-fx.panel title="What each role is for">
     <dl class="fx-explain fx-explain--wide">
         @foreach ($roles as $role)
@@ -95,7 +111,7 @@
                 <th scope="row">{{ $capability->label() }}</th>
                 @foreach ($roles as $role)
                 <td class="is-center">
-                    @if ($role->grants($capability))<x-fx.icon name="check" class="fx-yes" /><span class="sr-only">Yes</span>@else<span class="fx-no" aria-hidden="true">&ndash;</span><span class="sr-only">No</span>@endif
+                    @if ($role->grants($capability) || ($membersMayRequest && $role === \App\Enums\FinanceRole::Member && $capability === \App\Enums\Capability::RequestPurchase))<x-fx.icon name="check" class="fx-yes" /><span class="sr-only">Yes</span>@else<span class="fx-no" aria-hidden="true">&ndash;</span><span class="sr-only">No</span>@endif
                 </td>
                 @endforeach
             </tr>

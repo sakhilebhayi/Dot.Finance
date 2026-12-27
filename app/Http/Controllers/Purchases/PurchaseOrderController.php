@@ -36,7 +36,7 @@ class PurchaseOrderController extends PurchasesController
             'status' => ['nullable', Rule::in(array_keys(PurchaseOrder::STATUSES))], 'q' => ['nullable', 'string', 'max:100'], 'mine' => ['nullable', 'boolean'],
         ]) + ['status' => null, 'q' => null, 'mine' => null];
 
-        $orders = PurchaseOrder::query()->with(['party', 'requester:id,name'])
+        $orders = PurchaseOrder::query()->visibleTo($this->user($request))->with(['party', 'requester:id,name'])
             ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
             ->when($filters['mine'], fn ($q) => $q->where('created_by', $request->user()->id))
             ->when(trim((string) $filters['q']) !== '', function ($q) use ($filters) {
@@ -46,7 +46,7 @@ class PurchaseOrderController extends PurchasesController
             })
             ->orderByDesc('id')->paginate(25)->withQueryString();
 
-        return view('purchases.orders.index', ['orders' => $orders, 'filters' => $filters]);
+        return view('purchases.orders.index', ['orders' => $orders, 'filters' => $filters, 'ownOnly' => ! $this->gate(Capability::ViewFinance)]);
     }
 
     /** A new request: empty, or a copy of an earlier one (?from=), which is how something already decided is changed. */
@@ -60,7 +60,7 @@ class PurchaseOrderController extends PurchasesController
         }
         $this->authorize('view', $from);
 
-        return $this->form(new PurchaseOrder($from->only(['title', 'reason', 'party_id', 'currency', 'tax_inclusive'])), $this->rowsOf($from));
+        return $this->form(new PurchaseOrder($from->only(['title', 'reason', 'currency', 'tax_inclusive', ...($this->gate(Capability::ViewFinance) ? ['party_id'] : [])])), $this->rowsOf($from));
     }
 
     public function store(Request $request): RedirectResponse
@@ -97,7 +97,7 @@ class PurchaseOrderController extends PurchasesController
     public function update(Request $request, PurchaseOrder $purchaseOrder): RedirectResponse
     {
         $this->authorize('update', $purchaseOrder);
-        $data = $this->validated($request) + ['expected_version' => $request->integer('version') ?: null];
+        $data = $this->validated($request, $purchaseOrder) + ['expected_version' => $request->integer('version') ?: null];
 
         return $this->attempt(fn () => $this->afterSave($request, $this->workflow->saveDraft($this->ledger(), $this->user($request), $data, $purchaseOrder)));
     }
@@ -244,7 +244,7 @@ class PurchaseOrderController extends PurchasesController
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?PurchaseOrder $order = null): array
     {
         $v = $request->validate([
             'title' => ['required', 'string', 'max:120'], 'reason' => ['required', 'string', 'max:2000'], 'needed_by' => ['nullable', 'date_format:Y-m-d'],
@@ -255,6 +255,11 @@ class PurchaseOrderController extends PurchasesController
             ['lines.*.quantity' => 'quantity', 'lines.*.unit_price' => 'expected price', 'lines.*.description' => 'description', 'fx_rate' => 'exchange rate']);
 
         $lines = array_map(fn (array $row) => ['description' => $row['description'], 'quantity' => $row['quantity'], 'unit_price_cents' => $row['unit_price_cents']], $this->lineRows($request));
+
+        // Someone who does not see the books is not shown the suppliers, so they cannot name one: whoever orders it does.
+        if (! $this->gate(Capability::ViewFinance)) {
+            $v['party_id'] = $order?->party_id;
+        }
 
         return ['tax_inclusive' => $request->boolean('tax_inclusive'), 'fx_rate_e8' => empty($v['fx_rate']) ? null : FxMath::parseRate($v['fx_rate']), 'lines' => $lines] + $v;
     }
@@ -269,7 +274,7 @@ class PurchaseOrderController extends PurchasesController
     private function form(PurchaseOrder $order, array $lines): View
     {
         return view('purchases.orders.form', [
-            'order' => $order, 'lines' => $lines, 'suppliers' => $this->suppliers(), 'currencies' => $this->currencies(), 'baseCurrency' => $this->baseCurrency(),
+            'order' => $order, 'lines' => $lines, 'suppliers' => $this->gate(Capability::ViewFinance) ? $this->suppliers() : null, 'currencies' => $this->currencies(), 'baseCurrency' => $this->baseCurrency(),
             'token' => $order->exists ? null : Str::uuid()->toString(), 'ordersThemselves' => $this->gate(Capability::EnterBill),
         ]);
     }

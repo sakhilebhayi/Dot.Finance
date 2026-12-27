@@ -1,8 +1,8 @@
 <x-app-layout title="Purchase orders">
-<x-fx.page-head title="Purchase orders" sub="What someone has asked to buy, and what has been ordered. Nothing reaches the books until the supplier's bill does.">
+<x-fx.page-head title="Purchase orders" :sub="$ownOnly ? 'What you have asked for, and what became of it.' : 'What someone has asked to buy, and what has been ordered. Nothing reaches the books until the supplier\'s bill does.'">
     <x-slot name="actions">@can('create', \App\Models\Purchases\PurchaseOrder::class)<x-fx.button :href="route('purchases.orders.create')" variant="primary" icon="plus">Ask for something</x-fx.button>@endcan</x-slot>
 </x-fx.page-head>
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.flash />
 <x-fx.errors />
 
@@ -11,10 +11,10 @@
         <option value="">Everything</option>
         @foreach (\App\Models\Purchases\PurchaseOrder::STATUSES as $value => $label)<option value="{{ $value }}" @selected($filters['status'] === $value)>{{ $label }}</option>@endforeach
     </x-fx.select>
-    <x-fx.select name="mine" id="orders-mine" label="Asked for by" optional>
+    @unless ($ownOnly)<x-fx.select name="mine" id="orders-mine" label="Asked for by" optional>
         <option value="">Anyone</option>
         <option value="1" @selected($filters['mine'])>Me</option>
-    </x-fx.select>
+    </x-fx.select>@endunless
     <x-fx.field label="Number, name or supplier" for="orders-q" optional><x-dot.filter-search name="q" id="orders-q" label="Number, name or supplier" :value="$filters['q']" maxlength="100" placeholder="Search orders" /></x-fx.field>
     <div class="fx-formactions"><x-fx.button icon="search">Filter</x-fx.button></div>
 </form>

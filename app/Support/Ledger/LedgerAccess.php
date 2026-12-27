@@ -5,6 +5,7 @@ namespace App\Support\Ledger;
 use App\Enums\Capability;
 use App\Enums\FinanceRole;
 use App\Models\Controls\LedgerMemberRole;
+use App\Models\Purchases\PurchaseSetting;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  *                  and budgets. Cannot delete those, adjust opening balances, or read the
  *                  audit log.
  *   viewer         reads everything (reports, forecast, reconciliation) and changes nothing.
- *   member         their own expense claims and nothing else: no books, reports or totals
+ *   member         their own expense claims, and their own purchase requests where the business
+ *                  allows it (PurchaseSetting), and nothing else: no books, reports or totals
  *                  (OwnClaimsOnly keeps every other page closed). Any role this app does not
  *                  define is a member too.
  *
@@ -93,7 +95,8 @@ final class LedgerAccess
             return self::for($user, $this->context)?->can($capability) ?? false;
         }
 
-        return $this->financeRole->grants($capability);
+        return $this->financeRole->grants($capability)
+            || ($capability === Capability::RequestPurchase && $this->financeRole === FinanceRole::Member && PurchaseSetting::membersMayRequest($this->context));
     }
 
     /** Convenience for code that has no access object: may $user (default: the signed-in person) do it in $context (default: the active ledger)? */
@@ -167,7 +170,7 @@ final class LedgerAccess
         return match (true) {
             $this->personal => 'Owner',
             $this->hasLocalRole => $this->financeRole->label(),
-            $this->ownClaimsOnly() => $this->financeRole->label(),
+            $this->ownClaimsOnly() => $this->can(Capability::RequestPurchase) ? 'Own claims and requests' : $this->financeRole->label(),
             default => ucfirst($this->role),
         };
     }
@@ -178,7 +181,7 @@ final class LedgerAccess
         return $this->can(Capability::ViewFinance);
     }
 
-    /** An ordinary member: their own expense claims are all there is for them here. */
+    /** An ordinary member: their own expense claims, and their own purchase requests where the business allows it, are all there is for them here. */
     public function ownClaimsOnly(): bool
     {
         return ! $this->canRead();

@@ -2,6 +2,7 @@
 
 namespace App\Support\Ledger;
 
+use App\Enums\Capability;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,10 +27,23 @@ final class OwnClaimsOnly
         'privacy.export',        // everything held about them
     ];
 
+    /** Also open while the business lets its members ask for things to be bought. Ordering, sending, closing and the PDF are not theirs. */
+    public const OPEN_FOR_REQUESTS = [
+        'purchases.orders.index', 'purchases.orders.create', 'purchases.orders.store', 'purchases.orders.show', 'purchases.orders.edit',
+        'purchases.orders.update', 'purchases.orders.destroy', 'purchases.orders.submit', 'purchases.orders.withdraw', 'purchases.orders.cancel',
+        'purchases.orders.receive', 'purchases.orders.receipts.undo',
+    ];
+
     /** The answer for a page that is not theirs to open, or null to carry on. */
     public static function refusal(Request $request, User $user): ?Response
     {
-        if ($request->routeIs(...self::OPEN) || LedgerAccess::current($user)?->ownClaimsOnly() !== true) {
+        $access = LedgerAccess::current($user);
+        if ($request->routeIs(...self::OPEN) || $access?->ownClaimsOnly() !== true) {
+            return null;
+        }
+
+        $mayRequest = $access->can(Capability::RequestPurchase);
+        if ($mayRequest && $request->routeIs(...self::OPEN_FOR_REQUESTS)) {
             return null;
         }
 
@@ -38,6 +52,6 @@ final class OwnClaimsOnly
             return redirect()->route('purchases.claims.index');
         }
 
-        abort(403, 'Your role here covers your own expense claims only. The company owner or a finance manager can give you a role in Dot.Finance.');
+        abort(403, 'Your role here covers your own expense claims'.($mayRequest ? ' and purchase requests' : '').' only. The company owner or a finance manager can give you a role in Dot.Finance.');
     }
 }

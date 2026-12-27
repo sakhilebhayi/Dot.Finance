@@ -13,17 +13,21 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The purchases settings of one ledger: whether it is a registered VAT vendor (user-provided; until someone says so
  * no input VAT is claimed) and the amount above which a bill or receipt without a document is listed as missing one.
+ * It also says whether ordinary members may ask for something to be bought (no, until someone who manages members says yes).
+ *
+ * @property bool|null $members_may_request
  */
 class PurchaseSetting extends Model
 {
     use HasLedgerContext;
 
-    protected $fillable = ['user_id', 'team_id', 'vat_registered', 'vat_registered_set_by', 'vat_registered_set_at', 'missing_document_threshold_cents'];
+    protected $fillable = ['user_id', 'team_id', 'vat_registered', 'vat_registered_set_by', 'vat_registered_set_at', 'missing_document_threshold_cents', 'members_may_request'];
 
     protected $casts = [
         'vat_registered' => 'boolean',
         'vat_registered_set_at' => 'datetime',
         'missing_document_threshold_cents' => 'integer',
+        'members_may_request' => 'boolean',
     ];
 
     public function ledgerReferences(): array
@@ -37,6 +41,12 @@ class PurchaseSetting extends Model
         $context ??= LedgerContext::current();
 
         return self::query()->forContext($context)->first() ?? new self($context->ownerAttributes());
+    }
+
+    /** May an ordinary member of this ledger ask for something to be bought? LedgerAccess::can() is what asks. */
+    public static function membersMayRequest(LedgerContext $context): bool
+    {
+        return PurchaseOrder::enabled() && self::query()->forContext($context)->where('members_may_request', true)->exists();
     }
 
     /**

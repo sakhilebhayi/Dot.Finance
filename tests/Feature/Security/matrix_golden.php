@@ -382,6 +382,7 @@ return [
     'PUT /bank/rules/{bankRule}' => 'OMAB',
     'PUT /budgets/{budget}' => 'OMAB',
     'PUT /categories/{category}' => 'OMAB',
+    'PUT /controls/members/purchase-requests' => 'OM',
     'PUT /notifications/preferences' => 'OMABPV',
     'PUT /parties/{party}' => 'OMAB',
     'PUT /planning/budgets/{planBudget}' => 'OMAB',

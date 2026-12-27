@@ -56,7 +56,7 @@ final class AccessReport
                 'baseline' => $access->baselineRole(),
                 'local_role' => $access->hasLocalRole() ? $access->financeRole() : null,
                 'role' => $access->financeRole(),
-                'capability_count' => count(array_filter(Capability::shown(), $access->financeRole()->grants(...))),
+                'capability_count' => count(array_filter(Capability::shown(), fn (Capability $c) => $access->can($c))),
                 'granted_by' => $grant?->grantor?->name,
                 'granted_at' => $grant?->granted_at,
                 'last_session_activity' => isset($sessions[$user->id]) ? Carbon::createFromTimestamp((int) $sessions[$user->id]) : null,

@@ -18,6 +18,7 @@
     $ledgerAccess = Auth::check() ? \App\Support\Ledger\LedgerAccess::current(Auth::user()) : null;
     $canRecord = $ledgerAccess?->canRecordEntries() ?? false;
     $ownClaimsOnly = $ledgerAccess?->ownClaimsOnly() ?? false;
+    $ownRequests = $ownClaimsOnly && $ledgerAccess->can(\App\Enums\Capability::RequestPurchase);
     // The platform switcher asks InfoDot about the company the entitlement check asks about (a {team} in the address wins when the
     // person belongs to it, otherwise the active ledger). The personal ledger has no company: the switcher shows its personal state.
     $switcherCompany = Auth::check() ? app(\App\Support\Ledger\EntitledCompany::class)->for(request(), Auth::user()) : null;
@@ -150,7 +151,7 @@
                     @if ($ownClaimsOnly)
                     <div class="fx-notice" role="note">
                         <x-fx.icon name="lock" />
-                        <p>You see your own expense claims in {{ $activeLedger->label() }}. If your work needs more, the company owner or a finance manager can give you a role in Dot.Finance.</p>
+                        <p>You see your own expense claims{{ $ownRequests ? ' and purchase requests' : '' }} in {{ $activeLedger->label() }}. If your work needs more, the company owner or a finance manager can give you a role in Dot.Finance.</p>
                     </div>
                     @elseif ($activeLedger?->isCompany() && $ledgerAccess && ! $ledgerAccess->canRecordEntries())
                     <div class="fx-notice" role="note">
@@ -169,6 +170,7 @@
         @if ($ownClaimsOnly)
         <a href="{{ route('purchases.claims.index') }}" class="fx-bar__item" @if (request()->routeIs('purchases.claims.index')) aria-current="page" @endif><x-fx.icon name="hand-coins" />My claims</a>
         <a href="{{ route('purchases.claims.create') }}" class="fx-bar__item" @if (request()->routeIs('purchases.claims.create')) aria-current="page" @endif><x-fx.icon name="plus" />New claim</a>
+        @if ($ownRequests)<a href="{{ route('purchases.orders.index') }}" class="fx-bar__item" @if (request()->routeIs('purchases.orders.index')) aria-current="page" @endif><x-fx.icon name="shopping-bag" />My requests</a>@endif
         <a href="{{ route('profile.show') }}" class="fx-bar__item"><x-fx.icon name="user" />Profile</a>
         @else
         <a href="{{ route('dashboard') }}" class="fx-bar__item" @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-fx.icon name="layout-dashboard" />Home</a>

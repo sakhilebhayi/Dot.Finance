@@ -1,11 +1,12 @@
+@php $seesBooks = auth()->user()->can('view-finance'); @endphp
 <x-app-layout :title="$order->title">
 <x-fx.page-head :title="$order->title" :sub="($order->number ? 'Purchase order '.$order->number.', asked for by ' : 'Asked for by ').($order->requester?->name ?? 'a former member')">
     <x-slot name="actions">@include('purchases.orders._status')
         @can('update', $order)<x-fx.button :href="route('purchases.orders.edit', $order)" icon="pencil">Edit</x-fx.button>@endcan
-        @if ($order->wasOrdered())<x-fx.button :href="route('purchases.orders.pdf', $order)" icon="download">Download PDF</x-fx.button>@endif
+        @if ($order->wasOrdered() && $seesBooks)<x-fx.button :href="route('purchases.orders.pdf', $order)" icon="download">Download PDF</x-fx.button>@endif
     </x-slot>
 </x-fx.page-head>
-@include('purchases._nav')
+@can('view-finance') @include('purchases._nav') @endcan
 <x-fx.flash />
 <x-fx.errors />
 @if ($order->status === 'draft' && $order->rejection_reason)<x-fx.panel title="Sent back"><p>{{ $order->rejection_reason }}</p></x-fx.panel>@endif
@@ -15,12 +16,12 @@
 <div class="fx-stack">
     <x-fx.panel title="What is being bought" flush>
         <x-fx.table caption="Lines of this {{ $order->wasOrdered() ? 'order' : 'request' }}">
-            <thead><tr><th scope="col">Description</th><th scope="col" class="is-num">How many</th>@if ($order->wasOrdered())<th scope="col" class="is-num">Arrived</th><th scope="col" class="is-num">Billed</th>@endif<th scope="col" class="is-num">Price for one</th><th scope="col" class="is-num">Amount</th></tr></thead>
+            <thead><tr><th scope="col">Description</th><th scope="col" class="is-num">How many</th>@if ($order->wasOrdered())<th scope="col" class="is-num">Arrived</th>@if ($seesBooks)<th scope="col" class="is-num">Billed</th>@endif@endif<th scope="col" class="is-num">Price for one</th><th scope="col" class="is-num">Amount</th></tr></thead>
             <tbody>@foreach ($order->lines as $l)<tr>
                 <td data-label="Description" class="is-lead"><span class="fx-cell-main">{{ $l->description }}</span></td>
                 <td data-label="How many" class="is-num"><span class="fx-figure">{{ $l->quantity() }}</span></td>
                 @if ($order->wasOrdered())<td data-label="Arrived" class="is-num"><span class="fx-figure">{{ \App\Models\Purchases\BillLine::formatQuantity($progress[$l->id]['received']) }}</span></td>
-                <td data-label="Billed" class="is-num"><span class="fx-figure">{{ \App\Models\Purchases\BillLine::formatQuantity($progress[$l->id]['billed']) }}</span></td>@endif
+                @if ($seesBooks)<td data-label="Billed" class="is-num"><span class="fx-figure">{{ \App\Models\Purchases\BillLine::formatQuantity($progress[$l->id]['billed']) }}</span></td>@endif @endif
                 <td data-label="Price for one" class="is-num"><x-fx.money :cents="$l->unit_price_cents" :currency="$order->currency" /></td>
                 <td data-label="Amount" class="is-num"><x-fx.money :cents="$l->amount_cents" :currency="$order->currency" /></td>
             </tr>@endforeach</tbody>
@@ -33,7 +34,7 @@
 <div class="fx-stack">
     <x-fx.panel title="Details">
         <x-fx.statement>
-            <x-fx.statement-row label="Supplier">@if ($order->party)<a class="fx-link" href="{{ route('purchases.suppliers.show', $order->party_id) }}">{{ $order->party->name }}</a>@else Not chosen @endif</x-fx.statement-row>
+            <x-fx.statement-row label="Supplier">@if ($order->party && $seesBooks)<a class="fx-link" href="{{ route('purchases.suppliers.show', $order->party_id) }}">{{ $order->party->name }}</a>@elseif ($order->party){{ $order->party->name }} @else Not chosen @endif</x-fx.statement-row>
             @if ($order->needed_by)<x-fx.statement-row label="Needed by">{{ $order->needed_by->format('j M Y') }}</x-fx.statement-row>@endif
             @if ($order->ordered_on)<x-fx.statement-row label="Ordered">{{ $order->ordered_on->format('j M Y') }}</x-fx.statement-row>@endif
             @if ($order->orderer)<x-fx.statement-row label="Ordered by">{{ $order->orderer->name }}</x-fx.statement-row>@endif

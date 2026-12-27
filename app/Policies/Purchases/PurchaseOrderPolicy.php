@@ -10,7 +10,7 @@ use App\Support\Ledger\LedgerAccess;
 /**
  * Who may do what with a purchase request or order, always asked against the record's own ledger.
  *
- *   read                                 anyone who may read the books
+ *   read                                 anyone who may read the books; an ordinary member the business lets ask (PurchaseSetting), their own
  *   ask for something, change a draft    request-purchase, their own; or enter-bill, anyone's
  *   take back a waiting request          the person who sent it, or whoever manages approvals (the approvals engine says the same)
  *   order, send, close                   enter-bill
@@ -23,12 +23,14 @@ class PurchaseOrderPolicy
 {
     public function viewAny(User $user): bool
     {
-        return LedgerAccess::current($user)?->canRead() ?? false;
+        $access = LedgerAccess::current($user);
+
+        return $access !== null && ($access->canRead() || $access->can(Capability::RequestPurchase));
     }
 
     public function view(User $user, PurchaseOrder $order): bool
     {
-        return LedgerAccess::forRow($user, $order)?->canRead() ?? false;
+        return $this->can($user, $order, Capability::ViewFinance) || $this->isOwn($user, $order);
     }
 
     public function create(User $user): bool

@@ -30,12 +30,20 @@ Rules the code keeps:
 
 | | Owner, finance manager | Accountant, bookkeeper | Approver | Viewer | Ordinary member |
 | --- | --- | --- | --- | --- | --- |
-| Ask for something | yes | yes | yes | yes | no |
+| Ask for something | yes | yes | yes | yes | if the business allows it |
 | Approve | yes | no | yes | no | no |
 | Order, send, close | yes | yes | no | no | no |
-| Record what arrived | yes | yes | their own requests | their own requests | no |
+| Record what arrived | yes | yes | their own requests | their own requests | their own requests, if allowed |
 
-An ordinary member of the business sees only their own expense claims in Dot.Finance, and that is unchanged here.
+An ordinary member of the business sees only their own expense claims in Dot.Finance. A business can also let them ask for something to be
+bought: **Controls, Members and roles, Purchase requests from ordinary members**, off until the owner or a finance manager ticks it
+(`purchase_settings.members_may_request`; the change is in the audit log). Then a member:
+
+- writes, sends, takes back and cancels their own requests, and says what arrived; every request waits for an approver;
+- sees nobody else's request, and no suppliers list, bills or order PDF. They cannot name a supplier: whoever places the order chooses one;
+- can still do nothing else in the ledger (`OwnClaimsOnly::OPEN_FOR_REQUESTS` is the list of pages this opens).
+
+Turning it off closes those pages again. What was already asked for stays on record and can still be approved and ordered by the others.
 
 ## Receiving
 
