@@ -78,7 +78,7 @@
         @csrf
         @method('PUT')
         <x-fx.check name="members_may_request" id="members-may-request" :checked="$membersMayRequest" aria-describedby="members-may-request-hint">Ordinary members may ask for something to be bought</x-fx.check>
-        <p class="fx-hint" id="members-may-request-hint">They see only their own requests, never the books or your suppliers. Every request waits for someone who may approve it.</p>
+        <p class="fx-hint" id="members-may-request-hint">They see only their own requests, never the books or your list of suppliers. Every request waits for someone who may approve it.</p>
         <div class="fx-formactions"><x-fx.button>Save</x-fx.button></div>
     </form>
     @else
