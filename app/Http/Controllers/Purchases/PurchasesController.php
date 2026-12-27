@@ -116,6 +116,7 @@ abstract class PurchasesController extends Controller
                 'description' => $desc, 'gl_account_id' => (int) ($row['gl_account_id'] ?? 0), 'quantity' => trim((string) ($row['quantity'] ?? '1')) ?: '1',
                 'unit_price_cents' => $price === '' ? 0 : Money::parse($price), 'discount_bp' => $this->percentToBp($row['discount'] ?? null),
                 'tax_code' => (string) ($row['tax_code'] ?? ''), 'dimension' => $row['dimension'] ?? null,
+                'purchase_order_line_id' => (int) ($row['purchase_order_line_id'] ?? 0) ?: null,
             ];
         }
 
@@ -134,6 +135,7 @@ abstract class PurchasesController extends Controller
             "{$key}.*.discount" => ['nullable', 'regex:/^\d{1,3}(\.\d{1,2})?$/'],
             "{$key}.*.tax_code" => ['nullable', 'string', 'max:40'],
             "{$key}.*.dimension" => ['nullable', 'string', 'max:60'],
+            "{$key}.*.purchase_order_line_id" => ['nullable', 'integer'],
         ];
     }
 

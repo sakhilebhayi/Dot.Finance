@@ -9,8 +9,10 @@ use App\Models\Purchases\PurchaseOrderLine;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
 use App\Services\Purchases\PurchaseLedger;
+use App\Services\Purchases\PurchaseMatch;
 use App\Services\Purchases\PurchaseOrderRenderer;
 use App\Services\Purchases\PurchaseOrderWorkflow;
+use App\Services\Purchases\PurchaseReceiving;
 use App\Services\Purchases\PurchasesException;
 use App\Services\Shared\FxMath;
 use App\Support\Money;
@@ -69,15 +71,17 @@ class PurchaseOrderController extends PurchasesController
         return $this->attempt(fn () => $this->afterSave($request, $this->workflow->saveDraft($this->ledger(), $this->user($request), $data)));
     }
 
-    public function show(PurchaseOrder $purchaseOrder, ApprovalService $approvals, PurchaseOrderRenderer $renderer): View
+    public function show(PurchaseOrder $purchaseOrder, ApprovalService $approvals, PurchaseOrderRenderer $renderer, PurchaseMatch $match): View
     {
         $this->authorize('view', $purchaseOrder);
-        $purchaseOrder->load(['lines', 'party', 'requester', 'orderer']);
+        $purchaseOrder->load(['lines', 'party', 'requester', 'orderer', 'receipts.lines.orderLine', 'receipts.receiver', 'bills']);
 
         return view('purchases.orders.show', [
             'order' => $purchaseOrder,
             'approval' => $purchaseOrder->status === 'draft' ? null : $approvals->latestFor($purchaseOrder),
             'baseCurrency' => $this->baseCurrency(),
+            'progress' => $purchaseOrder->wasOrdered() ? $match->progress($purchaseOrder) : [],
+            'receiptToken' => Str::uuid()->toString(),
             'suppliers' => $purchaseOrder->status === 'approved' ? $this->suppliers() : collect(),
             'deliveryAddress' => $purchaseOrder->status === 'approved' ? $renderer->deliveryAddress($this->ledger()) : '',
         ]);
@@ -150,6 +154,34 @@ class PurchaseOrderController extends PurchasesController
         $data = $request->validate(['to' => ['required', 'email:rfc', 'max:255'], 'message' => ['nullable', 'string', 'max:2000']]);
 
         return $this->attempt(fn () => $this->backTo($this->workflow->send($purchaseOrder, $data['to'], $data['message'] ?? null), 'The email to '.$data['to'].' is on its way.'));
+    }
+
+    public function receive(Request $request, PurchaseOrder $purchaseOrder, PurchaseReceiving $receiving): RedirectResponse
+    {
+        $this->authorize('receive', $purchaseOrder);
+        $data = $request->validate([
+            // tomorrow: the clock here is UTC, and in South Africa the new day has already begun
+            'received_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'], 'receipt_note' => ['nullable', 'string', 'max:500'], 'client_token' => ['nullable', 'string', 'max:60'],
+            'arrived' => ['required', 'array', 'max:100'], 'arrived.*' => ['nullable', 'regex:/^\d{1,8}(\.\d{1,4})?$/'],
+        ], ['arrived.*.regex' => 'Say how many arrived, as a number.']);
+
+        return $this->attempt(function () use ($request, $purchaseOrder, $receiving, $data) {
+            $receiving->record($this->user($request), $purchaseOrder, ['received_on' => $data['received_on'], 'note' => $data['receipt_note'] ?? null, 'client_token' => $data['client_token'] ?? null, 'quantities' => $data['arrived']]);
+
+            return $this->backTo($purchaseOrder, 'Recorded what arrived.');
+        });
+    }
+
+    public function undoReceipt(Request $request, PurchaseOrder $purchaseOrder, PurchaseReceiving $receiving): RedirectResponse
+    {
+        $this->authorize('receive', $purchaseOrder);
+        $data = $request->validate(['receipt_id' => ['required', 'integer'], 'undo_reason' => ['required', 'string', 'max:255']]);
+
+        return $this->attempt(function () use ($request, $purchaseOrder, $receiving, $data) {
+            $receiving->undo($this->user($request), $purchaseOrder, (int) $data['receipt_id'], $data['undo_reason']);
+
+            return $this->backTo($purchaseOrder, 'That delivery no longer counts. It stays on record with your reason.');
+        });
     }
 
     public function close(Request $request, PurchaseOrder $purchaseOrder): RedirectResponse

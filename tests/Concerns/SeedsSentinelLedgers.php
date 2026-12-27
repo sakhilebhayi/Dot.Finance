@@ -29,6 +29,7 @@ use App\Models\Purchases\ExpenseClaimLine;
 use App\Models\Purchases\PaymentRun;
 use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseOrderLine;
+use App\Models\Purchases\PurchaseReceipt;
 use App\Models\Purchases\RecurringBill;
 use App\Models\Purchases\SupplierBankDetail;
 use App\Models\RecurringRule;
@@ -128,6 +129,10 @@ trait SeedsSentinelLedgers
         $claim = ExpenseClaim::create($owner + ['claimant_user_id' => $ownerUser, 'title' => "Sentinel claim {$label}", 'claim_date' => '2026-11-01', 'currency' => 'ZAR', 'status' => 'draft']);
         $purchaseOrder = PurchaseOrder::create($owner + ['created_by' => $ownerUser, 'title' => "Sentinel purchase {$label}", 'reason' => 'x', 'party_id' => $supplier->id, 'currency' => 'ZAR', 'total_cents' => 100, 'base_total_cents' => 100]);
         PurchaseOrderLine::create($owner + ['purchase_order_id' => $purchaseOrder->id, 'line_no' => 1, 'description' => 'x', 'quantity_e4' => 10000, 'unit_price_cents' => 100, 'amount_cents' => 100]);
+        // A delivery belongs to an order that was placed; the one above is still a draft, so it can be deleted.
+        $placedOrder = PurchaseOrder::create($owner + ['created_by' => $ownerUser, 'title' => "Sentinel order {$label}", 'reason' => 'x', 'party_id' => $supplier->id, 'currency' => 'ZAR', 'status' => 'ordered', 'number' => 'PO-9999', 'ordered_on' => '2026-11-01']);
+        $placedLine = PurchaseOrderLine::create($owner + ['purchase_order_id' => $placedOrder->id, 'line_no' => 1, 'description' => 'x', 'quantity_e4' => 10000, 'unit_price_cents' => 100, 'amount_cents' => 100]);
+        PurchaseReceipt::create($owner + ['purchase_order_id' => $placedOrder->id, 'received_on' => '2026-11-01', 'received_by' => $ownerUser])->lines()->create($owner + ['purchase_order_line_id' => $placedLine->id, 'quantity_e4' => 10000]);
         $claimLine = ExpenseClaimLine::create($owner + ['expense_claim_id' => $claim->id, 'line_no' => 1, 'spent_on' => '2026-11-01', 'merchant' => 'Sentinel merchant', 'description' => 'x', 'gl_account_id' => $glAccount, 'tax_code' => 'ZA_VAT_ZERO']);
         $run = PaymentRun::create($owner + ['name' => "Sentinel run {$label}", 'due_by' => '2026-11-30', 'paid_on' => '2026-11-30', 'cash_account_id' => $account->id, 'currency' => 'ZAR', 'status' => 'draft', 'idempotency_key' => "sentinel-run-{$label}"]);
         $recurring = RecurringBill::create($owner + ['party_id' => $supplier->id, 'name' => "Sentinel schedule {$label}", 'frequency' => 'monthly', 'start_on' => '2026-11-01', 'next_run_on' => '2026-12-01', 'currency' => 'ZAR', 'template' => []]);

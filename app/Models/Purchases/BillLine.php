@@ -7,14 +7,18 @@ use App\Models\Concerns\HasLedgerContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One line of a bill: what was bought, the account it is charged to, the tax code, and the amounts the server worked out. */
+/**
+ * One line of a bill: what was bought, the account it is charged to, the tax code, and the amounts the server worked out.
+ *
+ * @property int|null $purchase_order_line_id
+ */
 class BillLine extends Model
 {
     use HasLedgerContext;
 
     protected $fillable = [
         'user_id', 'team_id', 'bill_id', 'line_no', 'description', 'gl_account_id', 'quantity_e4', 'unit_price_cents', 'discount_bp',
-        'tax_code', 'tax_code_id', 'tax_rate_bp', 'dimension', 'net_cents', 'tax_cents', 'gross_cents', 'claimable_tax_cents', 'claim_reason',
+        'tax_code', 'tax_code_id', 'tax_rate_bp', 'dimension', 'net_cents', 'tax_cents', 'gross_cents', 'claimable_tax_cents', 'claim_reason', 'purchase_order_line_id',
     ];
 
     protected $casts = [
@@ -31,7 +35,7 @@ class BillLine extends Model
 
     public function ledgerReferences(): array
     {
-        return ['bill_id' => Bill::class, 'gl_account_id' => GlAccount::class];
+        return ['bill_id' => Bill::class, 'gl_account_id' => GlAccount::class, 'purchase_order_line_id' => PurchaseOrderLine::class];
     }
 
     public function bill(): BelongsTo

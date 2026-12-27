@@ -15,15 +15,18 @@
 <div class="fx-stack">
     <x-fx.panel title="What is being bought" flush>
         <x-fx.table caption="Lines of this {{ $order->wasOrdered() ? 'order' : 'request' }}">
-            <thead><tr><th scope="col">Description</th><th scope="col" class="is-num">How many</th><th scope="col" class="is-num">Price for one</th><th scope="col" class="is-num">Amount</th></tr></thead>
+            <thead><tr><th scope="col">Description</th><th scope="col" class="is-num">How many</th>@if ($order->wasOrdered())<th scope="col" class="is-num">Arrived</th><th scope="col" class="is-num">Billed</th>@endif<th scope="col" class="is-num">Price for one</th><th scope="col" class="is-num">Amount</th></tr></thead>
             <tbody>@foreach ($order->lines as $l)<tr>
                 <td data-label="Description" class="is-lead"><span class="fx-cell-main">{{ $l->description }}</span></td>
                 <td data-label="How many" class="is-num"><span class="fx-figure">{{ $l->quantity() }}</span></td>
+                @if ($order->wasOrdered())<td data-label="Arrived" class="is-num"><span class="fx-figure">{{ \App\Models\Purchases\BillLine::formatQuantity($progress[$l->id]['received']) }}</span></td>
+                <td data-label="Billed" class="is-num"><span class="fx-figure">{{ \App\Models\Purchases\BillLine::formatQuantity($progress[$l->id]['billed']) }}</span></td>@endif
                 <td data-label="Price for one" class="is-num"><x-fx.money :cents="$l->unit_price_cents" :currency="$order->currency" /></td>
                 <td data-label="Amount" class="is-num"><x-fx.money :cents="$l->amount_cents" :currency="$order->currency" /></td>
             </tr>@endforeach</tbody>
         </x-fx.table>
     </x-fx.panel>
+    @if ($order->wasOrdered()) @include('purchases.orders._receiving') @endif
     <x-fx.panel title="Why it is needed"><p style="white-space: pre-line">{{ $order->reason }}</p></x-fx.panel>
     @include('purchases._approval', ['approval' => $approval])
 </div>
@@ -83,7 +86,7 @@
     </x-fx.panel>
     @endcan @endif
 
-    @if (in_array($order->status, ['approved', 'ordered'])) @can('cancel', $order)
+    @if (in_array($order->status, ['approved', 'ordered']) && $order->receipts->whereNull('undone_at')->isEmpty()) @can('cancel', $order)
     <x-fx.panel title="Not going ahead?">
         <form method="POST" action="{{ route('purchases.orders.cancel', $order) }}" class="fx-form" data-fx-confirm="Cancel this {{ $order->wasOrdered() ? 'order? The supplier is not told: let them know yourself.' : 'request?' }}" data-fx-confirm-label="Cancel it">@csrf<x-fx.input name="cancel_reason" id="cancel-reason" label="Why you are cancelling it" required maxlength="255" /><x-fx.button variant="danger" icon="ban">Cancel the {{ $order->wasOrdered() ? 'order' : 'request' }}</x-fx.button></form>
     </x-fx.panel>

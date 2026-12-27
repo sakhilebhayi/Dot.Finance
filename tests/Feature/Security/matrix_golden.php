@@ -290,6 +290,8 @@ return [
     'POST /purchases/orders/{purchaseOrder}/cancel' => 'OMAB',
     'POST /purchases/orders/{purchaseOrder}/close' => 'OMAB',
     'POST /purchases/orders/{purchaseOrder}/place' => 'OMAB',
+    'POST /purchases/orders/{purchaseOrder}/receipts' => 'OMAB',
+    'POST /purchases/orders/{purchaseOrder}/receipts/undo' => 'OMAB',
     'POST /purchases/orders/{purchaseOrder}/send' => 'OMAB',
     'POST /purchases/orders/{purchaseOrder}/submit' => 'OMAB',
     'POST /purchases/orders/{purchaseOrder}/withdraw' => 'OM',

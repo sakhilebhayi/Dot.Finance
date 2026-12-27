@@ -19,6 +19,7 @@ use App\Models\Purchases\Bill;
 use App\Models\Purchases\ExpenseClaim;
 use App\Models\Purchases\PaymentRun;
 use App\Models\Purchases\PurchaseOrder;
+use App\Models\Purchases\PurchaseReceipt;
 use App\Models\Purchases\PurchaseSetting;
 use App\Models\Purchases\RecurringBill;
 use App\Models\Purchases\SupplierProfile;
@@ -144,6 +145,11 @@ class FinanceAudit
             'type' => 'purchase_order',
             'values' => ['party_id', 'number', 'status', 'needed_by', 'expected_on', 'currency', 'total_cents', 'tax_inclusive', 'sent_at'],
             'text' => ['title', 'reason', 'delivery_address', 'supplier_note', 'sent_to', 'send_error', 'rejection_reason', 'ended_reason'],
+        ],
+        PurchaseReceipt::class => [
+            'type' => 'purchase_receipt',
+            'values' => ['purchase_order_id', 'received_on', 'received_by', 'undone_at', 'undone_by'],
+            'text' => ['note', 'undone_reason'],
         ],
         PurchaseSetting::class => [
             'type' => 'purchase_setting',

@@ -14,6 +14,7 @@ use App\Support\Ledger\LedgerAccess;
  *   ask for something, change a draft    request-purchase, their own; or enter-bill, anyone's
  *   take back a waiting request          the person who sent it, or whoever manages approvals (the approvals engine says the same)
  *   order, send, close                   enter-bill
+ *   say what arrived                     enter-bill, or the person who asked for it
  *   cancel                               enter-bill; before it is ordered also the person who asked
  *
  * Approving is not here: the approvals engine decides that, and never lets the person who asked approve.
@@ -58,6 +59,12 @@ class PurchaseOrderPolicy
     public function place(User $user, PurchaseOrder $order): bool
     {
         return $this->can($user, $order, Capability::EnterBill);
+    }
+
+    /** The person who asked is usually the one the goods come to. Whoever approves the bill still sees what they recorded. */
+    public function receive(User $user, PurchaseOrder $order): bool
+    {
+        return $this->submit($user, $order);
     }
 
     public function cancel(User $user, PurchaseOrder $order): bool

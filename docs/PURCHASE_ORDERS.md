@@ -33,13 +33,39 @@ Rules the code keeps:
 | Ask for something | yes | yes | yes | yes | no |
 | Approve | yes | no | yes | no | no |
 | Order, send, close | yes | yes | no | no | no |
+| Record what arrived | yes | yes | their own requests | their own requests | no |
 
 An ordinary member of the business sees only their own expense claims in Dot.Finance, and that is unchanged here.
 
+## Receiving
+
+An open order has **Has something arrived?**: how many of each line came, on which day, with a note. Whoever enters bills can record it, and
+so can the person who asked for the goods. Deliveries may come in parts, and more than was ordered may be recorded, because it happens.
+
+A delivery is never edited or deleted. A wrong one is undone with a reason and stays on record. An order with a delivery cannot be cancelled:
+it is closed, saying what did not come. Nothing goes into stock and nothing is posted.
+
+## The supplier's bill
+
+**Enter the supplier's bill** on an order opens a bill that starts with what arrived and is not billed yet (or, when no delivery was recorded,
+what was ordered and is not billed yet). Everything on it can be changed to say what the invoice says. The bill keeps its order
+(`bills.purchase_order_id`), and each line knows which line of the order it bills (`bill_lines.purchase_order_line_id`). It must be from the
+order's supplier.
+
+The bill is then compared with the order and the deliveries. These are said, in words, on the bill and on the approvals page:
+
+- more billed than arrived, or than ordered, counting earlier bills for the same order that were sent on and are not void;
+- a different price for one, after any discount (not compared when the currency or VAT treatment differs, and the page says so);
+- something billed that is not on the order;
+- a bill for an order that was cancelled.
+
+A difference never stops a bill, because the supplier may be right. **Save and submit** does stop at the draft when there is one, so it is read
+before the bill goes on. When an approval rule covers the bill, the approver sees the same list. A business that wants a second person to look
+at every bill sets a rule for bills. Supplier credit notes are not counted against the order.
+
 ## Still to build
 
-- **Receiving**: what arrived, how many, by whom and when, with part deliveries.
-- **Matching**: a bill opened from an order starts with its lines, and whoever approves the bill sees any difference in quantity or price.
+- **Stock**: what arrived does not change a stock count.
 - **From InfoDot**: a process step asking for a purchase request, as it asks for a bill today. The kind would be `purchase_request`, needing the
   capability `request-purchase`, opened at `purchases.orders.create` and shown at `purchases.orders.show`. The step is finished when the order is
   `ordered` or `closed`; a cancelled one is not finished. Not accepted yet: InfoDot must not send this kind until this page says so.

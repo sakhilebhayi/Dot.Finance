@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Controls;
 
+use App\Enums\ApprovalSubject;
 use App\Enums\Capability;
 use App\Models\Controls\ApprovalRequest;
+use App\Models\Purchases\Bill;
+use App\Models\Purchases\PurchaseOrder;
 use App\Services\Controls\ApprovalService;
+use App\Services\Purchases\PurchaseMatch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** The approvals inbox: waiting for me, my requests, history. */
@@ -22,10 +27,29 @@ class ApprovalsController extends ControlsBaseController
 
         return view('controls.approvals', [
             'tab' => $tab,
-            'waiting' => $approvals->waitingFor($user, $context),
+            'waiting' => $waiting = $approvals->waitingFor($user, $context),
+            'orderDifferences' => $this->orderDifferences($waiting->pluck('request')),
             'mine' => ApprovalRequest::query()->where('requested_by', $user->id)->latest('id')->limit(100)->get(),
             'history' => ApprovalRequest::query()->where('status', '<>', ApprovalRequest::PENDING)->with(['requester:id,name', 'decider:id,name', 'decisions.decider:id,name'])->latest('decided_at')->latest('id')->limit(100)->get(),
         ]);
+    }
+
+    /**
+     * What a waiting bill says that its purchase order does not, so it is read before it is approved.
+     *
+     * @param  Collection<int, ApprovalRequest>  $waiting
+     * @return array<int, list<string>> by approval request id
+     */
+    private function orderDifferences(Collection $waiting): array
+    {
+        if (! PurchaseOrder::enabled()) {
+            return [];
+        }
+        $requests = $waiting->where('subject_kind', ApprovalSubject::Bill);
+        $bills = Bill::query()->with('lines')->whereNotNull('purchase_order_id')->findMany($requests->pluck('approvable_id'))->keyBy('id');
+        $match = app(PurchaseMatch::class);
+
+        return $requests->mapWithKeys(fn (ApprovalRequest $r) => [$r->id => ($bill = $bills->get($r->approvable_id)) ? $match->differences($bill) : []])->filter()->all();
     }
 
     public function approve(Request $request, ApprovalRequest $approval, ApprovalService $approvals): RedirectResponse

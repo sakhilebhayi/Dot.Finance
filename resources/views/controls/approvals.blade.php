@@ -28,6 +28,9 @@
             @if ($row['blocked'])
             <div class="fx-notice" role="note"><x-fx.icon name="info" /><p>{{ $row['blocked'] }}</p></div>
             @endif
+            @if ($orderDifferences[$r->id] ?? [])
+            <div class="fx-notice" role="note"><x-fx.icon name="info" /><div><p>This bill is different from its purchase order. <a class="fx-link" href="{{ route('purchases.bills.show', $r->approvable_id) }}">See the bill</a></p><ul class="fx-list">@foreach ($orderDifferences[$r->id] as $d)<li>{{ $d }}</li>@endforeach</ul></div></div>
+            @endif
             <div class="fx-request__decide">
                 <form method="POST" action="{{ route('controls.approvals.approve', $r) }}" class="fx-decide">
                     @csrf

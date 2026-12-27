@@ -47,6 +47,8 @@ Route::middleware([
         Route::post('/{purchaseOrder}/withdraw', [PurchaseOrderController::class, 'withdraw'])->name('withdraw');
         Route::post('/{purchaseOrder}/place', [PurchaseOrderController::class, 'place'])->name('place');
         Route::post('/{purchaseOrder}/send', [PurchaseOrderController::class, 'send'])->middleware('throttle:20,1,purchase-orders')->name('send');
+        Route::post('/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive'])->name('receive');
+        Route::post('/{purchaseOrder}/receipts/undo', [PurchaseOrderController::class, 'undoReceipt'])->name('receipts.undo');
         Route::post('/{purchaseOrder}/close', [PurchaseOrderController::class, 'close'])->name('close');
         Route::post('/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('cancel');
     });
