@@ -2,6 +2,7 @@
 
 namespace App\Services\Controls;
 
+use App\Enums\Capability;
 use App\Models\FinanceAuditLog;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Support\Carbon;
@@ -55,7 +56,7 @@ final class AccessReport
                 'baseline' => $access->baselineRole(),
                 'local_role' => $access->hasLocalRole() ? $access->financeRole() : null,
                 'role' => $access->financeRole(),
-                'capability_count' => count($access->financeRole()->capabilities()),
+                'capability_count' => count(array_filter(Capability::shown(), $access->financeRole()->grants(...))),
                 'granted_by' => $grant?->grantor?->name,
                 'granted_at' => $grant?->granted_at,
                 'last_session_activity' => isset($sessions[$user->id]) ? Carbon::createFromTimestamp((int) $sessions[$user->id]) : null,

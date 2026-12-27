@@ -24,6 +24,7 @@ class NumericIdRoutesTest extends TestCase
 
     public function test_a_hostile_id_is_a_clean_404_on_every_route_that_takes_one(): void
     {
+        config(['purchases.orders.enabled' => true]);
         $user = $this->user();
         $company = $this->company($user, 'Mine Ltd');
         $problems = [];

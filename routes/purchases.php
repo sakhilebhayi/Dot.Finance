@@ -5,11 +5,13 @@ use App\Http\Controllers\Purchases\ClaimController;
 use App\Http\Controllers\Purchases\DocumentController;
 use App\Http\Controllers\Purchases\PayablesController;
 use App\Http\Controllers\Purchases\PaymentRunController;
+use App\Http\Controllers\Purchases\PurchaseOrderController;
 use App\Http\Controllers\Purchases\ReceiptController;
 use App\Http\Controllers\Purchases\RecurringBillController;
 use App\Http\Controllers\Purchases\SupplierController;
 use App\Http\Controllers\Purchases\SupplierPaymentController;
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Http\Middleware\PurchaseOrdersOn;
 use App\Http\Middleware\ResolveLedgerContext;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,24 @@ Route::middleware([
     EnsureCompanyEntitled::class,
 ])->prefix('purchases')->name('purchases.')->group(function () {
     Route::get('/', [PayablesController::class, 'overview'])->name('index');
+
+    // purchase requests and orders (404 while they are switched off)
+    Route::middleware(PurchaseOrdersOn::class)->prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', [PurchaseOrderController::class, 'index'])->name('index');
+        Route::get('/create', [PurchaseOrderController::class, 'create'])->name('create');
+        Route::post('/', [PurchaseOrderController::class, 'store'])->name('store');
+        Route::get('/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
+        Route::get('/{purchaseOrder}/edit', [PurchaseOrderController::class, 'edit'])->name('edit');
+        Route::put('/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->name('update');
+        Route::delete('/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->name('destroy');
+        Route::get('/{purchaseOrder}/pdf', [PurchaseOrderController::class, 'pdf'])->name('pdf');
+        Route::post('/{purchaseOrder}/submit', [PurchaseOrderController::class, 'submit'])->name('submit');
+        Route::post('/{purchaseOrder}/withdraw', [PurchaseOrderController::class, 'withdraw'])->name('withdraw');
+        Route::post('/{purchaseOrder}/place', [PurchaseOrderController::class, 'place'])->name('place');
+        Route::post('/{purchaseOrder}/send', [PurchaseOrderController::class, 'send'])->middleware('throttle:20,1,purchase-orders')->name('send');
+        Route::post('/{purchaseOrder}/close', [PurchaseOrderController::class, 'close'])->name('close');
+        Route::post('/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('cancel');
+    });
 
     // bills and supplier credit notes
     Route::get('/bills', [BillController::class, 'index'])->name('bills.index');

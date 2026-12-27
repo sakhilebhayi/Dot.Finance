@@ -117,6 +117,9 @@ final class ApprovalPolicies
     private function attributes(array $data): array
     {
         $subject = ApprovalSubject::tryFrom((string) ($data['subject_type'] ?? '')) ?? throw new ControlsViolation('invalid', 'Choose what the policy covers.');
+        if ($subject === ApprovalSubject::Purchase && ! $subject->enforced()) {
+            throw new ControlsViolation('invalid', 'Choose what the policy covers.');
+        }
         if (! $subject->enforced()) {
             throw new ControlsViolation('invalid', $subject->label().' cannot have an approval policy: it is posted directly by the person who holds the right to, and a policy would not stop it. Limit who holds that right instead.');
         }

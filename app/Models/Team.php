@@ -45,7 +45,7 @@ class Team extends JetstreamTeam
         // R-44 bank
         'bank_adjustments', 'bank_matches', 'bank_reconciliation_events', 'bank_reconciliations', 'bank_rules', 'bank_statement_lines', 'bank_statements',
         // R-44 purchases
-        'bill_lines', 'bills', 'expense_claim_lines', 'expense_claims', 'payment_run_items', 'payment_runs', 'purchase_settings', 'recurring_bills',
+        'bill_lines', 'bills', 'expense_claim_lines', 'expense_claims', 'payment_run_items', 'payment_runs', 'purchase_order_lines', 'purchase_orders', 'purchase_settings', 'recurring_bills',
         'supplier_bank_details', 'supplier_profiles',
         // R-44 sales
         'sales_applications', 'sales_document_events', 'sales_document_lines', 'sales_documents', 'sales_party_prefs', 'sales_profiles',

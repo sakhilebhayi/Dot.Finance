@@ -20,6 +20,7 @@
                     <p class="fx-request__sub">
                         Asked by {{ $r->requester?->name ?? 'a former member' }} {{ $r->requested_at?->diffForHumans() }}.
                         Step {{ min($r->steps_done + 1, $r->steps_required) }} of {{ $r->steps_required }}.
+                        @if ($r->subject_kind === \App\Enums\ApprovalSubject::Purchase && \App\Models\Purchases\PurchaseOrder::enabled())<a class="fx-link" href="{{ route('purchases.orders.show', $r->approvable_id) }}">See what is being asked for</a>@endif
                     </p>
                 </div>
                 <x-fx.money :cents="$r->amount_cents" :currency="$r->currency" lead />

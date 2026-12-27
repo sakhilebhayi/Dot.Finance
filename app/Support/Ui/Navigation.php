@@ -72,6 +72,11 @@ final class Navigation
                     continue;
                 }
 
+                // A feature that is switched off is not mentioned.
+                if (isset($item['switch']) && ! config($item['switch'])) {
+                    continue;
+                }
+
                 // A destination that only reads the double-entry books is left out of the sidebar while accounting is off for this ledger
                 // (R-44 polish, D-1711): it would only open a page that says accounting is off. 'Accounting set-up' is the way in.
                 if (($item['requires'] ?? null) === 'accounting' && ! $accountingOn) {

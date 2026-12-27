@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\Purchases\PurchaseOrder;
+
 /** The kinds of thing an approval policy can cover, and the capability that normally approves each. */
 enum ApprovalSubject: string
 {
@@ -12,6 +14,7 @@ enum ApprovalSubject: string
     case Invoice = 'invoice';
     case PeriodClose = 'period_close';
     case Budget = 'budget';
+    case Purchase = 'purchase';
 
     public function label(): string
     {
@@ -23,6 +26,7 @@ enum ApprovalSubject: string
             self::Invoice => 'Invoice',
             self::PeriodClose => 'Period close',
             self::Budget => 'Budget',
+            self::Purchase => 'Purchase request',
         };
     }
 
@@ -30,10 +34,11 @@ enum ApprovalSubject: string
      * Whether the product actually stops the action until it is approved. A manual journal and a period close are posted and closed directly by
      * the person with the capability; a policy for them would be a promise nothing keeps (EA-9, S-2), so none can be created. Their own gate is
      * the capability itself (PostJournal, ClosePeriod), held only by the roles that should have it.
+     * A purchase request is only a kind while purchase orders are switched on.
      */
     public function enforced(): bool
     {
-        return ! in_array($this, [self::Journal, self::PeriodClose], true);
+        return $this === self::Purchase ? PurchaseOrder::enabled() : ! in_array($this, [self::Journal, self::PeriodClose], true);
     }
 
     /** @return list<self> the kinds a policy can be written for */
@@ -52,6 +57,7 @@ enum ApprovalSubject: string
             self::Invoice => 'invoices',
             self::PeriodClose => 'period closes',
             self::Budget => 'budgets',
+            self::Purchase => 'purchase requests',
         };
     }
 
@@ -66,6 +72,7 @@ enum ApprovalSubject: string
             self::Invoice => Capability::ApproveInvoice,
             self::PeriodClose => Capability::ClosePeriod,
             self::Budget => Capability::ApproveBudget,
+            self::Purchase => Capability::ApprovePurchase,
         };
     }
 
@@ -74,7 +81,7 @@ enum ApprovalSubject: string
     {
         return [
             Capability::ApproveExpense, Capability::ApproveBill, Capability::ApprovePayment, Capability::ApproveInvoice,
-            Capability::ApproveBudget, Capability::PostJournal, Capability::ClosePeriod,
+            Capability::ApproveBudget, Capability::PostJournal, Capability::ClosePeriod, Capability::ApprovePurchase,
         ];
     }
 

@@ -22,7 +22,7 @@ class CapabilityMatrixTest extends TestCase
 
     private const EVERYTHING = [
         'view-finance', 'record-entries', 'manage-chart', 'post-journal', 'close-period', 'manage-parties', 'issue-invoice',
-        'approve-invoice', 'record-payment', 'approve-payment', 'enter-bill', 'approve-bill', 'approve-expense', 'claim-own-expenses', 'manage-tax',
+        'approve-invoice', 'record-payment', 'approve-payment', 'enter-bill', 'approve-bill', 'approve-expense', 'claim-own-expenses', 'request-purchase', 'approve-purchase', 'manage-tax',
         'prepare-tax-return', 'record-tax-submission', 'view-payroll-detail', 'manage-budgets', 'approve-budget', 'export-reports',
         'manage-members', 'view-audit', 'manage-approvals', 'run-reconciliation',
         'edit-structure', 'destroy-structure', 'adjust-opening-balance',
@@ -35,16 +35,16 @@ class CapabilityMatrixTest extends TestCase
             'owner' => self::EVERYTHING,
             'manager' => self::EVERYTHING,
             'accountant' => [
-                'view-finance', 'claim-own-expenses', 'record-entries', 'edit-structure', 'manage-chart', 'post-journal', 'close-period', 'manage-parties',
+                'view-finance', 'claim-own-expenses', 'request-purchase', 'record-entries', 'edit-structure', 'manage-chart', 'post-journal', 'close-period', 'manage-parties',
                 'issue-invoice', 'record-payment', 'enter-bill', 'manage-tax', 'prepare-tax-return', 'record-tax-submission',
                 'view-payroll-detail', 'manage-budgets', 'export-reports', 'view-audit', 'run-reconciliation',
             ],
             'bookkeeper' => [
-                'view-finance', 'claim-own-expenses', 'record-entries', 'edit-structure', 'manage-parties', 'issue-invoice', 'record-payment',
+                'view-finance', 'claim-own-expenses', 'request-purchase', 'record-entries', 'edit-structure', 'manage-parties', 'issue-invoice', 'record-payment',
                 'enter-bill', 'manage-budgets', 'export-reports', 'run-reconciliation',
             ],
-            'approver' => ['view-finance', 'claim-own-expenses', 'approve-invoice', 'approve-payment', 'approve-bill', 'approve-expense', 'approve-budget'],
-            'viewer' => ['view-finance', 'claim-own-expenses'],
+            'approver' => ['view-finance', 'claim-own-expenses', 'request-purchase', 'approve-invoice', 'approve-payment', 'approve-bill', 'approve-expense', 'approve-budget', 'approve-purchase'],
+            'viewer' => ['view-finance', 'claim-own-expenses', 'request-purchase'],
             'member' => ['claim-own-expenses'],
         ];
     }
@@ -73,7 +73,7 @@ class CapabilityMatrixTest extends TestCase
             }
         }
 
-        $this->assertSame(7 * 28, $checked);
+        $this->assertSame(7 * 30, $checked);
     }
 
     public function test_the_role_enum_agrees_with_the_table_too(): void

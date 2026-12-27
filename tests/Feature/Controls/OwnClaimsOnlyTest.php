@@ -36,6 +36,7 @@ class OwnClaimsOnlyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['purchases.orders.enabled' => true]);
         $this->setUpPurchases();
         $this->person = $this->memberOf($this->company, 'member')->fresh();
     }

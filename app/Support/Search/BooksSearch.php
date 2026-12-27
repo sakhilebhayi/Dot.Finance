@@ -4,6 +4,7 @@ namespace App\Support\Search;
 
 use App\Models\Account;
 use App\Models\Purchases\Bill;
+use App\Models\Purchases\PurchaseOrder;
 use App\Models\Sales\SalesDocument;
 use App\Models\Shared\Party;
 use App\Models\Tax\TaxReturn;
@@ -64,6 +65,7 @@ final class BooksSearch
             $this->suppliers($user, $like),
             $this->documents($user, $like),
             $this->bills($user, $like),
+            $this->purchaseOrders($user, $like),
             $this->taxReturns($user, $like),
             $this->pages($query),
         ];
@@ -183,6 +185,24 @@ final class BooksSearch
             'label' => (string) ($b->party?->name ?? $b->supplier_reference ?? ''),
             'tag' => $b->kind === 'credit_note' ? 'Supplier credit' : 'Bill',
         ])->values()->all()];
+    }
+
+    private function purchaseOrders(User $user, string $like): ?array
+    {
+        if (! PurchaseOrder::enabled() || ! Gate::forUser($user)->allows('viewAny', PurchaseOrder::class)) {
+            return null;
+        }
+
+        $rows = PurchaseOrder::query()->with('party:id,name')
+            ->where(fn (Builder $w) => $this->contains($w, ['number', 'title'], $like)->orWhereHas('party', fn (Builder $p) => $this->contains($p, ['name'], $like)))
+            ->orderByDesc('id')->limit(self::LIMIT)->get();
+
+        return ['head' => 'Purchase orders', 'rows' => $rows->map(fn (PurchaseOrder $o) => [
+            'href' => route('purchases.orders.show', $o),
+            'code' => $o->displayNumber(),
+            'label' => $o->title,
+            'tag' => PurchaseOrder::STATUSES[$o->status],
+        ])->all()];
     }
 
     private function taxReturns(User $user, string $like): ?array
