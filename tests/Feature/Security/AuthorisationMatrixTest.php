@@ -82,7 +82,7 @@ class AuthorisationMatrixTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['purchases.orders.enabled' => true]);
+        config(['purchases.orders.enabled' => true, 'purchases.stock.enabled' => true]);
         Storage::fake('local');
 
         $this->me = $this->user();

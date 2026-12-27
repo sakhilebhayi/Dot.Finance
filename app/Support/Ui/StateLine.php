@@ -31,7 +31,7 @@ final class StateLine
     public const PRIORITY = [
         'tax_overdue' => 10, 'vat' => 11, 'invoices-overdue' => 20, 'bills-overdue' => 21, 'budgets-over' => 30, 'recurring-due' => 31,
         'ap-out' => 40, 'attention-findings' => 45, 'bank-lines' => 50, 'invoices-waiting' => 60, 'purchases-awaiting' => 61,
-        'tax_soon' => 70, 'documents-missing' => 80, 'uncategorised' => 90,
+        'tax_soon' => 70, 'stock-low' => 75, 'documents-missing' => 80, 'uncategorised' => 90,
     ];
 
     /** @var array<int|string, Closure(LedgerContext): (array<string, mixed>|list<array<string, mixed>>|null)> */

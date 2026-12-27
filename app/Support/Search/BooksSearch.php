@@ -5,6 +5,7 @@ namespace App\Support\Search;
 use App\Models\Account;
 use App\Models\Purchases\Bill;
 use App\Models\Purchases\PurchaseOrder;
+use App\Models\Purchases\StockItem;
 use App\Models\Sales\SalesDocument;
 use App\Models\Shared\Party;
 use App\Models\Tax\TaxReturn;
@@ -66,6 +67,7 @@ final class BooksSearch
             $this->documents($user, $like),
             $this->bills($user, $like),
             $this->purchaseOrders($user, $like),
+            $this->stockItems($user, $like),
             $this->taxReturns($user, $like),
             $this->pages($query),
         ];
@@ -202,6 +204,22 @@ final class BooksSearch
             'code' => $o->displayNumber(),
             'label' => $o->title,
             'tag' => PurchaseOrder::STATUSES[$o->status],
+        ])->all()];
+    }
+
+    private function stockItems(User $user, string $like): ?array
+    {
+        if (! StockItem::enabled() || ! Gate::forUser($user)->allows('viewAny', StockItem::class)) {
+            return null;
+        }
+
+        $rows = StockItem::query()->withOnHand()->where(fn (Builder $w) => $this->contains($w, ['name', 'code'], $like))->orderBy('name')->limit(self::LIMIT)->get();
+
+        return ['head' => 'Stock', 'rows' => $rows->map(fn (StockItem $i) => [
+            'href' => route('purchases.stock.show', $i),
+            'code' => (string) $i->code,
+            'label' => $i->name,
+            'tag' => $i->amount($i->onHandE4()),
         ])->all()];
     }
 

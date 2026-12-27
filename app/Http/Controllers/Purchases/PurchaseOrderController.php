@@ -6,6 +6,7 @@ use App\Enums\Capability;
 use App\Models\Purchases\BillLine;
 use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseOrderLine;
+use App\Models\Purchases\StockItem;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
 use App\Services\Purchases\PurchaseLedger;
@@ -14,6 +15,7 @@ use App\Services\Purchases\PurchaseOrderRenderer;
 use App\Services\Purchases\PurchaseOrderWorkflow;
 use App\Services\Purchases\PurchaseReceiving;
 use App\Services\Purchases\PurchasesException;
+use App\Services\Purchases\StockKeeping;
 use App\Services\Shared\FxMath;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -81,6 +83,7 @@ class PurchaseOrderController extends PurchasesController
             'approval' => $purchaseOrder->status === 'draft' ? null : $approvals->latestFor($purchaseOrder),
             'baseCurrency' => $this->baseCurrency(),
             'progress' => $purchaseOrder->wasOrdered() ? $match->progress($purchaseOrder) : [],
+            'stockItems' => StockItem::enabled() && $purchaseOrder->status !== 'cancelled' && $this->gate(Capability::EnterBill) ? StockItem::query()->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $purchaseOrder->lines->pluck('stock_item_id')->filter()))->orderBy('name')->get(['id', 'name', 'unit']) : null,
             'receiptToken' => Str::uuid()->toString(),
             'suppliers' => $purchaseOrder->status === 'approved' ? $this->suppliers() : collect(),
             'deliveryAddress' => $purchaseOrder->status === 'approved' ? $renderer->deliveryAddress($this->ledger()) : '',
@@ -181,6 +184,19 @@ class PurchaseOrderController extends PurchasesController
             $receiving->undo($this->user($request), $purchaseOrder, (int) $data['receipt_id'], $data['undo_reason']);
 
             return $this->backTo($purchaseOrder, 'That delivery no longer counts. It stays on record with your reason.');
+        });
+    }
+
+    /** What becomes of the goods: counted as stock, equipment the business keeps, or neither. */
+    public function assignGoods(Request $request, PurchaseOrder $purchaseOrder, StockKeeping $stock): RedirectResponse
+    {
+        $this->authorize('place', $purchaseOrder);
+        $data = $request->validate(['goes_to' => ['required', 'array', 'max:100'], 'goes_to.*' => ['nullable', 'regex:/^(equipment|\d{1,18})$/']]);
+
+        return $this->attempt(function () use ($request, $purchaseOrder, $stock, $data) {
+            $stock->assignLines($this->user($request), $purchaseOrder, $data['goes_to']);
+
+            return $this->backTo($purchaseOrder, 'Saved where the goods go.');
         });
     }
 

@@ -12,10 +12,13 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Goods arriving against an order, in one delivery or several. More than was ordered may be recorded, because it happens: the order page and
- * the bill say so. Nothing is posted to the ledger and nothing goes into stock. Who may call this is PurchaseOrderPolicy's job.
+ * the bill say so. Nothing is posted to the ledger. A line the business counts as stock is
+ * counted in the same transaction (StockKeeping). Who may call this is PurchaseOrderPolicy's job.
  */
 final class PurchaseReceiving
 {
+    public function __construct(private readonly StockKeeping $stock) {}
+
     /** @param array{received_on: string, note?: ?string, client_token?: ?string, quantities: array<int|string, mixed>} $data quantities by order line id */
     public function record(User $by, PurchaseOrder $order, array $data): PurchaseReceipt
     {
@@ -54,6 +57,7 @@ final class PurchaseReceiving
             foreach ($rows as $row) {
                 $receipt->lines()->create($owner + $row);
             }
+            $this->stock->delivered($by, $receipt);
 
             return $receipt;
         });
@@ -65,6 +69,7 @@ final class PurchaseReceiving
             $receipt = PurchaseReceipt::query()->where('purchase_order_id', $locked->id)->findOrFail($receiptId);
             if ($receipt->undone_at === null) {
                 $receipt->fill(['undone_at' => now(), 'undone_by' => $by->id, 'undone_reason' => mb_substr(trim($reason), 0, 255)])->save();
+                $this->stock->deliveryUndone($by, $receipt);
             }
 
             return $receipt;

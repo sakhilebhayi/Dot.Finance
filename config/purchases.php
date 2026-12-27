@@ -62,6 +62,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Stock
+    |--------------------------------------------------------------------------
+    | Off unless this is turned on: while it is off the pages answer 404 and nothing in the menus, search or an order mentions stock. Counts
+    | only: nothing is posted to the ledger. See docs/STOCK.md.
+    */
+    'stock' => [
+        'enabled' => (bool) env('FINANCE_STOCK_ENABLED', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Payment runs
     |--------------------------------------------------------------------------
     */

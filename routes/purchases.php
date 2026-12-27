@@ -8,11 +8,13 @@ use App\Http\Controllers\Purchases\PaymentRunController;
 use App\Http\Controllers\Purchases\PurchaseOrderController;
 use App\Http\Controllers\Purchases\ReceiptController;
 use App\Http\Controllers\Purchases\RecurringBillController;
+use App\Http\Controllers\Purchases\StockController;
 use App\Http\Controllers\Purchases\SupplierController;
 use App\Http\Controllers\Purchases\SupplierPaymentController;
 use App\Http\Middleware\EnsureCompanyEntitled;
 use App\Http\Middleware\PurchaseOrdersOn;
 use App\Http\Middleware\ResolveLedgerContext;
+use App\Http\Middleware\StockOn;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -51,6 +53,20 @@ Route::middleware([
         Route::post('/{purchaseOrder}/receipts/undo', [PurchaseOrderController::class, 'undoReceipt'])->name('receipts.undo');
         Route::post('/{purchaseOrder}/close', [PurchaseOrderController::class, 'close'])->name('close');
         Route::post('/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('cancel');
+        Route::post('/{purchaseOrder}/goods', [PurchaseOrderController::class, 'assignGoods'])->middleware(StockOn::class)->name('goods');
+    });
+
+    // stock (404 while it is switched off)
+    Route::middleware(StockOn::class)->prefix('stock')->name('stock.')->group(function () {
+        Route::get('/', [StockController::class, 'index'])->name('index');
+        Route::get('/create', [StockController::class, 'create'])->name('create');
+        Route::post('/', [StockController::class, 'store'])->name('store');
+        Route::get('/{stockItem}', [StockController::class, 'show'])->name('show');
+        Route::get('/{stockItem}/edit', [StockController::class, 'edit'])->name('edit');
+        Route::put('/{stockItem}', [StockController::class, 'update'])->name('update');
+        Route::post('/{stockItem}/movements', [StockController::class, 'move'])->name('move');
+        Route::post('/{stockItem}/counts', [StockController::class, 'count'])->name('count');
+        Route::post('/{stockItem}/keep', [StockController::class, 'putAway'])->name('keep');
     });
 
     // bills and supplier credit notes
