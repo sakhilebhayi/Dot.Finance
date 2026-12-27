@@ -4,7 +4,6 @@ namespace App\Services\InfoDot;
 
 use App\Actions\Ecosystem\FollowInfoDotContext;
 use App\Actions\Ecosystem\ProvisionUserFromInfoDot;
-use App\Enums\Capability;
 use App\Exceptions\ClaimRequired;
 use App\Models\InfoDotWork;
 use App\Models\Team;
@@ -23,16 +22,16 @@ use Illuminate\Support\Str;
 
 /**
  * Work contract 0.4 in Dot.Finance: a process step in InfoDot asks the person it is given to for an expense claim, a
- * sales invoice or a supplier bill. The order's kind says which.
+ * sales invoice, a supplier bill or a purchase request. The order's kind says which.
  *
- * Nothing is drafted on their behalf: a claim needs its receipts, an invoice its customer and a bill its supplier, and
+ * Nothing is drafted on their behalf: a claim needs its receipts, an invoice its customer, a bill its supplier and a request its reason, and
  * only the person doing the step knows them. The step becomes a request here; its link opens the right form in the
  * business's ledger, and the document saved from it is tied to the step. The person who started the run in InfoDot and
- * the person the step is given to must both hold the right that form needs here (recording entries, issuing invoices or
- * entering bills); otherwise InfoDot shows the refusal on the step.
+ * the person the step is given to must both hold the right that form needs here (claiming expenses, issuing invoices,
+ * entering bills or asking for a purchase); otherwise InfoDot shows the refusal on the step.
  *
- * The step is finished when the claim is approved, the invoice issued or the bill paid, and cancelled when the document
- * is voided. A draft that is deleted puts the step back to waiting, and its link opens a new form.
+ * The step is finished when the claim is approved, the invoice issued, the bill paid or the purchase ordered, and cancelled when the
+ * document is voided or cancelled. Purchase requests are taken only while purchase orders are switched on. A draft that is deleted puts the step back to waiting, and its link opens a new form.
  */
 class FinanceWorkReceiver implements WorkReceiver
 {
@@ -50,7 +49,7 @@ class FinanceWorkReceiver implements WorkReceiver
             return self::receipt($existing);
         }
 
-        if ($order->kind === null || ! array_key_exists($order->kind, InfoDotWork::KINDS)) {
+        if ($order->kind === null || ! InfoDotWork::takes($order->kind)) {
             throw new WorkRefused(WorkRefused::KIND_UNKNOWN);
         }
 
@@ -72,8 +71,10 @@ class FinanceWorkReceiver implements WorkReceiver
             throw new WorkRefused(WorkRefused::ASSIGNEE_NEEDED);
         }
 
-        // Someone who may only claim their own expenses asks for themselves, never for a colleague.
-        if ($order->assigneeUuid !== $order->requestedBy && $order->kind === 'expense_claim' && ! LedgerAccess::for($requester, $ledger)->can(Capability::RecordEntries)) {
+        // Someone who may only claim their own expenses, or only ask for things themselves, never sends the step to a colleague.
+        $forOthers = InfoDotWork::OWN_ONLY_WITHOUT[$order->kind] ?? null;
+
+        if ($order->assigneeUuid !== $order->requestedBy && $forOthers !== null && ! LedgerAccess::for($requester, $ledger)->can($forOthers)) {
             throw new WorkRefused(WorkRefused::NOT_ALLOWED);
         }
 
@@ -138,7 +139,7 @@ class FinanceWorkReceiver implements WorkReceiver
 
         $status = (string) $document->getAttribute('status');
         $state = match (true) {
-            $status === 'void' => WorkReceipt::CANCELLED,
+            in_array($status, ['void', 'cancelled'], true) => WorkReceipt::CANCELLED,
             in_array($status, self::finished($work->kind), true) => WorkReceipt::DONE,
             default => WorkReceipt::STARTED,
         };
@@ -153,7 +154,7 @@ class FinanceWorkReceiver implements WorkReceiver
 
     /**
      * The statuses in which the document has done what the step asked: a claim approved (and later posted or paid back),
-     * an invoice issued (and later paid or overdue), a bill paid.
+     * an invoice issued (and later paid or overdue), a bill paid, a purchase ordered (and later closed).
      *
      * @return list<string>
      */
@@ -161,6 +162,7 @@ class FinanceWorkReceiver implements WorkReceiver
     {
         return match ($kind) {
             'expense_claim' => ['approved', 'open', 'partially_paid', 'paid'],
+            'purchase_request' => ['ordered', 'closed'],
             'invoice' => ['issued', 'partially_paid', 'paid', 'overdue'],
             default => ['paid'],
         };

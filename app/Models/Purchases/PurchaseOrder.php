@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Contracts\Approvable;
 use App\Enums\Capability;
 use App\Models\Concerns\HasLedgerContext;
+use App\Models\Concerns\ReportsToInfoDot;
 use App\Models\Controls\ApprovalRequest;
 use App\Models\Shared\Party;
 use App\Models\User;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PurchaseOrder extends Model implements Approvable
 {
-    use HasLedgerContext;
+    use HasLedgerContext, ReportsToInfoDot;
 
     public const STATUSES = ['draft' => 'Draft', 'awaiting_approval' => 'Awaiting approval', 'approved' => 'Approved, not ordered', 'ordered' => 'Ordered', 'closed' => 'Closed', 'cancelled' => 'Cancelled'];
 
