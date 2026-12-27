@@ -44,7 +44,7 @@
                         <span class="fx-quiet">None</span>
                     @endif
                 </span></td>
-                <td data-label="Role in force"><x-fx.pill kind="plain">{{ $target->financeRole()->label() }}</x-fx.pill></td>
+                <td data-label="Role in force"><x-fx.pill kind="plain">{{ $target->ownClaimsOnly() ? $target->roleLabel() : $target->financeRole()->label() }}</x-fx.pill></td>
                 <td data-label="Change">
                     @if ($canChange)
                         <form method="POST" action="{{ route('controls.members.update', $user->id) }}" class="fx-inline">

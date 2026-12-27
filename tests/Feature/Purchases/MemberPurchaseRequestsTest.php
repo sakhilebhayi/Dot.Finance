@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Purchases;
 
+use App\Http\Middleware\ResolveLedgerContext;
 use App\Models\FinanceAuditLog;
 use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseReceipt;
@@ -73,14 +74,17 @@ class MemberPurchaseRequestsTest extends TestCase
     {
         $this->allow();
         $order = $this->request($this->person);
+        $checked = 0;
         foreach (Route::getRoutes()->getRoutes() as $route) {
             $name = (string) $route->getName();
-            if (! preg_match('/^(purchases|controls|reports|transactions|accounts|search|accounting)\./', $name) || in_array($name, [...OwnClaimsOnly::OPEN, ...OwnClaimsOnly::OPEN_FOR_REQUESTS], true)) {
+            if (! in_array(ResolveLedgerContext::class, $route->gatherMiddleware(), true) || in_array($name, [...OwnClaimsOnly::OPEN, ...OwnClaimsOnly::OPEN_FOR_REQUESTS, 'dashboard'], true)) {
                 continue;
             }
             $url = '/'.preg_replace('/\{[^}]+\}/', (string) $order->id, $route->uri());
             $this->assertContains($this->as($this->person)->call($route->methods()[0], $url)->getStatusCode(), [403, 404], $name);
+            $checked++;
         }
+        $this->assertGreaterThan(200, $checked);
         foreach (OwnClaimsOnly::OPEN_FOR_REQUESTS as $name) {
             $this->assertTrue(Route::has($name), $name);
         }
@@ -98,7 +102,7 @@ class MemberPurchaseRequestsTest extends TestCase
         $this->assertTrue(PurchaseSetting::membersMayRequest($this->ctx));
         $this->assertTrue(PurchaseSetting::forLedger($this->ctx)->vat_registered, 'the other settings are untouched');
         $this->assertStringContainsString('members_may_request', FinanceAuditLog::query()->withoutGlobalScopes()->where('subject_type', 'purchase_setting')->latest('id')->firstOrFail()->toJson());
-        $this->as($this->owner)->get(route('controls.members.index'))->assertOk()->assertSee('Purchase requests from ordinary members');
+        $this->as($this->owner)->get(route('controls.members.index'))->assertOk()->assertSee('Purchase requests from ordinary members')->assertSee('Own claims and requests');
         $this->as($this->member('accountant'))->get(route('controls.members.index'))->assertOk()->assertSee('The owner or a finance manager decides this.');
     }
 
