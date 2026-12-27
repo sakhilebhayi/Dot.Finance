@@ -161,7 +161,11 @@ class CallbackTest extends DotSsoTestCase
         $this->finishLogin($authorize)->assertStatus(502)->assertSee('token_exchange_failed');
     }
 
-    /** @return array<string, array{0: array<string, mixed>, 1: string}> */
+    /**
+     * Times are seconds from now, worked out when the test runs: these rows are built before the whole suite starts, which can be over an hour earlier.
+     *
+     * @return array<string, array{0: array<string, mixed>, 1: string}>
+     */
     public static function badTokens(): array
     {
         $other = ['__other_key__' => true];
@@ -172,10 +176,10 @@ class CallbackTest extends DotSsoTestCase
             'audience list without us' => [['aud' => ['a', 'b']], 'audience mismatch'],
             'wrong issuer' => [['iss' => 'https://evil.example'], 'issuer mismatch'],
             'lookalike issuer' => [['iss' => 'https://idp.test.evil.example'], 'issuer mismatch'],
-            'expired' => [['exp' => time() - 3600, 'iat' => time() - 7200], 'expired'],
-            'issued in the future' => [['iat' => time() + 3600, 'exp' => time() + 7200], 'future'],
-            'too old for this exchange' => [['iat' => time() - 3000, 'exp' => time() + 600], 'too old'],
-            'lifetime too long' => [['exp' => time() + 86400 * 30], 'longer than allowed'],
+            'expired' => [['exp' => -3600, 'iat' => -7200], 'expired'],
+            'issued in the future' => [['iat' => 3600, 'exp' => 7200], 'future'],
+            'too old for this exchange' => [['iat' => -3000, 'exp' => 600], 'too old'],
+            'lifetime too long' => [['exp' => 86400 * 30], 'longer than allowed'],
             'no exp' => [['exp' => '__unset__'], 'expired'],
             'no sub' => [['sub' => '__unset__'], 'subject'],
             'empty sub' => [['sub' => ''], 'subject'],
@@ -187,6 +191,11 @@ class CallbackTest extends DotSsoTestCase
     #[DataProvider('badTokens')]
     public function test_a_token_that_fails_any_check_is_refused_and_nothing_is_created(array $override, string $reason): void
     {
+        foreach (['iat', 'exp'] as $time) {
+            if (is_int($override[$time] ?? null)) {
+                $override[$time] += time();
+            }
+        }
         $this->idp->claimOverrides = $override;
         $authorize = $this->startLogin();
 
