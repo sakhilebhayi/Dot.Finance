@@ -19,7 +19,7 @@ class InfoDotWorkLinks
     /** The open request this person may answer from the form they are on, or null. */
     public function pending(mixed $uuid, string $kind, ?User $user): ?InfoDotWork
     {
-        if (! is_string($uuid) || ! Str::isUuid($uuid) || $user === null || ! array_key_exists($kind, InfoDotWork::KINDS)) {
+        if (! is_string($uuid) || ! Str::isUuid($uuid) || $user === null || ! InfoDotWork::takes($kind)) {
             return null;
         }
 

@@ -32,7 +32,7 @@ class BackchannelLogoutTest extends DotSsoTestCase
         $this->finishLogin($this->startLogin())->assertRedirect();
         $this->assertAuthenticated();
 
-        $this->travel(1)->seconds();
+        usleep(2000);
         $this->send($this->logoutToken())->assertOk();
         $this->assertDatabaseHas('dotsso_revocations', ['sub' => 'uuid-1111']);
 
@@ -48,7 +48,7 @@ class BackchannelLogoutTest extends DotSsoTestCase
         $this->finishLogin($this->startLogin());
         $this->get('https://platform.test/_dotsso/sanctum-probe')->assertOk();
 
-        $this->travel(1)->seconds();
+        usleep(2000);
         $this->send($this->logoutToken())->assertOk();
 
         // Sanctum has made `sanctum` the default guard by the time the revocation check runs; logging out of it used to be a 500.
@@ -59,7 +59,7 @@ class BackchannelLogoutTest extends DotSsoTestCase
     public function test_a_json_request_after_logout_gets_401(): void
     {
         $this->finishLogin($this->startLogin());
-        $this->travel(1)->seconds();
+        usleep(2000);
         $this->send($this->logoutToken())->assertOk();
 
         $this->getJson('https://platform.test/_dotsso/probe')->assertUnauthorized();
@@ -68,7 +68,7 @@ class BackchannelLogoutTest extends DotSsoTestCase
     public function test_a_sign_in_after_the_logout_is_not_ended_by_the_old_revocation(): void
     {
         $this->send($this->logoutToken())->assertOk();
-        $this->travel(1)->seconds();
+        usleep(2000);
 
         $this->finishLogin($this->startLogin());
         $this->get('https://platform.test/_dotsso/probe');
@@ -79,7 +79,7 @@ class BackchannelLogoutTest extends DotSsoTestCase
     public function test_another_persons_logout_does_not_touch_this_session(): void
     {
         $this->finishLogin($this->startLogin());
-        $this->travel(1)->seconds();
+        usleep(2000);
         $this->send($this->logoutToken(['sub' => 'someone-else']))->assertOk();
 
         $this->get('https://platform.test/_dotsso/probe');
