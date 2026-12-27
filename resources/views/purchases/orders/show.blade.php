@@ -29,6 +29,7 @@
     </x-fx.panel>
     @if ($order->wasOrdered()) @include('purchases.orders._receiving') @endif
     @if ($stockItems !== null && in_array($order->status, ['approved', 'ordered', 'closed'], true)) @include('purchases.orders._goods') @endif
+    @if ($equipmentLinks !== []) @include('purchases.orders._equipment') @endif
     <x-fx.panel title="Why it is needed"><p style="white-space: pre-line">{{ $order->reason }}</p></x-fx.panel>
     @include('purchases._approval', ['approval' => $approval])
 </div>

@@ -14,6 +14,7 @@ use App\Support\Ledger\LedgerContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Every change to a stock count. A count is the sum of its movements; nothing is posted to the ledger.
@@ -147,7 +148,7 @@ final class StockKeeping
                     throw new PurchasesException('Choose one of your stock items.', 'item');
                 }
 
-                $line->fill(['goes_to' => $goesTo, 'stock_item_id' => $itemId])->save();
+                $line->fill(['goes_to' => $goesTo, 'stock_item_id' => $itemId, 'equipment_uuid' => $line->equipment_uuid ?? ($goesTo === 'equipment' ? (string) Str::uuid() : null)])->save();
                 foreach ($arrived as $row) {
                     $this->countIn($by, $line, $row, $row->receipt);
                 }

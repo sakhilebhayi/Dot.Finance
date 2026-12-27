@@ -10,6 +10,7 @@ use App\Models\Purchases\StockItem;
 use App\Rules\MoneyAmount;
 use App\Services\Controls\ApprovalService;
 use App\Services\InfoDot\InfoDotWorkLinks;
+use App\Services\Purchases\DeliveredEquipment;
 use App\Services\Purchases\PurchaseLedger;
 use App\Services\Purchases\PurchaseMatch;
 use App\Services\Purchases\PurchaseOrderRenderer;
@@ -79,7 +80,7 @@ class PurchaseOrderController extends PurchasesController
         });
     }
 
-    public function show(PurchaseOrder $purchaseOrder, ApprovalService $approvals, PurchaseOrderRenderer $renderer, PurchaseMatch $match): View
+    public function show(Request $request, PurchaseOrder $purchaseOrder, ApprovalService $approvals, PurchaseOrderRenderer $renderer, PurchaseMatch $match): View
     {
         $this->authorize('view', $purchaseOrder);
         $purchaseOrder->load(['lines', 'party', 'requester', 'orderer', 'receipts.lines.orderLine', 'receipts.receiver', 'bills']);
@@ -90,6 +91,7 @@ class PurchaseOrderController extends PurchasesController
             'baseCurrency' => $this->baseCurrency(),
             'progress' => $purchaseOrder->wasOrdered() ? $match->progress($purchaseOrder) : [],
             'stockItems' => StockItem::enabled() && $purchaseOrder->status !== 'cancelled' && $this->gate(Capability::EnterBill) ? StockItem::query()->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $purchaseOrder->lines->pluck('stock_item_id')->filter()))->orderBy('name')->get(['id', 'name', 'unit']) : null,
+            'equipmentLinks' => $this->gate(Capability::EnterBill) ? app(DeliveredEquipment::class)->links($this->user($request), $purchaseOrder) : [],
             'receiptToken' => Str::uuid()->toString(),
             'suppliers' => $purchaseOrder->status === 'approved' ? $this->suppliers() : collect(),
             'deliveryAddress' => $purchaseOrder->status === 'approved' ? $renderer->deliveryAddress($this->ledger()) : '',

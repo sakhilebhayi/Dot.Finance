@@ -34,6 +34,19 @@ the item says it needs a count.
 The switch closes the pages. An order line that was already pointed at an item keeps counting its deliveries, so the record is right when stock is
 turned on again.
 
+## Equipment and Dot.Assets
+
+Off by default: `FINANCE_ASSETS_LINK_ENABLED=true`, with purchase orders, stock and Dot Connect on, here and in Dot.Assets.
+
+When equipment has arrived, the order's page offers **Add to Dot.Assets** for that line. The link carries a reference and nothing else. Dot.Assets
+asks `GET /api/connect/v1/equipment/{uuid}` for the details in the person's own name, so only someone who may read these books gets them: the
+description, how many are here, when the last came, the supplier, the order number and the price on the order. Dot.Assets fills in a new asset
+with them. The person checks it, and someone else approves it there, like any other asset.
+
+- Dot.Assets does not register more of a line than arrived.
+- The price is what the order says. The supplier's bill can differ, and Dot.Assets says so beside the amount.
+- Nothing is written here, and undoing a delivery does not remove an asset that was already made from it.
+
 ## Who may do what
 
 Anyone who may read the books sees the stock. Whoever may enter bills (owner, finance manager, accountant, bookkeeper) keeps it. The person who
