@@ -22,6 +22,8 @@ use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseReceipt;
 use App\Models\Purchases\PurchaseSetting;
 use App\Models\Purchases\RecurringBill;
+use App\Models\Purchases\StockItem;
+use App\Models\Purchases\StockMovement;
 use App\Models\Purchases\SupplierProfile;
 use App\Models\RecurringRule;
 use App\Models\Reporting\ReportPreset;
@@ -150,6 +152,16 @@ class FinanceAudit
             'type' => 'purchase_receipt',
             'values' => ['purchase_order_id', 'received_on', 'received_by', 'undone_at', 'undone_by'],
             'text' => ['note', 'undone_reason'],
+        ],
+        StockItem::class => [
+            'type' => 'stock_item',
+            'values' => ['name', 'code', 'unit', 'low_at_e4', 'is_active'],
+            'text' => ['kept_at'],
+        ],
+        StockMovement::class => [
+            'type' => 'stock_movement',
+            'values' => ['stock_item_id', 'kind', 'quantity_e4', 'happened_on', 'purchase_receipt_line_id'],
+            'text' => ['note'],
         ],
         PurchaseSetting::class => [
             'type' => 'purchase_setting',

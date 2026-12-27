@@ -51,7 +51,7 @@ An open order has **Has something arrived?**: how many of each line came, on whi
 so can the person who asked for the goods. Deliveries may come in parts, and more than was ordered may be recorded, because it happens.
 
 A delivery is never edited or deleted. A wrong one is undone with a reason and stays on record. An order with a delivery cannot be cancelled:
-it is closed, saying what did not come. Nothing goes into stock and nothing is posted.
+it is closed, saying what did not come. Nothing is posted. Goods can be counted as stock: see `docs/STOCK.md`.
 
 ## The supplier's bill
 
@@ -73,7 +73,6 @@ at every bill sets a rule for bills. Supplier credit notes are not counted again
 
 ## Still to build
 
-- **Stock**: what arrived does not change a stock count.
 - **From InfoDot**: a process step asking for a purchase request, as it asks for a bill today. The kind would be `purchase_request`, needing the
   capability `request-purchase`, opened at `purchases.orders.create` and shown at `purchases.orders.show`. The step is finished when the order is
   `ordered` or `closed`; a cancelled one is not finished. Built 2026-12-27, and accepted only while purchase orders are switched on. The step is

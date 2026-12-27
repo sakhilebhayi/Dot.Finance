@@ -11,10 +11,13 @@ use App\Models\Purchases\PurchaseOrder;
 use App\Models\Purchases\PurchaseReceipt;
 use App\Models\Purchases\PurchaseSetting;
 use App\Models\Purchases\RecurringBill;
+use App\Models\Purchases\StockItem;
+use App\Models\Purchases\StockMovement;
 use App\Models\Purchases\SupplierProfile;
 use App\Observers\FinanceAuditObserver;
 use App\Policies\Purchases\PurchaseOrderPolicy;
 use App\Policies\Purchases\PurchasePolicy;
+use App\Policies\Purchases\StockItemPolicy;
 use App\Services\Purchases\ApLedger;
 use App\Services\Purchases\Extraction\ExtractorManager;
 use App\Services\Purchases\MissingDocuments;
@@ -57,8 +60,9 @@ class PurchasesServiceProvider extends ServiceProvider
             Gate::policy($model, PurchasePolicy::class);
         }
         Gate::policy(PurchaseOrder::class, PurchaseOrderPolicy::class);
+        Gate::policy(StockItem::class, StockItemPolicy::class);
 
-        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class, PurchaseOrder::class, PurchaseReceipt::class] as $model) {
+        foreach ([Bill::class, ExpenseClaim::class, PaymentRun::class, RecurringBill::class, PurchaseSetting::class, SupplierProfile::class, PurchaseOrder::class, PurchaseReceipt::class, StockItem::class, StockMovement::class] as $model) {
             $model::observe(FinanceAuditObserver::class);
         }
 
@@ -73,6 +77,7 @@ class PurchasesServiceProvider extends ServiceProvider
     {
         $group = 'purchases';
         Navigation::add($group, ['key' => 'purchase-orders', 'label' => 'Purchase orders', 'icon' => 'shopping-bag', 'routes' => ['purchases.orders.index'], 'switch' => 'purchases.orders.enabled', 'match' => ['purchases.orders.*']]);
+        Navigation::add($group, ['key' => 'purchase-stock', 'label' => 'Stock', 'icon' => 'package', 'routes' => ['purchases.stock.index'], 'switch' => 'purchases.stock.enabled', 'match' => ['purchases.stock.*']]);
         Navigation::add($group, ['key' => 'purchase-payments', 'label' => 'Supplier payments', 'icon' => 'send', 'routes' => ['purchases.payments.index'], 'match' => ['purchases.payments.*', 'purchases.runs.*']]);
         Navigation::add($group, ['key' => 'purchase-receipts', 'label' => 'Receipts inbox', 'icon' => 'inbox', 'routes' => ['purchases.receipts.index'], 'can' => 'record-entries', 'match' => ['purchases.receipts.*']]);
         Navigation::add($group, ['key' => 'purchase-documents', 'label' => 'Needs documents', 'icon' => 'file-up', 'routes' => ['purchases.documents.index'], 'match' => ['purchases.documents.*']]);
@@ -101,6 +106,13 @@ class PurchasesServiceProvider extends ServiceProvider
                 $toOrder = PurchaseOrder::query()->where('status', 'approved')->count();
                 if ($toOrder > 0) {
                     $items[] = ['key' => 'purchases-to-order', 'tone' => 'neutral', 'count' => $toOrder, 'text' => $toOrder === 1 ? '1 approved purchase is waiting to be ordered' : "{$toOrder} approved purchases are waiting to be ordered", 'href' => $url.'?status=approved'];
+                }
+            }
+
+            if (StockItem::enabled() && Gate::allows(Capability::ViewFinance->value) && ($url = fx_route(['purchases.stock.index']))) {
+                $low = StockItem::query()->runningLow()->count();
+                if ($low > 0) {
+                    $items[] = ['key' => 'stock-low', 'tone' => 'neutral', 'count' => $low, 'text' => $low === 1 ? '1 stock item is running low' : "{$low} stock items are running low", 'href' => $url.'?show=low'];
                 }
             }
 
