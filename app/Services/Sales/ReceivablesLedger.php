@@ -252,7 +252,7 @@ final class ReceivablesLedger
             }
         }
 
-        return ['rows' => array_values($rows), 'totals' => $totals, 'as_of' => $asOf->toDateString(), 'basis' => $basis];
+        return ['rows' => $rows, 'totals' => $totals, 'as_of' => $asOf->toDateString(), 'basis' => $basis];
     }
 
     /** The receivables account of the general ledger: debits less credits, in base currency. */

@@ -73,12 +73,6 @@ parameters:
 			path: app/Console/Commands/Licences/PushOutbox.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/Sales/DemoSeedSales.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Account\:\:\$gl_account_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -103,24 +97,6 @@ parameters:
 			path: app/Http/Controllers/Api/LicenceEntitlementController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/AuditController.php
-
-		-
-			message: '#^Parameter \#1 \$entry of method App\\Support\\Audit\\AuditEntryView\:\:present\(\) expects App\\Models\\FinanceAuditLog, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/AuditController.php
-
-		-
-			message: '#^Parameter \#1 \$entry of static method App\\Support\\Audit\\AuditEntryView\:\:referencedIds\(\) expects App\\Models\\FinanceAuditLog, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/AuditController.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -141,12 +117,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Bank/ReconciliationController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Bank\\ReconciliationController\:\:activeMatches\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{match\: App\\Models\\Bank\\BankMatch, lines\: Illuminate\\Support\\Collection\<int, stdClass\>, entries\: Illuminate\\Support\\Collection\<int, stdClass\>\}\>\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Bank/ReconciliationController.php
 
@@ -379,78 +349,6 @@ parameters:
 			path: app/Http/Controllers/Sales/SalesController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gross_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$parent_line_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Sales/SalesDocumentController.php
-
-		-
 			message: '#^Parameter \#3 \$party of method App\\Services\\Sales\\TaxInvoiceChecklist\:\:evaluate\(\) expects App\\Models\\Shared\\Party\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -467,12 +365,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/Http/Controllers/Shared/PartyController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
@@ -1465,12 +1357,6 @@ parameters:
 			path: app/Models/Transaction.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Transaction.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -1657,18 +1543,6 @@ parameters:
 			path: app/Services/Bank/LineActions.php
 
 		-
-			message: '#^Comparison operation "\>\=" between 0 and 400 is always false\.$#'
-			identifier: greaterOrEqual.alwaysFalse
-			count: 1
-			path: app/Services/Bank/MatchEngine.php
-
-		-
-			message: '#^Comparison operation "\>\=" between 0\|1 and 800 is always false\.$#'
-			identifier: greaterOrEqual.alwaysFalse
-			count: 1
-			path: app/Services/Bank/MatchEngine.php
-
-		-
 			message: '#^Parameter \#1 \$session of method App\\Services\\Bank\\ReconciliationService\:\:lockDraft\(\) expects App\\Models\\Bank\\BankReconciliation, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1696,12 +1570,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Controls/AccessReport.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\Builders\\AppendOnlyBuilder\<App\\Models\\FinanceAuditLog\>\:\:forContext\(\)\.$#'
-			identifier: method.notFound
-			count: 2
 			path: app/Services/Controls/AccessReport.php
 
 		-
@@ -1747,12 +1615,6 @@ parameters:
 			path: app/Services/Controls/ApprovalService.php
 
 		-
-			message: '#^Method App\\Services\\Controls\\ApprovalService\:\:waitingFor\(\) should return Illuminate\\Support\\Collection\<int, array\{request\: App\\Models\\Controls\\ApprovalRequest, blocked\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{request\: App\\Models\\Controls\\ApprovalRequest, blocked\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Controls/ApprovalService.php
-
-		-
 			message: '#^Parameter \#1 \$capability of method App\\Support\\Ledger\\LedgerAccess\:\:can\(\) expects App\\Enums\\Capability, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1779,12 +1641,6 @@ parameters:
 		-
 			message: '#^Cannot call method label\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: app/Services/Controls/LedgerRoles.php
-
-		-
-			message: '#^Method App\\Services\\Controls\\LedgerRoles\:\:members\(\) should return Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess, infodot\: string, grant\: App\\Models\\Controls\\LedgerMemberRole\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, access\: App\\Support\\Ledger\\LedgerAccess, infodot\: string, grant\: App\\Models\\Controls\\LedgerMemberRole\|null\}\>\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Services/Controls/LedgerRoles.php
 
@@ -1861,22 +1717,10 @@ parameters:
 			path: app/Services/Intelligence/Answer.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\Builders\\AppendOnlyBuilder\<App\\Models\\FinanceAuditLog\>\:\:forContext\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Services/Intelligence/Detectors/BankDetailChangeDetector.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Services/Intelligence/Detectors/BankDetailChangeDetector.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/Services/Intelligence/Detectors/DuplicatePartyDetector.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
@@ -1963,12 +1807,6 @@ parameters:
 			path: app/Services/LedgerSummary.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Licences/LicenceInvoicer.php
-
-		-
 			message: '#^Method App\\Services\\Licences\\LicenceInvoicer\:\:seller\(\) should return array\{App\\Support\\Ledger\\LedgerContext, App\\Models\\User\} but returns array\{App\\Support\\Ledger\\LedgerContext, Illuminate\\Database\\Eloquent\\Model\}\.$#'
 			identifier: return.type
 			count: 1
@@ -2009,18 +1847,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Licences/LicenceWebhookProcessor.php
-
-		-
-			message: '#^Expression on left side of \?\? is always null\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Services/Paystack/PlanRegistry.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Paystack/PlanRegistry.php
 
 		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
@@ -2347,12 +2173,6 @@ parameters:
 			path: app/Services/Purchases/PaymentRunService.php
 
 		-
-			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{party\: Illuminate\\Database\\Eloquent\\Model\|null, items\: non\-empty\-list\<array\{type\: string, id\: int, number\: string, due\: string, open\: int\}\>, total\: int, held\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{party\: Illuminate\\Database\\Eloquent\\Model\|null, items\: non\-empty\-list\<array\{type\: string, id\: int, number\: string, due\: string, open\: int\}\>, total\: int, held\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Purchases/PaymentRunService.php
-
-		-
 			message: '#^Parameter \#1 \$party of method App\\Services\\Purchases\\SupplierBankDetails\:\:pending\(\) expects App\\Models\\Shared\\Party, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2363,18 +2183,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Purchases/PaymentRunService.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Purchases/PurchaseOpenItems.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Purchases/PurchasesPayables.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
@@ -2527,74 +2335,8 @@ parameters:
 			path: app/Services/Sales/CashSettlement.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Sales/CreditNotes.php
-
-		-
-			message: '#^Parameter \#1 \$line of method App\\Services\\Sales\\CreditNotes\:\:grossLeft\(\) expects App\\Models\\Sales\\SalesDocumentLine, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Services/Sales/CreditNotes.php
 
@@ -2647,106 +2389,10 @@ parameters:
 			path: app/Services/Sales/DocumentDrafts.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{description\: string, unit\: string\|null, quantity\: string, unit_cents\: int, discount_bp\: int, discount_cents\: int, tax_code\: string\|null, income_account_id\: int\<0, max\>\|null, parent_line_id\: int\<0, max\>\|null\}, Closure\(App\\Models\\Sales\\SalesDocumentLine\)\: array\{description\: string, unit\: string\|null, quantity\: string, unit_cents\: int, discount_bp\: int, discount_cents\: int, tax_code\: string\|null, income_account_id\: int\<0, max\>\|null, parent_line_id\: int\<0, max\>\|null\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Sales/DocumentIssuer.php
-
-		-
-			message: '#^Parameter \#2 \$keys of method App\\Services\\Sales\\DocumentIssuer\:\:assertChartReady\(\) expects list\<string\>, array\{2\?\: ''vat_output'', 0\: ''ar'', 1\: ''sales''\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Sales/DocumentIssuer.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_bp\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$discount_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$income_account_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:quantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
 			message: '#^Property App\\Services\\Sales\\DocumentLifecycle\:\:\$engine is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
 			path: app/Services/Sales/DocumentLifecycle.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$net_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentRenderer.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rate_bp\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Sales/DocumentRenderer.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentRenderer.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tax_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Sales/DocumentRenderer.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_values contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Sales/DocumentRenderer.php
 
 		-
 			message: '#^Offset ''amount_cents'' on array\{document_id\: int, amount_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
@@ -2797,20 +2443,8 @@ parameters:
 			path: app/Services/Sales/ReceivablesLedger.php
 
 		-
-			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\>\.$#'
-			identifier: return.type
-			count: 3
-			path: app/Services/Sales/ReceivablesLedger.php
-
-		-
 			message: '#^Method App\\Services\\Sales\\ReceivablesLedger\:\:openRows\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int, party_id\: int, currency\: string, issue_date\: string, due_date\: string\|null, open_cents\: int, open_base_cents\: int, paid_cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, stdClass\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Services/Sales/ReceivablesLedger.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<array\{on_account\: int, total\: \(float\|int\), count\: int\<0, max\>, current\: \(float\|int\), d30\: \(float\|int\), d60\: \(float\|int\), d90\: \(float\|int\), d120\: \(float\|int\), \.\.\.\}\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
 			count: 1
 			path: app/Services/Sales/ReceivablesLedger.php
 
@@ -2845,12 +2479,6 @@ parameters:
 			path: app/Services/Sales/SalesOpenItems.php
 
 		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Sales/SalesOpenItems.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between int\<0, max\> and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -2869,12 +2497,6 @@ parameters:
 			path: app/Services/Sales/SalesPosting.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{income\: ''sales''\|int\<0, max\>, tax_code_id\: int\<0, max\>\|null, tax_code\: string\|null, net\: int, tax\: int\}, Closure\(App\\Models\\Sales\\SalesDocumentLine\)\: array\{income\: ''sales''\|int\<0, max\>, tax_code_id\: int\<0, max\>\|null, tax_code\: string\|null, net\: int, tax\: int\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Sales/SalesPosting.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2884,18 +2506,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Services/Sales/SalesReceivables.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\<0, max\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Sales/SalesReceivables.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Services/Sales/SalesReceivables.php
 
 		-
@@ -2965,12 +2575,6 @@ parameters:
 			path: app/Services/Sales/TaxInvoiceChecklist.php
 
 		-
-			message: '#^Method App\\Services\\Shared\\FxService\:\:best\(\) should return App\\Models\\Shared\\FxRate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Shared/FxService.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\Shared\\PaymentAllocation\)\: bool given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3005,42 +2609,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: app/Services/Shared/TaxCalculator.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Shared\\TaxCode\)\: bool given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Shared/TaxRuleBook.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Shared\\TaxRate\)\: bool given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Shared/TaxRuleBook.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxCode\)\: \(0\|1\) given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Shared/TaxRuleBook.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxCode\)\: array\{0\|1, string, int\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Shared/TaxRuleBook.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\Shared\\TaxRate\)\: array\{0\|1, string, int\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Shared/TaxRuleBook.php
-
-		-
-			message: '#^Parameter \#4 \$candidates of method App\\Services\\Shared\\TaxRuleBook\:\:refusal\(\) expects list\<App\\Models\\Shared\\TaxCode\|App\\Models\\Shared\\TaxRate\|App\\Models\\Shared\\TaxRule\>, array\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Shared/TaxRuleBook.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$total\.$#'
@@ -3235,12 +2803,6 @@ parameters:
 			path: app/Services/Tax/TaxChecklists.php
 
 		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Tax/TaxDeadlines.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_date\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3253,28 +2815,10 @@ parameters:
 			path: app/Services/Tax/TaxExplainer.php
 
 		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Tax/TaxObligationsForPlanning.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>wizard_completed_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Tax/TaxProfiles.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between float and 0 will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/Tax/TaxReminder.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between float and 1 will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
-			path: app/Services/Tax/TaxReminder.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount_cents\.$#'
@@ -3329,12 +2873,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Tax/TaxReturnService.php
-
-		-
-			message: '#^Parameter \#2 \$parameters of function fx_route expects array\<string, mixed\>, array\<int, int\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Tax/TaxSummaryForReports.php
 
 		-
 			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
@@ -3475,12 +3013,6 @@ parameters:
 			path: app/Support/Audit/AuditEntryView.php
 
 		-
-			message: '#^Method App\\Support\\FinanceAudit\:\:record\(\) should return App\\Models\\FinanceAuditLog but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/FinanceAudit.php
-
-		-
 			message: '#^Comparison operation "\<\=" between int\<min, 12\> and 12 is always true\.$#'
 			identifier: smallerOrEqual.alwaysTrue
 			count: 1
@@ -3575,12 +3107,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Support/Search/BooksSearch.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Support/Ui/Navigation.php
 
 		-
 			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(array\{key\: mixed, label\: mixed, icon\: mixed, url\: string\|null, available\: bool, active\: int, action\: mixed\}\)\: bool\)\|null, Closure\(mixed\)\: int given\.$#'

@@ -101,7 +101,7 @@ final class TaxReminder
     /** @return array{title: string, body: string} */
     private function wording(TaxDeadline $d, CarbonImmutable $due, CarbonImmutable $today): array
     {
-        $days = $today->diffInDays($due, false);
+        $days = (int) $today->startOfDay()->diffInDays($due->startOfDay(), false); // Carbon returns a float, which never === 1 or 0
         $when = match (true) {
             $days > 1 => "is due in {$days} days, on {$due->format('j F Y')}",
             $days === 1 => "is due tomorrow, {$due->format('j F Y')}",

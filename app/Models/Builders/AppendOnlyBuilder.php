@@ -3,6 +3,7 @@
 namespace App\Models\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
 /**
@@ -12,6 +13,10 @@ use LogicException;
  * only in the model would leave `FinanceAuditLog::query()->update(...)` open.
  * (Raw DB::table() access is outside what any Eloquent guard can stop; the
  * only real defence there is database permissions, noted in the PR.)
+ *
+ * @template TModel of Model
+ *
+ * @extends Builder<TModel>
  */
 class AppendOnlyBuilder extends Builder
 {

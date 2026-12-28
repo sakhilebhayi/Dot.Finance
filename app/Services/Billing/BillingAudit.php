@@ -72,9 +72,6 @@ final class BillingAudit
 
         BillingAuditEntry::query()->orderBy('sequence')->chunk(1000, function ($rows) use (&$problems, &$previous, &$expected) {
             foreach ($rows as $row) {
-                if (! $row instanceof BillingAuditEntry) {
-                    continue;
-                }
                 if ($row->sequence !== $expected) {
                     $problems[] = "Row {$expected} is missing (found {$row->sequence}).";
                 }

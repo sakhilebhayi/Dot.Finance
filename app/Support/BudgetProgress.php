@@ -27,7 +27,7 @@ final class BudgetProgress
         $scale = max($spent, $limit);
         $mark = $scale > 0 ? intdiv($limit * 100, $scale) : 100;
         $within = $scale > 0 ? intdiv(min($spent, $limit) * 100, $scale) : 0;
-        $overrun = $over && $scale > 0 ? 100 - $mark : 0;
+        $overrun = $over ? 100 - $mark : 0;
 
         if ($over) {
             $caption = Money::format($overCents, $currency).' over the limit ('.$overPct.'% more than planned)';

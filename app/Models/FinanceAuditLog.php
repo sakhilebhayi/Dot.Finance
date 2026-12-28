@@ -34,6 +34,7 @@ class FinanceAuditLog extends Model
         static::deleting(fn () => throw new LogicException('The finance audit log is append-only: rows cannot be deleted.'));
     }
 
+    /** @return AppendOnlyBuilder<*> */
     public function newEloquentBuilder($query): AppendOnlyBuilder
     {
         return new AppendOnlyBuilder($query);

@@ -43,7 +43,7 @@ final class Workpaper
             'input_tax_cents' => $frozen ? $return->input_tax_cents : $computed->inputTaxCents,
             'payable_cents' => $frozen ? $return->payable_cents : $computed->payableCents,
             'rule_versions' => $frozen ? ($return->rule_versions ?? []) : $computed->ruleVersions,
-            'reconciliation' => $frozen ? ($return->reconciliation ?? []) : ($computed->reconciliation ?? []),
+            'reconciliation' => $frozen ? ($return->reconciliation ?? []) : $computed->reconciliation,
             'adjustments' => $frozen ? ($return->figures['adjustments'] ?? []) : $return->activeAdjustments()->get()->map(fn ($a) => ['id' => $a->id, 'box' => $a->box_code, 'kind' => $a->kind, 'amount_cents' => $a->amount_cents, 'reason' => $a->reason])->all(),
             'notes' => $frozen ? ($return->figures['notes'] ?? []) : $computed->notes,
             'checklist' => $this->filing->instructions($return),

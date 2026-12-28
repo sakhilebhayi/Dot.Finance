@@ -12,7 +12,7 @@ namespace App\Support;
  */
 final class Glossary
 {
-    /** @var array<string, array{0: string, 1: string}>|null label and explanation by key */
+    /** @var array<string, array{label: string, explanation: string}>|null label and explanation by key */
     private static ?array $cache = null;
 
     /** @return array<string, array{label: string, explanation: string}> */
