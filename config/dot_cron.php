@@ -20,6 +20,9 @@ return [
         'sales:send-reminders',
         // Tries reminder and notice emails that failed in the last three days again, hourly.
         'finance:mail:retry',
+        // Repeating invoices and bills a business has set up. They create documents and email nobody. Restarted by the owner's order.
+        'sales:run-recurring',
+        'finance:purchases:recurring-bills',
         // Digital office O4: feeds the company's office on InfoDot, as for Dot.Tasks, Dot.HR and Dot.Projects. Remove this line to
         // pause it with the other jobs.
         'finance:report-activity',
