@@ -18,6 +18,8 @@ return [
     'essential' => [
         'finance:notifications:run',
         'sales:send-reminders',
+        // Tries reminder and notice emails that failed in the last three days again, hourly.
+        'finance:mail:retry',
         // Digital office O4: feeds the company's office on InfoDot, as for Dot.Tasks, Dot.HR and Dot.Projects. Remove this line to
         // pause it with the other jobs.
         'finance:report-activity',

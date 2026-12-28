@@ -12,8 +12,18 @@ class NotificationPreference extends Model
 {
     use HasLedgerContext;
 
-    /** What a person gets when they have never chosen: in the app and by e-mail, not forwarded to Dot.Notify. */
-    public const DEFAULTS = ['in_app' => true, 'email' => true, 'notify' => false];
+    /** The kinds emailed to a person who has never chosen: the ones with a date or another person waiting. The rest are theirs to switch on. */
+    public const EMAILED_BY_DEFAULT = ['approval_waiting', 'tax_deadline'];
+
+    /**
+     * What a person gets when they have never chosen: everything in the app, two kinds by e-mail, nothing forwarded to Dot.Notify.
+     *
+     * @return array{in_app: bool, email: bool, notify: bool}
+     */
+    public static function defaults(string $kind): array
+    {
+        return ['in_app' => true, 'email' => in_array($kind, self::EMAILED_BY_DEFAULT, true), 'notify' => false];
+    }
 
     protected $fillable = ['user_id', 'team_id', 'member_user_id', 'kind', 'in_app', 'email', 'notify'];
 

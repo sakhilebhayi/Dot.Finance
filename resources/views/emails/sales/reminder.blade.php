@@ -25,4 +25,8 @@ If you have already paid, please ignore this message, and thank you.
 
 Thank you,<br>
 {{ $businessName }}
+@if ($unsubscribeUrl)
+
+[Stop reminders from {{ $businessName }}]({{ $unsubscribeUrl }})
+@endif
 @endcomponent

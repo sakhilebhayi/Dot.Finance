@@ -6,6 +6,7 @@ use App\Mail\PurchaseOrderMail;
 use App\Models\Purchases\PurchaseOrder;
 use App\Services\Purchases\PurchaseOrderRenderer;
 use App\Support\Ledger\LedgerContext;
+use App\Support\OutgoingMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -50,7 +51,13 @@ class SendPurchaseOrder implements ShouldQueue
                 return;
             }
 
-            Mail::to($order->sent_to)->send(new PurchaseOrderMail($order, $renderer->businessName($order), $this->message, $renderer->pdf($order), $renderer->filename($order), $order->buyer_snapshot['email'] ?? null));
+            if (! OutgoingMail::isOn()) {
+                $order->fill(['send_error' => 'Email was switched off before it could be sent. Nothing was sent.'])->save();
+
+                return;
+            }
+
+            Mail::to($order->sent_to)->send(new PurchaseOrderMail($order, $renderer->businessName($order), $this->message, $renderer->pdf($order), $renderer->filename($order), $renderer->replyAddress($order)));
             $order->fill(['sent_at' => now()])->save();
         });
     }

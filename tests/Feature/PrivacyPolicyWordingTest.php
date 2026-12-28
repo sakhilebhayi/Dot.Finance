@@ -13,6 +13,8 @@ class PrivacyPolicyWordingTest extends TestCase
             ->assertSee('Purchases and stock:')
             ->assertSee('according to the role each one holds')
             ->assertSee('but not the reason for the purchase')
+            ->assertSee('Email sent for your business:')
+            ->assertSee('to stop further reminders')
             ->assertSee('stay with the business when you delete your account')
             ->assertDontSee('single-user platform');
     }

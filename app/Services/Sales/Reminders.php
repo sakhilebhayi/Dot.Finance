@@ -12,6 +12,7 @@ use App\Models\Shared\Party;
 use App\Models\User;
 use App\Services\Sales\Gateways\ManualGateway;
 use App\Support\Ledger\LedgerContext;
+use App\Support\OutgoingMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -70,11 +71,29 @@ final class Reminders
         return $out;
     }
 
-    /** @return array<string, int> */
+    /** Why this business can send no reminder at all, in words for its owner; null when it can. */
+    public function blockedBecause(LedgerContext $context): ?string
+    {
+        return match (true) {
+            ! OutgoingMail::isOn() => OutgoingMail::OFF.' Nothing was sent.',
+            OutgoingMail::replyAddress($context) === null => OutgoingMail::NO_REPLY_ADDRESS,
+            default => null,
+        };
+    }
+
+    /**
+     * While reminders are blocked nothing is sent and nothing is logged: a log row would count as the one reminder for that day.
+     *
+     * @return array<string, int>
+     */
     public function runFor(LedgerContext $context, ?CarbonImmutable $today = null, bool $dryRun = false): array
     {
         $today ??= CarbonImmutable::today();
         $counts = ['due' => 0, 'handed_to_mailer' => 0, 'skipped_opt_out' => 0, 'skipped_no_email' => 0, 'skipped_paid' => 0, 'already_logged' => 0, 'failed' => 0];
+
+        if (! $dryRun && $this->blockedBecause($context) !== null) {
+            return $counts;
+        }
 
         LedgerContext::run($context, function () use ($context, $today, $dryRun, &$counts) {
             $profile = $this->profiles->for($context);
@@ -128,6 +147,10 @@ final class Reminders
         $today ??= CarbonImmutable::today();
         $context = $customer->ledgerContext();
         $counts = ['due' => 0, 'handed_to_mailer' => 0, 'skipped_opt_out' => 0, 'skipped_no_email' => 0, 'skipped_paid' => 0, 'already_logged' => 0, 'failed' => 0];
+
+        if ($this->blockedBecause($context) !== null) {
+            return $counts;
+        }
 
         LedgerContext::run($context, function () use ($context, $customer, $today, &$counts) {
             $profile = $this->profiles->for($context);
@@ -209,6 +232,11 @@ final class Reminders
         $log = SalesReminder::query()->whereKey($logId)->first();
         if ($log === null || ! in_array($log->outcome, ['queued', 'failed'], true)) {
             return; // already sent, or no longer ours
+        }
+        if (($blocked = $this->blockedBecause($log->ledgerContext())) !== null) {
+            $log->forceFill(['outcome' => 'failed', 'detail' => $blocked, 'handled_at' => now()])->save();
+
+            return;
         }
 
         $document = SalesDocument::query()->find($log->document_id);

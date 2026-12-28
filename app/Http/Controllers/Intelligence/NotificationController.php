@@ -63,7 +63,7 @@ class NotificationController extends Controller
         $kinds = [];
         foreach (FinanceNotification::KINDS as $kind => $label) {
             $row = $rows->get($kind);
-            $kinds[$kind] = ['label' => $label] + ($row ? ['in_app' => $row->in_app, 'email' => $row->email, 'notify' => $row->notify] : NotificationPreference::DEFAULTS);
+            $kinds[$kind] = ['label' => $label] + ($row ? ['in_app' => $row->in_app, 'email' => $row->email, 'notify' => $row->notify] : NotificationPreference::defaults($kind));
         }
 
         return view('intel.preferences', ['kinds' => $kinds, 'notifyConnected' => $notify->enabled(), 'ledger' => $context]);

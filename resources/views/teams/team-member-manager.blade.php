@@ -13,6 +13,7 @@
             <x-slot name="form">
                 <p class="fx-lede">
                     {{ __('Please provide the email address of the person you would like to add to this team.') }}
+                    @unless (\App\Support\OutgoingMail::isOn()){{ \App\Support\OutgoingMail::OFF }} {{ __('Invitations can be made once it does.') }}@endunless
                 </p>
 
                 <!-- Member Email -->

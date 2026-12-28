@@ -158,6 +158,9 @@ final class DraftHandlers extends Handler
         if (! $this->reminders->available()) {
             return Answer::noData(Intent::DraftReminder, "I can't draft a reminder: payment reminders are sent from the Sales module, which is not available in this ledger yet.", $link);
         }
+        if (($blocked = $this->reminders->blockedBecause($context)) !== null) {
+            return Answer::noData(Intent::DraftReminder, "I can't draft a reminder. ".$blocked, $link);
+        }
 
         $name = trim((string) ($q->entities['party'] ?? ''));
         if ($name === '') {

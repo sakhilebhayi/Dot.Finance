@@ -15,6 +15,7 @@ use App\Services\Controls\ApprovalService;
 use App\Services\Shared\Numbering;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
+use App\Support\OutgoingMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -212,16 +213,13 @@ final class PurchaseOrderWorkflow
     }
 
     /** Queue the email. The row says it was asked for; only the job says it was handed to the mail system. */
-    /** The log mailer only writes to a file: with it nothing reaches a supplier, so the page must not say that it does. */
-    public static function canEmail(): bool
-    {
-        return config('mail.default') !== 'log';
-    }
-
     public function send(PurchaseOrder $order, string $to, ?string $message): PurchaseOrder
     {
-        if (! self::canEmail()) {
-            throw new PurchasesException('Dot.Finance does not send email yet. Download the order as a PDF and send it yourself.', 'no_email');
+        if (! OutgoingMail::isOn()) {
+            throw new PurchasesException(OutgoingMail::OFF.' Download the order as a PDF and send it yourself.', 'no_email');
+        }
+        if ($this->renderer->replyAddress($order) === null) {
+            throw new PurchasesException(OutgoingMail::NO_REPLY_ADDRESS, 'no_reply_address');
         }
 
         return $this->change($order, function (PurchaseOrder $locked) use ($to, $message) {
