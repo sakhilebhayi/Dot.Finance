@@ -87,6 +87,7 @@ class PurchaseOrderController extends PurchasesController
 
         return view('purchases.orders.show', [
             'order' => $purchaseOrder,
+            'canEmail' => PurchaseOrderWorkflow::canEmail(),
             'approval' => $purchaseOrder->status === 'draft' ? null : $approvals->latestFor($purchaseOrder),
             'baseCurrency' => $this->baseCurrency(),
             'progress' => $purchaseOrder->wasOrdered() ? $match->progress($purchaseOrder) : [],
