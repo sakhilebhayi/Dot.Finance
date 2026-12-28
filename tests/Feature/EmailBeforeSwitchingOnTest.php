@@ -184,6 +184,6 @@ class EmailBeforeSwitchingOnTest extends TestCase
     {
         config(['dot_cron.essential_only' => true]);
         $this->assertFalse(EssentialCron::isPaused('finance:mail:retry'));
-        $this->assertTrue(EssentialCron::isPaused('sales:run-recurring'));
+        $this->assertTrue(EssentialCron::isPaused('finance:generate-recurring-transactions'));
     }
 }
