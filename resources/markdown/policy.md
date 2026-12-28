@@ -25,7 +25,7 @@ We process personal information to:
 - create and maintain your account, and authenticate you when you sign in;
 - let you sign in once and move between connected Dot Ecosystem platforms without re-entering your credentials;
 - store, display, and let you organise your accounts, transactions, categories, and budgets;
-- email the documents, reminders and orders your business sends, and the notices about your books that you choose to get by email; and
+- email the documents, reminders and orders your business sends, and notices about your books, which you can switch off; and
 - keep Dot.Finance secure and prevent abuse.
 
 ## 4. AI-generated insights
