@@ -76,13 +76,16 @@
         @elseif ($order->send_error)<p>{{ $order->send_error }}</p>
         @elseif ($order->isSending())<p>The email to {{ $order->sent_to }} is on its way.</p>
         @elseif ($order->send_requested_at)<p>The email to {{ $order->sent_to }} was never confirmed as sent. Send it again.</p>@endif
-        @unless ($order->isSending())
+        @if (! $canEmail)
+        <p>Dot.Finance does not send email yet. Download the order as a PDF and send it to the supplier yourself.</p>
+        <x-fx.button :href="route('purchases.orders.pdf', $order)" variant="primary" icon="download">Download the order</x-fx.button>
+        @elseif (! $order->isSending())
         <form method="POST" action="{{ route('purchases.orders.send', $order) }}" class="fx-form">@csrf
             <x-fx.input name="to" id="send-to" type="email" label="Email address" :value="$order->sent_to ?? $order->party?->email" required maxlength="255" />
             <x-fx.textarea name="message" id="send-message" label="Message" rows="3" maxlength="2000" optional hint="The order goes along as a PDF." />
             <x-fx.button :variant="$order->sent_at ? 'secondary' : 'primary'" icon="send">{{ $order->sent_at ? 'Send it again' : 'Email the order' }}</x-fx.button>
         </form>
-        @endunless
+        @endif
     </x-fx.panel>
     <x-fx.panel title="Finished with it?">
         <form method="POST" action="{{ route('purchases.orders.close', $order) }}" class="fx-form">@csrf<x-fx.input name="close_reason" id="close-reason" label="Why you are closing it" required maxlength="255" hint="For example: everything has arrived." /><x-fx.button>Close the order</x-fx.button></form>

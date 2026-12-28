@@ -1,4 +1,4 @@
-_Last updated: 7 August 2026_
+_Last updated: 28 December 2026_
 
 This Privacy Policy explains how **BluePin Inc** ("BluePin", "we", "us", "our"), the company responsible for Dot.Finance, collects, uses, stores, and shares personal information when you use Dot.Finance and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
 
@@ -11,6 +11,8 @@ BluePin Inc is the responsible party for the personal information Dot.Finance pr
 **Account information** — your name, email address, and password (stored as a salted hash, never in plain text), via your Dot Ecosystem account.
 
 **Financial data you enter** — the accounts you add (name, type, institution, currency, balance), the transactions you record (description, amount, date, notes), the categories you create, and the budgets you set. This data is entered manually by you — Dot.Finance does not link to any bank or financial institution, and does not import or sync transactions automatically.
+
+**Purchases and stock:** if your business uses purchase requests, orders and stock, Dot.Finance keeps what you asked for and why, who asked, approved, ordered and received it, the supplier's name and contact details, and what came into stock and went out.
 
 **Technical information** — IP address, browser and device information, and session activity, collected automatically for security and to keep you signed in.
 
@@ -33,11 +35,11 @@ When you use another Dot Ecosystem platform to sign in to Dot.Finance (or vice v
 
 ## 6. Who can see your financial data
 
-Dot.Finance is a single-user platform today: your accounts, transactions, categories, and budgets are private to you and are not shared with other users, teams, or platforms. We do not sell your financial data, and we do not share it with third parties for their own marketing purposes.
+Your own books are private to you. A business's books can be seen by the members of that business, according to the role each one holds, and the owner decides who they are. An ordinary member sees only their own expense claims and, where the business allows it, their own purchase requests. When a business sends an order, the supplier receives the order, the business's details and the delivery address, but not the reason for the purchase. We do not sell your financial data, and we do not share it with third parties for their own marketing purposes.
 
 ## 7. How long we keep your information
 
-We keep your account and financial data for as long as your account is active. If you delete your account, your accounts, transactions, categories, budgets, and any AI-insight records are permanently deleted, except where we're required by law to retain certain records for longer.
+We keep your account and financial data for as long as your account is active. If you delete your account, your accounts, transactions, categories, budgets, and any AI-insight records are permanently deleted, except where we're required by law to retain certain records for longer. Records of a business, such as purchase requests and orders, stay with the business when you delete your account.
 
 ## 8. Security
 

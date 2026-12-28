@@ -289,6 +289,20 @@ class PurchaseOrdersTest extends TestCase
         $this->as($member)->get(route('purchases.orders.create'))->assertForbidden();
     }
 
+    public function test_without_working_email_the_page_offers_the_pdf_and_never_says_it_was_sent(): void
+    {
+        config(['mail.default' => 'log']);
+        $order = $this->ordered();
+        Queue::fake();
+
+        $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertOk()
+            ->assertSee('Download the order')->assertDontSee('Email the order');
+        $this->as($this->owner)->post(route('purchases.orders.send', $order), ['to' => 'acme@example.test'])->assertSessionHasErrors('purchases');
+
+        Queue::assertNothingPushed();
+        $this->assertNull($order->fresh()->send_requested_at);
+    }
+
     public function test_the_order_is_emailed_with_its_pdf_and_marked_sent_only_then(): void
     {
         Mail::fake();
