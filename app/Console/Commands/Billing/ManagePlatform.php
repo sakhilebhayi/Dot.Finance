@@ -55,7 +55,7 @@ class ManagePlatform extends Command
             'name' => $this->option('name'),
             'webhook_url' => $webhook,
             'status' => $this->option('pause') ? BillingPlatform::PAUSED : ($this->option('resume') ? BillingPlatform::ACTIVE : null),
-        ], fn ($v) => $v !== null && $v !== false))->save();
+        ], fn ($v) => $v !== null))->save();
 
         $this->info("{$platform->code}: {$platform->name}, {$platform->status}".($platform->webhook_url ? ", events to {$platform->webhook_url}" : ''));
 

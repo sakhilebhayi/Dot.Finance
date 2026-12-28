@@ -30,7 +30,7 @@ if (! function_exists('fx_route')) {
      * normal link. A route that needs parameters it was not given is treated as absent, not as an error.
      *
      * @param  string|list<string>  $names  one route name, or alternatives in order of preference
-     * @param  array<string, mixed>  $parameters
+     * @param  array<array-key, mixed>  $parameters  by name or by position, as route() takes them
      */
     function fx_route(string|array $names, array $parameters = []): ?string
     {

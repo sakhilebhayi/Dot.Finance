@@ -48,7 +48,7 @@ class ReturnController extends TaxController
             'boxes' => $frozen ? $taxReturn->figures['boxes'] : $computed->boxes,
             'totals' => ['output' => $frozen ? $taxReturn->output_tax_cents : $computed->outputTaxCents, 'input' => $frozen ? $taxReturn->input_tax_cents : $computed->inputTaxCents, 'payable' => $frozen ? $taxReturn->payable_cents : $computed->payableCents],
             'live' => $live,
-            'reconciliation' => $frozen ? ($taxReturn->reconciliation ?? []) : ($computed->reconciliation ?? []),
+            'reconciliation' => $frozen ? ($taxReturn->reconciliation ?? []) : $computed->reconciliation,
             'review' => $live->reconciliation['review'] ?? [],
             'checks' => $frozen ? ($taxReturn->checks ?? $checks) : $checks,
             'liveChecks' => $checks,

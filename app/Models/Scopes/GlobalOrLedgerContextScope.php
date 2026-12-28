@@ -24,7 +24,14 @@ final class GlobalOrLedgerContextScope implements Scope
         $builder->where(fn (Builder $q) => self::constrain($q, LedgerContext::current(), $model->getTable()));
     }
 
-    /** The visibility condition itself, for callers that name a context explicitly. */
+    /**
+     * The visibility condition itself, for callers that name a context explicitly.
+     *
+     * @template TBuilder of Builder<covariant Model>
+     *
+     * @param  TBuilder  $query
+     * @return TBuilder
+     */
     public static function constrain(Builder $query, ?LedgerContext $context, string $table): Builder
     {
         $global = fn (Builder $q) => $q->whereNull("{$table}.user_id")->whereNull("{$table}.team_id");

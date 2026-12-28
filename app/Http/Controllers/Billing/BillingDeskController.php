@@ -45,7 +45,7 @@ class BillingDeskController extends Controller
         ];
 
         if ($tab === 'audit') {
-            $rows = BillingAuditEntry::query()->orderByDesc('sequence')->limit(100)->get()->filter(fn ($r) => $r instanceof BillingAuditEntry);
+            $rows = BillingAuditEntry::query()->orderByDesc('sequence')->limit(100)->get();
             $userIds = $rows->map(fn (BillingAuditEntry $r) => str_starts_with($r->actor, 'user:') ? (int) substr($r->actor, 5) : null)->filter()->unique();
             $data += [
                 'auditRows' => $rows,

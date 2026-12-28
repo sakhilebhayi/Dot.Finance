@@ -43,6 +43,7 @@ class BillingAuditEntry extends Model
         static::deleting(fn () => throw new LogicException('The billing audit is append-only: rows cannot be deleted.'));
     }
 
+    /** @return AppendOnlyBuilder<*> */
     public function newEloquentBuilder($query): AppendOnlyBuilder
     {
         return new AppendOnlyBuilder($query);

@@ -181,7 +181,7 @@ class ReconciliationController extends BankController
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    /** @return Collection<int, array<string, mixed>> */
+    /** @return Collection<int, array{match: BankMatch, lines: Collection<array-key, mixed>, entries: Collection<array-key, mixed>}> */
     private function activeMatches(BankReconciliation $session, int $limit)
     {
         $matches = BankMatch::query()->where('bank_reconciliation_id', $session->id)->where('state', 'active')->orderByDesc('id')->limit($limit)->get();

@@ -112,6 +112,7 @@ class SalesDocument extends Model implements Allocatable, Approvable
         return ['party_id' => Party::class, 'parent_id' => self::class, 'source_document_id' => self::class];
     }
 
+    /** @return HasMany<SalesDocumentLine, $this> */
     public function lines(): HasMany
     {
         return $this->hasMany(SalesDocumentLine::class, 'document_id')->orderBy('position');

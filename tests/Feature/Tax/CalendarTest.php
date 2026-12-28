@@ -222,6 +222,34 @@ class CalendarTest extends TestCase
         $this->assertSame(0, LedgerContext::run($this->tax, fn () => $reminders->undelivered($this->tax)->where('tax_deadline_id', $vat->id)->count()));
     }
 
+    /** The day count used to be a float, so "tomorrow", "today" and "1 day ago" were never written. */
+    public function test_a_reminder_says_how_far_away_the_deadline_is(): void
+    {
+        $expected = [
+            '2026-11-25' => 'is due in 5 days, on 30 November 2026.',
+            '2026-11-29' => 'is due tomorrow, 30 November 2026.',
+            '2026-11-30' => 'is due today, 30 November 2026.',
+            '2026-12-01' => 'was due on 30 November 2026 (1 day ago).',
+            '2026-12-02' => 'was due on 30 November 2026 (2 days ago).',
+        ];
+
+        $this->travelTo($this->d('2026-11-09 09:00'));
+        $profile = $this->vatProfile();
+        LedgerContext::run($this->tax, fn () => app(DeadlineGenerator::class)->generate($this->tax, $profile, CarbonImmutable::today()));
+        $vat = TaxDeadline::query()->forContext($this->tax)->where('obligation', 'vat201')->where('period_end', '2026-10-31')->firstOrFail();
+
+        foreach ($expected as $day => $words) {
+            foreach (['00:00', '09:00'] as $time) {
+                TaxReminderNotice::query()->forContext($this->tax)->delete();
+                LedgerContext::run($this->tax, fn () => app(TaxReminder::class)->refresh($this->tax, $this->d("{$day} {$time}")));
+                $notice = TaxReminderNotice::query()->forContext($this->tax)->where('tax_deadline_id', $vat->id)->firstOrFail();
+
+                $this->assertStringContainsString($words, $notice->body, "{$day} {$time}");
+                $this->assertStringEndsWith($day > '2026-11-30' ? 'is overdue' : 'is coming up', $notice->title, "{$day} {$time}");
+            }
+        }
+    }
+
     public function test_the_display_status_is_worked_out_from_the_dates(): void
     {
         $d = new TaxDeadline(['status' => 'open', 'due_date' => '2026-12-01']);

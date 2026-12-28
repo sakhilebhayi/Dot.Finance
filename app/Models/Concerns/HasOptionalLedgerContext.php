@@ -37,6 +37,8 @@ trait HasOptionalLedgerContext
     /**
      * Global rows plus the rows of $context (null = global only), ignoring the ambient context. The one
      * sanctioned way past GlobalOrLedgerContextScope: it always names a context.
+     *
+     * @return Builder<static>
      */
     public static function visibleTo(?LedgerContext $context): Builder
     {
@@ -45,7 +47,11 @@ trait HasOptionalLedgerContext
         return GlobalOrLedgerContextScope::constrain($model->newQueryWithoutScope(GlobalOrLedgerContextScope::class), $context, $model->getTable());
     }
 
-    /** Only global rows. */
+    /**
+     * Only global rows.
+     *
+     * @return Builder<static>
+     */
     public static function globalOnly(): Builder
     {
         $model = new static;
@@ -54,7 +60,11 @@ trait HasOptionalLedgerContext
         return $model->newQueryWithoutScope(GlobalOrLedgerContextScope::class)->whereNull("{$table}.user_id")->whereNull("{$table}.team_id");
     }
 
-    /** Only the rows this ledger owns (its overrides). */
+    /**
+     * Only the rows this ledger owns (its overrides).
+     *
+     * @return Builder<static>
+     */
     public static function ownedBy(LedgerContext $context): Builder
     {
         $model = new static;
@@ -66,7 +76,11 @@ trait HasOptionalLedgerContext
             : $query->where("{$table}.user_id", $context->userId)->whereNull("{$table}.team_id");
     }
 
-    /** Every row of every owner, for integrity checks (overlapping versions) that must see the whole table. Never for display. */
+    /**
+     * Every row of every owner, for integrity checks (overlapping versions) that must see the whole table. Never for display.
+     *
+     * @return Builder<static>
+     */
     public static function everyRow(): Builder
     {
         return (new static)->newQueryWithoutScope(GlobalOrLedgerContextScope::class);
