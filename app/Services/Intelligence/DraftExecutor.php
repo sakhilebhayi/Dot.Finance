@@ -215,6 +215,9 @@ final class DraftExecutor
         if (! $this->reminders->available()) {
             throw ValidationException::withMessages(['draft' => 'Payment reminders are not available in this ledger.']);
         }
+        if (($blocked = $this->reminders->blockedBecause($context)) !== null) {
+            throw ValidationException::withMessages(['draft' => $blocked]);
+        }
 
         $party = Party::query()->forContext($context)->customers()->findOrFail($draft->payload['party_id'] ?? 0);
         $this->reminders->send($party, $user);

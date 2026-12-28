@@ -14,6 +14,8 @@ BluePin Inc is the responsible party for the personal information Dot.Finance pr
 
 **Purchases and stock:** if your business uses purchase requests, orders and stock, Dot.Finance keeps what you asked for and why, who asked, approved, ordered and received it, the supplier's name and contact details, and what came into stock and went out.
 
+**Email sent for your business:** if your business emails an invoice, quote, payment reminder or purchase order from Dot.Finance, we use the address you give to send it. We keep that address, what was sent and when, and whether it was accepted for sending. Replies go to your business's own email address. Every payment reminder has a link your customer can use to stop further reminders.
+
 **Technical information** — IP address, browser and device information, and session activity, collected automatically for security and to keep you signed in.
 
 ## 3. Why we process your information
@@ -22,7 +24,8 @@ We process personal information to:
 
 - create and maintain your account, and authenticate you when you sign in;
 - let you sign in once and move between connected Dot Ecosystem platforms without re-entering your credentials;
-- store, display, and let you organise your accounts, transactions, categories, and budgets; and
+- store, display, and let you organise your accounts, transactions, categories, and budgets;
+- email the documents, reminders and orders your business sends, and notices about your books, which you can switch off; and
 - keep Dot.Finance secure and prevent abuse.
 
 ## 4. AI-generated insights
@@ -35,7 +38,7 @@ When you use another Dot Ecosystem platform to sign in to Dot.Finance (or vice v
 
 ## 6. Who can see your financial data
 
-Your own books are private to you. A business's books can be seen by the members of that business, according to the role each one holds, and the owner decides who they are. An ordinary member sees only their own expense claims and, where the business allows it, their own purchase requests. When a business sends an order, the supplier receives the order, the business's details and the delivery address, but not the reason for the purchase. We do not sell your financial data, and we do not share it with third parties for their own marketing purposes.
+Your own books are private to you. A business's books can be seen by the members of that business, according to the role each one holds, and the owner decides who they are. An ordinary member sees only their own expense claims and, where the business allows it, their own purchase requests. When a business sends an order, the supplier receives the order, the business's details and the delivery address, but not the reason for the purchase. When a business emails an invoice, quote or reminder, its customer receives the document or the amount owed, and the business's details, including the bank details it gives for payment. The email can hold a link that shows the document without signing in. We do not sell your financial data, and we do not share it with third parties for their own marketing purposes.
 
 ## 7. How long we keep your information
 

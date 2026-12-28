@@ -4,6 +4,7 @@ namespace App\Actions\Jetstream;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Support\OutgoingMail;
 use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +28,10 @@ class InviteTeamMember implements InvitesTeamMembers
         Gate::forUser($user)->authorize('addTeamMember', $team);
 
         $this->validate($team, $email, $role);
+
+        if (! OutgoingMail::isOn()) {
+            throw ValidationException::withMessages(['email' => OutgoingMail::OFF.' An invitation would not reach anyone, so none was made.']);
+        }
 
         InvitingTeamMember::dispatch($team, $email, $role);
 

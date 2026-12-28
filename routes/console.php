@@ -109,7 +109,7 @@ Schedule::command(GenerateRecurringBills::class)
 Schedule::command(RunRecurring::class)->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 Schedule::command(ExpireQuotes::class)->dailyAt('01:45')->withoutOverlapping()->onOneServer();
 // EA-5 (F-04, E-04): report exports are financial files and were never pruned; failed reminder and notification emails are queued again.
-// Neither is on the essential cron list, so both stay paused under the owner order until the cron is restarted.
+// Pruning is not on the essential cron list, so it stays paused under the owner order until the cron is restarted; the mail retry is.
 Schedule::command(PruneReportExports::class)->dailyAt('04:31')->withoutOverlapping()->onOneServer();
 Schedule::command(RetryFailedMail::class)->hourlyAt(9)->withoutOverlapping()->onOneServer();
 // Digital office O4: the company's overdue invoices, bills due and waiting approvals for its office on InfoDot, hourly. On the

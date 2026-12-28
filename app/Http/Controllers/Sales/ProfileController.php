@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** The business as it appears on documents: names, VAT registration, address, bank details, logo, defaults, reminders. */
@@ -32,13 +33,13 @@ class ProfileController extends SalesController
             'vat_number' => ['nullable', 'string', 'max:30'], 'registration_number' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'array'], 'address.line1' => ['nullable', 'string', 'max:120'], 'address.line2' => ['nullable', 'string', 'max:120'], 'address.suburb' => ['nullable', 'string', 'max:120'],
             'address.city' => ['nullable', 'string', 'max:120'], 'address.province' => ['nullable', 'string', 'max:120'], 'address.postal_code' => ['nullable', 'string', 'max:20'], 'address.country' => ['nullable', 'string', 'max:120'],
-            'email' => ['nullable', 'email:rfc', 'max:255'], 'phone' => ['nullable', 'string', 'max:50'], 'website' => ['nullable', 'string', 'max:255'],
+            'email' => [Rule::requiredIf($request->boolean('reminders_enabled')), 'nullable', 'email:rfc', 'max:255'], 'phone' => ['nullable', 'string', 'max:50'], 'website' => ['nullable', 'string', 'max:255'],
             'bank_name' => ['nullable', 'string', 'max:100'], 'bank_account_holder' => ['nullable', 'string', 'max:150'], 'bank_account_number' => ['nullable', 'string', 'max:40'],
             'bank_branch_code' => ['nullable', 'string', 'max:20'], 'bank_account_type' => ['nullable', 'string', 'max:30'], 'payment_instructions' => ['nullable', 'string', 'max:1000'],
             'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'], 'invoice_footer' => ['nullable', 'string', 'max:1000'], 'default_notes' => ['nullable', 'string', 'max:2000'], 'default_terms' => ['nullable', 'string', 'max:2000'],
             'default_terms_days' => ['required', 'integer', 'min:0', 'max:365'], 'quote_validity_days' => ['required', 'integer', 'min:1', 'max:365'], 'prices_include_tax' => ['nullable', 'boolean'],
             'reminders_enabled' => ['nullable', 'boolean'], 'reminder_before_days' => ['required', 'integer', 'min:0', 'max:60'], 'reminder_after_days' => ['nullable', 'string', 'max:60', 'regex:/^\d{1,3}(\s*,\s*\d{1,3}){0,5}$/'],
-        ]);
+        ], ['email.required' => 'Reminders need your business\'s email address: replies go to it.']);
 
         $data['vat_registered'] = (bool) ($data['vat_registered'] ?? false);
         $data['prices_include_tax'] = (bool) ($data['prices_include_tax'] ?? false);

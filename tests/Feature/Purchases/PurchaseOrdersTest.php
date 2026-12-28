@@ -327,7 +327,12 @@ class PurchaseOrdersTest extends TestCase
     {
         Mail::fake();
         Queue::fake();
-        $order = $this->orders()->send($this->ordered(), 'acme@example.test', null);
+        $order = $this->ordered();
+        $this->refused(fn () => $this->orders()->send($order, 'acme@example.test', null), 'no_reply_address');
+        $this->as($this->owner)->get(route('purchases.orders.show', $order))->assertSee('Add it to the business profile')->assertDontSee('Email the order');
+
+        app(SalesProfiles::class)->save($this->ctx, ['trading_name' => 'Roastery', 'email' => 'orders@roastery.test']);
+        $order = $this->orders()->send($order, 'acme@example.test', null);
         $this->orders()->cancel($this->owner, $order, 'No longer needed');
         (new SendPurchaseOrder($order->id, null, $this->company->id, null))->handle(app(PurchaseOrderRenderer::class));
         Mail::assertNothingSent();

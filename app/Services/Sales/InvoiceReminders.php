@@ -5,6 +5,7 @@ namespace App\Services\Sales;
 use App\Contracts\Intelligence\InvoiceReminderSender;
 use App\Models\Shared\Party;
 use App\Models\User;
+use App\Support\Ledger\LedgerContext;
 
 /**
  * The assistant's "remind this customer" action, through the Sales reminder engine: the same e-mail, the same opt-out, the same
@@ -17,6 +18,11 @@ final class InvoiceReminders implements InvoiceReminderSender
     public function available(): bool
     {
         return true;
+    }
+
+    public function blockedBecause(LedgerContext $context): ?string
+    {
+        return $this->reminders->blockedBecause($context);
     }
 
     public function send(Party $customer, User $by): string

@@ -36,6 +36,7 @@
     </x-fx.panel>
 </form>
 
-<p class="fx-hint">E-mails go from this app to your own address only. Customers and suppliers never receive anything from here.@unless ($notifyConnected) Dot.Notify forwarding is not connected on this server.@endunless</p>
+<p class="fx-hint">@unless (\App\Support\OutgoingMail::isOn()){{ \App\Support\OutgoingMail::OFF }} Your choices are kept for when it does. @endunless
+E-mails go from this app to your own address only. Customers and suppliers never receive anything from here.@unless ($notifyConnected) Dot.Notify forwarding is not connected on this server.@endunless</p>
 
 </x-app-layout>
