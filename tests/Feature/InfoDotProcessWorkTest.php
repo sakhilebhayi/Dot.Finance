@@ -143,7 +143,7 @@ class InfoDotProcessWorkTest extends TestCase
         $this->actingAs($this->clerk)->get(route('infodot.work.open', $work->uuid))
             ->assertRedirect(route('purchases.claims.create', ['infodot_work' => $work->uuid]));
         $this->inCompany($this->clerk, $this->company)->get(route('purchases.claims.create', ['infodot_work' => $work->uuid]))
-            ->assertOk()->assertSee('For the InfoDot process step "Claim the client visit"', false)->assertSee($work->uuid);
+            ->assertOk()->assertSee('For the InfoDot process step "Claim the client visit"', false)->assertSee('Help with this step')->assertSee($this->help(), false)->assertSee($work->uuid);
 
         $this->inCompany($this->clerk, $this->company)->post(route('purchases.claims.store'), $this->claimForm($work))->assertRedirect();
 
@@ -343,5 +343,20 @@ class InfoDotProcessWorkTest extends TestCase
         $this->send(order: ['kind' => 'purchase_request', 'assignee' => $uuid])->assertCreated();
         $this->inCompany($member, $this->company)->post(route('purchases.orders.store'), $this->requestForm($this->work()))->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame(WorkReceipt::STARTED, $this->standing($this->work()));
+    }
+
+    public function test_only_a_step_from_infodot_has_help(): void
+    {
+        $this->send()->assertCreated();
+        $this->assertSame($this->help(), $this->work()->stepHelpUrl());
+
+        foreach ([['link' => null], ['link' => 'http://infodot.test/x'], ['link' => 'javascript:alert(1)'], ['source' => 'brain:action:'.Str::uuid()]] as $change) {
+            $this->assertNull($this->work()->forceFill($change)->stepHelpUrl());
+        }
+    }
+
+    private function help(): string
+    {
+        return 'https://infodot.test/steps/'.Str::afterLast($this->work()->source, ':').'/help';
     }
 }
