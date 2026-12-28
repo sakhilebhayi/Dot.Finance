@@ -6,6 +6,7 @@ use App\Mail\SalesDocumentMail;
 use App\Models\Sales\SalesDocument;
 use App\Models\User;
 use App\Services\Sales\Support\SalesViolation;
+use App\Support\OutgoingMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
@@ -28,7 +29,14 @@ final class DocumentMailer
             throw new SalesViolation('That is not a valid e-mail address.', 'email');
         }
 
+        if (! OutgoingMail::isOn()) {
+            throw new SalesViolation(OutgoingMail::OFF.' Download the PDF and send it yourself.', 'no_email');
+        }
+
         $profile = $this->profiles->for($document->ledgerContext());
+        if (blank($profile->email)) {
+            throw new SalesViolation(OutgoingMail::NO_REPLY_ADDRESS, 'no_reply_address');
+        }
         $url = $includeLink ? $this->links->forDocument($document, $by)['url'] : null;
 
         try {

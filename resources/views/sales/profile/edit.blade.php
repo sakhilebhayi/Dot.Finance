@@ -71,6 +71,7 @@
         </x-fx.panel>
         <x-fx.panel title="Payment reminders">
             <div class="fx-form">
+                @unless (\App\Support\OutgoingMail::isOn())<p class="sx-hint">{{ \App\Support\OutgoingMail::OFF }} You can choose your settings now; no reminder goes out until it does.</p>@endunless
                 <x-fx.check name="reminders_enabled" id="pf-rem" :checked="(bool) old('reminders_enabled', $p->reminders_enabled)">Send reminders to customers about unpaid invoices</x-fx.check>
                 <div class="fx-row fx-row--2">
                     <x-fx.input name="reminder_before_days" id="pf-before" type="number" min="0" max="60" label="Days before the due date" :value="$p->reminder_before_days ?? 3" hint="0 sends none before." />

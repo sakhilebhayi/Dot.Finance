@@ -12,6 +12,7 @@ use App\Services\Integrations\NotifyClient;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
 use App\Support\Links;
+use App\Support\OutgoingMail;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ final class FinanceNotifier
     {
         $row = NotificationPreference::query()->forContext($context)->where('member_user_id', $user->id)->where('kind', $kind)->first();
 
-        return $row ? ['in_app' => $row->in_app, 'email' => $row->email, 'notify' => $row->notify] : NotificationPreference::DEFAULTS;
+        return $row ? ['in_app' => $row->in_app, 'email' => $row->email, 'notify' => $row->notify] : NotificationPreference::defaults($kind);
     }
 
     /** @return FinanceNotification|null null when it was already sent, or the person is not allowed to see this ledger */
@@ -81,7 +82,7 @@ final class FinanceNotifier
             return null;
         }
 
-        if ($prefs['email'] && config('intelligence.notifications.email_enabled')) {
+        if ($prefs['email'] && config('intelligence.notifications.email_enabled') && OutgoingMail::isOn()) {
             // EA-5 (E-04, E-05): queued, not sent inside this run. The row stays "none" (waiting) until the job marks it sent or failed
             // (the table's check allows none, sent, failed and skipped), and a failed job's retries are tracked by the job itself.
             try {
@@ -118,7 +119,7 @@ final class FinanceNotifier
         }
 
         $recipient = User::find($note->recipient_id);
-        if ($recipient === null || blank($recipient->email)) {
+        if ($recipient === null || blank($recipient->email) || ! OutgoingMail::isOn()) {
             $note->forceFill(['email_status' => 'skipped'])->save();
 
             return;

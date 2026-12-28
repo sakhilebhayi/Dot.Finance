@@ -20,6 +20,7 @@ use App\Services\Purchases\PurchasesException;
 use App\Services\Purchases\StockKeeping;
 use App\Services\Shared\FxMath;
 use App\Support\Money;
+use App\Support\OutgoingMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -87,7 +88,8 @@ class PurchaseOrderController extends PurchasesController
 
         return view('purchases.orders.show', [
             'order' => $purchaseOrder,
-            'canEmail' => PurchaseOrderWorkflow::canEmail(),
+            'canEmail' => OutgoingMail::isOn(),
+            'replyAddress' => $renderer->replyAddress($purchaseOrder),
             'approval' => $purchaseOrder->status === 'draft' ? null : $approvals->latestFor($purchaseOrder),
             'baseCurrency' => $this->baseCurrency(),
             'progress' => $purchaseOrder->wasOrdered() ? $match->progress($purchaseOrder) : [],

@@ -6,6 +6,7 @@ use App\Models\Purchases\PurchaseOrder;
 use App\Models\Shared\Party;
 use App\Services\Sales\DocumentRenderer;
 use App\Support\Ledger\LedgerContext;
+use App\Support\OutgoingMail;
 use Illuminate\Support\Str;
 
 /** The order as a PDF, drawn from the details both sides had on the day it was ordered. */
@@ -51,5 +52,11 @@ final class PurchaseOrderRenderer
         $buyer = $order->buyer_snapshot ?? [];
 
         return ($buyer['name'] ?? null) ?: ($buyer['trading_name'] ?? null) ?: ($order->ledgerContext()->team()->name ?? $order->orderer->name ?? 'The buyer');
+    }
+
+    /** Where the supplier's reply goes: the address the business gives now, else the one the order was made with. */
+    public function replyAddress(PurchaseOrder $order): ?string
+    {
+        return OutgoingMail::replyAddress($order->ledgerContext()) ?? (($order->buyer_snapshot['email'] ?? null) ?: null);
     }
 }

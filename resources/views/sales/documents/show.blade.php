@@ -174,12 +174,18 @@
         @endif
         @if ($sealed && ! $d->isVoid() && $user->can('send', $d))
             <details class="sx-act"><summary>E-mail it</summary>
+                @if (! $canEmail)
+                <p class="sx-hint">{{ \App\Support\OutgoingMail::OFF }} <a class="fx-link" href="{{ route('sales.documents.pdf', $d) }}">Download the PDF</a> and send it to your customer yourself, or make a customer link below.</p>
+                @elseif (blank($profile->email))
+                <p class="sx-hint">Your customer's reply goes to your business, so it needs an email address first. <a class="fx-link" href="{{ route('sales.profile.edit') }}">Add it to the business profile</a></p>
+                @else
                 <form method="POST" action="{{ route('sales.documents.send', $d) }}" class="fx-form">@csrf
                     <x-fx.input name="to" id="mail-to" type="email" label="To" :value="$d->party?->email" required />
                     <x-fx.textarea name="message" id="mail-msg" label="Message" optional rows="3" />
                     <x-fx.check name="include_link" id="mail-link" :checked="true">Include a link to view it online</x-fx.check>
                     <x-fx.button icon="send">Send</x-fx.button>
-                    <p class="sx-hint">The PDF is attached. The system can only tell you the message was handed to the mail system, not that it arrived.</p></form></details>
+                    <p class="sx-hint">The PDF is attached. The system can only tell you the message was handed to the mail system, not that it arrived.</p></form>
+                @endif</details>
             <details class="sx-act"><summary>Make a customer link</summary>
                 <form method="POST" action="{{ route('sales.documents.share', $d) }}" class="fx-form">@csrf
                     <x-fx.input name="days" id="link-days" label="Works for (days)" type="number" :value="30" min="1" max="180" /><x-fx.button>Make link</x-fx.button>

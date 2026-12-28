@@ -54,6 +54,21 @@ class InfoDotWork extends Model
 
     protected $casts = ['due_on' => 'date'];
 
+    /**
+     * Where InfoDot explains this step: only a step InfoDot sent, on the site its own link leads to. InfoDot decides there who
+     * may read it; nothing about the work goes along.
+     */
+    public function stepHelpUrl(): ?string
+    {
+        if (preg_match('/^infodot:process-step:([0-9a-f-]{36})$/', (string) $this->source, $step) !== 1) {
+            return null;
+        }
+
+        $site = parse_url((string) $this->link);
+
+        return is_array($site) && ($site['scheme'] ?? null) === 'https' && isset($site['host']) ? 'https://'.$site['host'].'/steps/'.$step[1].'/help' : null;
+    }
+
     /** The kind a document model stands for, or null for any other model. */
     public static function kindOf(Model $document): ?string
     {

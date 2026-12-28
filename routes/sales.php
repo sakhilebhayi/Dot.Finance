@@ -47,7 +47,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     Route::post('/documents/{document}/answer', [SalesDocumentController::class, 'answer'])->name('sales.documents.answer');
     Route::post('/documents/{document}/credit-note', [SalesDocumentController::class, 'credit'])->name('sales.documents.credit');
     Route::post('/documents/{document}/debit-note', [SalesDocumentController::class, 'debit'])->name('sales.documents.debit');
-    Route::post('/documents/{document}/send', [SalesDocumentController::class, 'send'])->name('sales.documents.send');
+    Route::post('/documents/{document}/send', [SalesDocumentController::class, 'send'])->middleware('throttle:20,1,sales-documents')->name('sales.documents.send');
     Route::post('/documents/{document}/share', [SalesDocumentController::class, 'share'])->name('sales.documents.share');
     Route::post('/documents/{document}/apply-credit', [SalesDocumentController::class, 'applyCredit'])->name('sales.documents.apply-credit');
     Route::post('/documents/{document}/write-off', [SalesDocumentController::class, 'writeOff'])->name('sales.documents.write-off');

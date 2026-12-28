@@ -27,6 +27,7 @@ use App\Services\Sales\TaxInvoiceChecklist;
 use App\Services\Sales\WriteOffs;
 use App\Services\Shared\TaxRuleBook;
 use App\Support\Money;
+use App\Support\OutgoingMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -139,7 +140,7 @@ class SalesDocumentController extends SalesController
             'approval' => $document->status === 'awaiting_approval' ? app(ApprovalService::class)->latestFor($document) : null,
             'links' => SalesShareLink::query()->where('document_id', $document->id)->orderByDesc('id')->limit(10)->get(),
             'writeOffs' => SalesWriteOff::query()->where('document_id', $document->id)->orderByDesc('id')->get(),
-            'newLink' => session('new_link'), 'remainingCredit' => $document->isReceivable() && $document->isSealed() ? app(CreditNotes::class)->remaining($document) : null,
+            'canEmail' => OutgoingMail::isOn(), 'newLink' => session('new_link'), 'remainingCredit' => $document->isReceivable() && $document->isSealed() ? app(CreditNotes::class)->remaining($document) : null,
         ]);
     }
 

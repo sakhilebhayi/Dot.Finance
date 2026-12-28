@@ -41,7 +41,7 @@ class NotificationsTest extends TestCase
         return app(FinanceNotifier::class);
     }
 
-    private function send(string $key = 'k1', $user = null, string $kind = 'system')
+    private function send(string $key = 'k1', $user = null, string $kind = 'approval_waiting')
     {
         return $this->notifier()->send($this->b['context'], $user ?? $this->b['owner'], $kind, 'Heads up', 'Something to read.', 'https://finance.test/dashboard', $key);
     }
@@ -69,7 +69,7 @@ class NotificationsTest extends TestCase
 
     public function test_preferences_decide_where_it_goes(): void
     {
-        NotificationPreference::create($this->b['context']->ownerAttributes() + ['member_user_id' => $this->b['owner']->id, 'kind' => 'system', 'in_app' => false, 'email' => false, 'notify' => false]);
+        NotificationPreference::create($this->b['context']->ownerAttributes() + ['member_user_id' => $this->b['owner']->id, 'kind' => 'approval_waiting', 'in_app' => false, 'email' => false, 'notify' => false]);
 
         $note = $this->send();
 
@@ -93,7 +93,7 @@ class NotificationsTest extends TestCase
     public function test_dot_notify_gets_a_signed_event_only_when_connected_and_asked_for(): void
     {
         Http::fake(['notify.test/*' => Http::sequence()->push(['status' => 'received'])->push([], 500)]);
-        NotificationPreference::create($this->b['context']->ownerAttributes() + ['member_user_id' => $this->b['owner']->id, 'kind' => 'system', 'in_app' => true, 'email' => false, 'notify' => true]);
+        NotificationPreference::create($this->b['context']->ownerAttributes() + ['member_user_id' => $this->b['owner']->id, 'kind' => 'approval_waiting', 'in_app' => true, 'email' => false, 'notify' => true]);
 
         $this->assertSame('none', $this->send('a')->notify_status, 'not connected: nothing is sent');
         Http::assertNothingSent();
@@ -107,7 +107,7 @@ class NotificationsTest extends TestCase
 
             return $request->url() === 'https://notify.test/webhooks/tok123'
                 && $request->header('X-Dot-Signature')[0] === hash_hmac('sha256', $body, 'sekrit')
-                && ($request['event'] ?? null) === 'finance.system'
+                && ($request['event'] ?? null) === 'finance.approval_waiting'
                 && ($request['recipient'] ?? null) === $this->b['owner']->email;
         });
 

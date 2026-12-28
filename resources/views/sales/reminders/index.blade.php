@@ -1,6 +1,7 @@
 <x-app-layout title="Reminder log">
 <x-fx.page-head title="Payment reminders" sub="Every reminder the schedule worked out, and what happened to it. 'Handed to the mailer' is all the system can know." />
 @include('sales._tabs')
+@unless (\App\Support\OutgoingMail::isOn())<p class="fx-hint">{{ \App\Support\OutgoingMail::OFF }} No reminder goes out until it does.</p>@endunless
 <x-fx.panel flush>
 @if ($reminders->count())
 <x-fx.table caption="Reminder log">
