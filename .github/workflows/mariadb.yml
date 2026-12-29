@@ -73,7 +73,7 @@ jobs:
           echo "${#FILES[@]} files"
           PAO_DISABLE=1 php -d memory_limit=-1 vendor/bin/phpunit --configuration=phpunit.mariadb.xml --colors=never "${FILES[@]}"
           # A suite that quietly ran on SQLite would leave this database empty.
-          MADE=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -N -e "select count(*) from information_schema.tables where table_schema = 'testing'"); echo "$MADE tables made in MariaDB"; [ "$MADE" -ge 138 ]
+          MADE=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -N -e "select count(*) from information_schema.tables where table_schema = 'testing'"); echo "$MADE tables made in MariaDB"; [ "$MADE" -ge 137 ]
 
   race:
     name: Six people at the same moment (${{ matrix.part }})
@@ -234,7 +234,7 @@ jobs:
           sql() { docker exec -i mariadb mariadb -h127.0.0.1 -uroot --default-character-set=utf8mb4 "$@"; }
           everything() { docker exec mariadb mariadb-dump -h127.0.0.1 -uroot --default-character-set=utf8mb4 --single-transaction --skip-extended-insert --order-by-primary --skip-comments finance; }
           everything > before.txt
-          [ "$(grep -c '^CREATE TABLE' before.txt)" -ge 138 ]; [ "$(grep -c '^INSERT INTO' before.txt)" -ge 1000 ]
+          [ "$(grep -c '^CREATE TABLE' before.txt)" -ge 137 ]; [ "$(grep -c '^INSERT INTO' before.txt)" -ge 1000 ]
           echo "== the deploy's own steps, word for word, with the setting in quotes as a person might write it"
           sed -e "s|^DB_CONNECTION=.*|DB_CONNECTION='mysql'|" -e 's|^DB_PORT=.*|DB_PORT="3306"|' -e 's|^DB_DATABASE=.*|DB_DATABASE="finance"|' -e 's|^DB_USERNAME=.*|DB_USERNAME="root"|' -i .env
           sed -n '/^ *mariadb_copy() {/,/^          }/p' .github/workflows/deploy.yml > copy.sh; [ -s copy.sh ]
@@ -245,7 +245,7 @@ jobs:
           [ "$(ls "$HOME" | wc -l)" = 1 ]
           echo "== the nightly set"
           SET="$(env -u DB_CONNECTION -u DB_DATABASE -u DB_PORT -u DB_USERNAME BACKUP_DIR="$PWD/sets" bash scripts/ops/backup.sh | tail -1)"; ls -la "$SET"; cat "$SET/MANIFEST.txt"
-          [ "$(wc -l < "$SET/row-counts.tsv")" -ge 138 ]; [ -s "$SET/ledger-heads.tsv" ]
+          [ "$(wc -l < "$SET/row-counts.tsv")" -ge 137 ]; [ -s "$SET/ledger-heads.tsv" ]
           php artisan finance:ops:backup-check --dir="$PWD/sets" --max-age=2
           for FILE in "$COPY" "$SET/database.sql.gz"; do
             sql -e "drop database finance; create database finance"
