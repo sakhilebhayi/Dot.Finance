@@ -89,7 +89,8 @@ class SalesDocumentController extends SalesController
     public function create(Request $request, SalesProfiles $profiles): View
     {
         $this->authorize('create', SalesDocument::class);
-        $kind = $request->query('kind', 'tax_invoice');
+        // The address decides the kind ("/quotes/create" is a quote); ?kind= still wins, for a pro forma.
+        $kind = $request->query('kind', $request->route('kind', 'tax_invoice'));
         abort_unless(in_array($kind, ['tax_invoice', 'quote', 'pro_forma'], true), 404);
 
         $profile = $profiles->for($this->ledger());
