@@ -74,7 +74,7 @@ class SharedDataLifecycleTest extends TestCase
     public function test_what_goes_with_a_person_is_listed_in_an_order_every_database_accepts(): void
     {
         $keys = [];
-        foreach (Schema::getTables(DB::getDriverName() === 'sqlite' ? null : DB::getDatabaseName()) as $table) {
+        foreach (Schema::getTables(DB::getDriverName() === 'mysql' ? DB::getDatabaseName() : null) as $table) {
             foreach (Schema::getForeignKeys($table['name']) as $key) {
                 $keys[] = [$table['name'], $key['foreign_table'], strtolower((string) $key['on_delete'])];
             }
