@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\ForeignIndex;
 use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -59,6 +60,7 @@ return new class extends Migration
         Uniques::drop('transactions', 'transactions_rule_date_unique', ['live_rule_id']);
 
         if ($this->hasIndex('transactions', 'transactions_category_id_index')) {
+            ForeignIndex::keep('transactions', 'category_id');
             Schema::table('transactions', fn (Blueprint $table) => $table->dropIndex('transactions_category_id_index'));
         }
 

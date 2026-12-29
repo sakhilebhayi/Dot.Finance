@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\ForeignIndex;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,6 +39,10 @@ return new class extends Migration
             DB::statement('DROP INDEX IF EXISTS journal_lines_account_party_date');
 
             return;
+        }
+
+        foreach (['team_id', 'user_id', 'gl_account_id'] as $column) {
+            ForeignIndex::keep('journal_lines', $column);
         }
 
         Schema::table('journal_lines', function ($table) {

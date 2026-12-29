@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\ForeignIndex;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        ForeignIndex::keep('transactions', 'user_id');
+        ForeignIndex::keep('transactions', 'account_id');
+        ForeignIndex::keep('ai_insights', 'user_id');
+
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropIndex(['user_id', 'date']);
             $table->dropIndex(['account_id', 'date']);

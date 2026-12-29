@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\ForeignIndex;
 use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -82,6 +83,12 @@ return new class extends Migration
 
         foreach (self::TABLES as $table) {
             $this->dropOwnerRule($table);
+        }
+
+        foreach ([...array_column($this->indexes(), 0), 'ai_insights'] as $table) {
+            if (Schema::hasColumn($table, 'team_id')) {
+                ForeignIndex::keep($table, 'team_id');
+            }
         }
 
         $this->dropActorColumn();
