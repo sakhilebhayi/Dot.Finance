@@ -52,7 +52,7 @@ final class BooksSearch
         }
 
         $query = mb_substr($query, 0, self::MAX);
-        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $query).'%';
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query).'%';
 
         // A person with no access to the open ledger gets nothing at all.
         if (LedgerAccess::current($user) === null) {
@@ -86,7 +86,7 @@ final class BooksSearch
     {
         return $builder->where(function (Builder $where) use ($columns, $like) {
             foreach ($columns as $column) {
-                $where->orWhereRaw('LOWER('.$column.") LIKE LOWER(?) ESCAPE '\\'", [$like]);
+                $where->orWhereRaw('LOWER('.$column.") LIKE LOWER(?) ESCAPE '!'", [$like]);
             }
         });
     }

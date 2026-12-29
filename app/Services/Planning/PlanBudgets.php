@@ -11,6 +11,7 @@ use App\Services\Reporting\Books;
 use App\Services\Reporting\ReportRequest;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -105,7 +106,9 @@ class PlanBudgets
         }
 
         return DB::transaction(function () use ($budget, $cells, $context) {
-            PlanBudget::query()->forContext($context)->whereKey($budget->id)->lockForUpdate()->firstOrFail();
+            if (! PlanBudget::query()->forContext($context)->whereKey($budget->id)->lockForUpdate()->firstOrFail()->isEditable()) {
+                throw new InvalidArgumentException('Only a draft or rejected plan can be edited. Make a new version instead.');
+            }
             PlanBudgetLine::query()->forContext($context)->where('plan_budget_id', $budget->id)->delete();
             foreach ($cells as $c) {
                 PlanBudgetLine::create($context->ownerAttributes() + ['plan_budget_id' => $budget->id, 'gl_account_id' => $c['account'], 'dimension' => $c['dimension'], 'month' => $c['month'], 'amount_cents' => $c['cents']]);
@@ -122,14 +125,14 @@ class PlanBudgets
      */
     public function submit(PlanBudget $budget, User $by): PlanBudget
     {
-        if (! $budget->isEditable()) {
-            throw new InvalidArgumentException('Only a draft or rejected plan can be submitted.');
-        }
-        if (! $budget->cells()->exists()) {
-            throw new InvalidArgumentException('Add at least one amount before submitting.');
-        }
+        return Turns::on($budget, function () use ($budget, $by) {
+            if (! $budget->isEditable()) {
+                throw new InvalidArgumentException('Only a draft or rejected plan can be submitted.');
+            }
+            if (! $budget->cells()->exists()) {
+                throw new InvalidArgumentException('Add at least one amount before submitting.');
+            }
 
-        return DB::transaction(function () use ($budget, $by) {
             $context = $budget->ledgerContext();
             $needs = ApprovalService::requiresApproval('budget', $budget->approvalAmountCents(), $budget->approvalCurrency(), $context);
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -266,13 +267,13 @@ return new class extends Migration
             return;
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             // SQLite cannot add a CHECK to an existing table, so equivalent triggers do the same job.
             $message = "{$table}: a ledger row belongs to exactly one owner (user_id or team_id)";
             $when = 'NOT ((NEW.user_id IS NOT NULL AND NEW.team_id IS NULL) OR (NEW.user_id IS NULL AND NEW.team_id IS NOT NULL))';
 
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_owner_rule_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_owner_rule_update BEFORE UPDATE OF user_id, team_id ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_owner_rule_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_owner_rule_update BEFORE UPDATE OF user_id, team_id ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
 
             return;
         }
@@ -291,7 +292,7 @@ return new class extends Migration
             return;
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             DB::unprepared("DROP TRIGGER IF EXISTS {$table}_owner_rule_insert");
             DB::unprepared("DROP TRIGGER IF EXISTS {$table}_owner_rule_update");
 

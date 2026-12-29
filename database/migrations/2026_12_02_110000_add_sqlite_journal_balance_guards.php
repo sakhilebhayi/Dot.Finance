@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +16,9 @@ use Illuminate\Support\Facades\DB;
  *    entries have no gate row and are not touched; finance:gl:verify still checks them.
  *  No scan is held: each trigger reads only the lines of the one entry being written.
  *
+ * MariaDB gets the same triggers and the same table. It has no deferred keys, so the table is asked right before every COMMIT by the application's
+ * own connection (GuardedMySqlConnection), and an entry written outside a transaction is refused at once, because nothing would ask later.
+ *
  * PostgreSQL: the existing deferred balance trigger also compares the debit side with the entry's total_cents.
  */
 return new class extends Migration
@@ -27,6 +31,12 @@ return new class extends Migration
             return;
         }
 
+        if (Guards::onMariaDb()) {
+            $this->mariaDbUp();
+
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::unprepared($this->pgFunction(withTotal: true));
         }
@@ -34,8 +44,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            foreach (['journal_entries_gate_open', 'journal_lines_within_total', 'journal_lines_gate_update'] as $trigger) {
+        if (Guards::inTriggers()) {
+            foreach (['journal_entries_in_transaction', 'journal_entries_gate_open', 'journal_lines_within_total', 'journal_lines_gate_update'] as $trigger) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
             }
             DB::unprepared('DROP TABLE IF EXISTS journal_balance_gate');
@@ -55,16 +65,47 @@ return new class extends Migration
         DB::unprepared('INSERT OR IGNORE INTO journal_balance_ok (v) VALUES (1)');
         DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_gate (entry_id INTEGER NOT NULL PRIMARY KEY, ok INTEGER NOT NULL REFERENCES journal_balance_ok (v) DEFERRABLE INITIALLY DEFERRED)');
 
-        $sides = '(SELECT COALESCE(SUM(debit_cents), 0) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id)';
-        $credits = '(SELECT COALESCE(SUM(credit_cents), 0) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id)';
-        $total = '(SELECT total_cents FROM journal_entries WHERE id = NEW.journal_entry_id)';
+        [$sides, $credits, $total, $complete] = $this->sums();
 
         // A new entry is unbalanced until its lines arrive.
         DB::unprepared('CREATE TRIGGER IF NOT EXISTS journal_entries_gate_open AFTER INSERT ON journal_entries BEGIN INSERT OR REPLACE INTO journal_balance_gate (entry_id, ok) VALUES (NEW.id, 0); END');
 
-        DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_within_total AFTER INSERT ON journal_lines WHEN {$sides} > {$total} OR {$credits} > {$total} BEGIN SELECT RAISE(ABORT, 'journal rows are append-only: an entry cannot take more lines than its total (a posted entry is never added to)'); END");
+        Guards::install($this->withinTotal($sides, $credits, $total));
 
-        DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_gate_update AFTER INSERT ON journal_lines BEGIN INSERT OR REPLACE INTO journal_balance_gate (entry_id, ok) VALUES (NEW.journal_entry_id, CASE WHEN {$sides} = {$credits} AND {$sides} = {$total} AND (SELECT COUNT(*) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id) >= 2 THEN 1 ELSE 0 END); END");
+        DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_gate_update AFTER INSERT ON journal_lines BEGIN INSERT OR REPLACE INTO journal_balance_gate (entry_id, ok) VALUES (NEW.journal_entry_id, {$complete}); END");
+    }
+
+    private function mariaDbUp(): void
+    {
+        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_ok (v INTEGER NOT NULL PRIMARY KEY)');
+        DB::unprepared('INSERT IGNORE INTO journal_balance_ok (v) VALUES (1)');
+        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_gate (entry_id BIGINT UNSIGNED NOT NULL PRIMARY KEY, ok INTEGER NOT NULL)');
+
+        [$sides, $credits, $total, $complete] = $this->sums();
+
+        DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_entries_in_transaction BEFORE INSERT ON journal_entries FOR EACH ROW IF @@in_transaction = 0 THEN SIGNAL SQLSTATE '23000' SET MESSAGE_TEXT = 'a journal entry is saved together with its lines, in one transaction'; END IF");
+        DB::unprepared('CREATE TRIGGER IF NOT EXISTS journal_entries_gate_open AFTER INSERT ON journal_entries FOR EACH ROW BEGIN REPLACE INTO journal_balance_gate (entry_id, ok) VALUES (NEW.id, 0); SET @journal_first_open = LEAST(NEW.id, COALESCE(@journal_first_open, NEW.id)); END');
+
+        Guards::install($this->withinTotal($sides, $credits, $total));
+
+        DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_gate_update AFTER INSERT ON journal_lines FOR EACH ROW REPLACE INTO journal_balance_gate (entry_id, ok) VALUES (NEW.journal_entry_id, {$complete})");
+    }
+
+    /** @return array{string, string, string, string} what the entry of this line adds up to: debits, credits, its total, and whether it is complete */
+    private function sums(): array
+    {
+        $sides = '(SELECT COALESCE(SUM(debit_cents), 0) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id)';
+        $credits = '(SELECT COALESCE(SUM(credit_cents), 0) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id)';
+        $total = '(SELECT total_cents FROM journal_entries WHERE id = NEW.journal_entry_id)';
+
+        $complete = "CASE WHEN {$sides} = {$credits} AND {$sides} = {$total} AND (SELECT COUNT(*) FROM journal_lines WHERE journal_entry_id = NEW.journal_entry_id) >= 2 THEN 1 ELSE 0 END";
+
+        return [$sides, $credits, $total, $complete];
+    }
+
+    private function withinTotal(string $sides, string $credits, string $total): string
+    {
+        return "CREATE TRIGGER IF NOT EXISTS journal_lines_within_total AFTER INSERT ON journal_lines WHEN {$sides} > {$total} OR {$credits} > {$total} BEGIN SELECT RAISE(ABORT, 'journal rows are append-only: an entry cannot take more lines than its total (a posted entry is never added to)'); END";
     }
 
     private function pgFunction(bool $withTotal): string

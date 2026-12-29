@@ -38,8 +38,8 @@ class CustomerController extends SalesController
 
         $parties = Party::query()->customers()->active()
             ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($q) use ($filters) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q'])).'%';
-                $q->where(fn ($w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '\\'", [$like]));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($filters['q'])).'%';
+                $q->where(fn ($w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->when(! empty($filters['owing']), fn ($q) => $q->whereIn('id', $byParty->filter(fn ($r) => $r['total'] !== 0)->keys()->all()))
             ->orderBy('name')->paginate(50)->withQueryString();

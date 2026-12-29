@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Models\Accounting\GlAccount;
 use App\Models\Concerns\HasLedgerContext;
 use App\Services\AccountBalances;
+use App\Support\Ledger\LedgerContext;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Account extends Model
 {
@@ -113,5 +115,20 @@ class Account extends Model
     public function hasTransactions(): bool
     {
         return Transaction::query()->forContext($this->ledgerContext())->withTrashed()->where('account_id', $this->id)->exists();
+    }
+
+    /**
+     * For use inside the transaction that adds entries: the accounts stay as they are until it ends, so nobody deletes one while money is being
+     * recorded in it. If one was deleted a moment ago, the person is told.
+     *
+     * @throws ValidationException
+     */
+    public static function holdOpen(LedgerContext $ledger, int ...$ids): void
+    {
+        $ids = array_unique($ids);
+
+        if (count(self::query()->forContext($ledger)->whereKey($ids)->sharedLock()->pluck('id')->all()) !== count($ids)) {
+            throw ValidationException::withMessages(['account_id' => 'That account was deleted a moment ago. Choose another one.']);
+        }
     }
 }

@@ -26,7 +26,7 @@ class StatementController extends BankController
         $accounts = Account::query()->forContext($context)->orderBy('name')->get();
 
         $counts = BankStatementLine::query()->forContext($context)->toBase()->groupBy('account_id')
-            ->selectRaw('account_id, COUNT(*) AS lines, SUM(CASE WHEN bank_match_id IS NULL AND reconciliation_id IS NULL THEN 1 ELSE 0 END) AS open_lines, MAX(posted_on) AS latest')->get()->keyBy('account_id');
+            ->selectRaw('account_id, COUNT(*) AS line_count, SUM(CASE WHEN bank_match_id IS NULL AND reconciliation_id IS NULL THEN 1 ELSE 0 END) AS open_lines, MAX(posted_on) AS latest')->get()->keyBy('account_id');
 
         $reconciled = BankReconciliation::query()->forContext($context)->where('status', 'completed')->toBase()->groupBy('account_id')
             ->selectRaw('account_id, MAX(statement_date) AS reconciled_to')->pluck('reconciled_to', 'account_id');
@@ -35,7 +35,7 @@ class StatementController extends BankController
 
         $summary = $accounts->map(fn (Account $a) => [
             'account' => $a,
-            'lines' => (int) ($counts[$a->id]->lines ?? 0),
+            'lines' => (int) ($counts[$a->id]->line_count ?? 0),
             'open' => (int) ($counts[$a->id]->open_lines ?? 0),
             'latest' => isset($counts[$a->id]->latest) ? substr((string) $counts[$a->id]->latest, 0, 10) : null,
             'reconciled_to' => isset($reconciled[$a->id]) ? substr((string) $reconciled[$a->id], 0, 10) : null,

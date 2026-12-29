@@ -59,8 +59,8 @@ class BillController extends PurchasesController
             ->when($v['party_id'] ?? null, fn ($q, $id) => $q->where('party_id', $id))
             ->when($v['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
             ->when(trim((string) ($v['q'] ?? '')) !== '', function ($q) use ($v) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($v['q'])).'%';
-                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(supplier_reference) LIKE LOWER(?) ESCAPE '\\'", [$like]));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($v['q'])).'%';
+                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(supplier_reference) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->orderByDesc('bill_date')->orderByDesc('id')->paginate(25)->withQueryString();
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -39,7 +40,7 @@ return new class extends Migration
             $table->boolean('needs_review')->default(false);
             $table->string('migrated_from', 60)->nullable();
             $table->timestamps();
-            $table->index(['billing_account_id', 'billing_platform_id']);
+            $table->index(['billing_account_id', 'billing_platform_id'], Uniques::shortName('billing_subscriptions_account_platform_index'));
         });
 
         Schema::create('billing_subscription_items', function (Blueprint $table) {
@@ -51,7 +52,7 @@ return new class extends Migration
             $table->unsignedBigInteger('unit_cents');
             $table->unsignedBigInteger('line_cents');
             $table->timestamps();
-            $table->unique(['billing_subscription_id', 'billing_product_id']);
+            $table->unique(['billing_subscription_id', 'billing_product_id'], Uniques::shortName('billing_subscription_items_one_per_product'));
         });
 
         Schema::create('billing_invoices', function (Blueprint $table) {
@@ -104,7 +105,7 @@ return new class extends Migration
             $table->timestamp('delivered_at')->nullable();
             $table->string('last_error', 200)->nullable();
             $table->timestamps();
-            $table->unique(['billing_account_id', 'billing_platform_id', 'sequence']);
+            $table->unique(['billing_account_id', 'billing_platform_id', 'sequence'], Uniques::shortName('billing_events_out_sequence_unique'));
             $table->index(['status', 'next_attempt_at']);
         });
     }

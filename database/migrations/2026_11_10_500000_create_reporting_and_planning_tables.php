@@ -1,9 +1,9 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -162,6 +162,6 @@ return new class extends Migration
         Checks::add('plan_scenarios', 'plan_scenarios_horizon_valid', "horizon IN ('weeks_13','months_12')", ['horizon']);
 
         // One line per budget, account, dimension and month; a NULL dimension counts as "none" for uniqueness.
-        DB::statement("CREATE UNIQUE INDEX plan_budget_lines_one_per_cell ON plan_budget_lines (plan_budget_id, gl_account_id, COALESCE(dimension, ''), month)");
+        Uniques::add('plan_budget_lines', 'plan_budget_lines_one_per_cell', "plan_budget_id, gl_account_id, COALESCE(dimension, ''), month", null, ['plan_budget_id', 'gl_account_id', ['dimension_key', 'varchar(100) collate utf8mb4_bin', "coalesce(dimension, '')"], 'month']);
     }
 };

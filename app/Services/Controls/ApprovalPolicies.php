@@ -10,6 +10,7 @@ use App\Models\Controls\ApprovalPolicy;
 use App\Models\User;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 
@@ -82,7 +83,7 @@ final class ApprovalPolicies
         $threshold = $preset['takes_amount'] ? ($thresholdCents ?? $preset['default_cents']) : null;
         $currency = $preset['takes_amount'] ? ($currency ?? 'ZAR') : null;
 
-        return DB::transaction(function () use ($actor, $context, $key, $preset, $threshold, $currency) {
+        return Turns::in($context, function () use ($actor, $context, $key, $preset, $threshold, $currency) {
             $existing = ApprovalPolicy::query()->forContext($context)->where('preset_key', $key)->first();
             $data = [
                 'subject_type' => $preset['subject']->value,

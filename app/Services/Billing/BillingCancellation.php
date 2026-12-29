@@ -4,7 +4,7 @@ namespace App\Services\Billing;
 
 use App\Models\Billing\BillingSubscription;
 use App\Services\Paystack\PaystackGateway;
-use Illuminate\Support\Facades\DB;
+use App\Support\Ledger\Turns;
 
 /**
  * Cancelling a subscription (central billing 2e, moved here in 2g so it is audited in one place). An unpaid checkout is ended and its
@@ -19,11 +19,19 @@ final class BillingCancellation
     public function cancel(BillingSubscription $subscription, string $actor): BillingSubscription
     {
         if ($subscription->status === BillingSubscription::PENDING) {
-            DB::transaction(function () use ($subscription, $actor) {
+            $ended = Turns::on($subscription, function () use ($subscription, $actor): bool {
+                if ($subscription->status !== BillingSubscription::PENDING) {
+                    return false; // paid, or ended, a moment ago
+                }
                 $subscription->forceFill(['status' => BillingSubscription::ENDED, 'cancelled_at' => now()])->save();
                 $subscription->invoices()->where('status', 'open')->update(['status' => 'void']);
                 $this->audit->record('subscription.checkout_ended', 'subscription', $subscription->uuid, $actor, []);
+
+                return true;
             });
+            if (! $ended) {
+                return $this->cancel($subscription, $actor);
+            }
         } elseif (in_array($subscription->status, [BillingSubscription::ACTIVE, BillingSubscription::PAST_DUE], true)) {
             if ($subscription->paystack_subscription_code !== null && $subscription->paystack_email_token !== null) {
                 $this->gateway->disableSubscription($subscription->paystack_subscription_code, $subscription->paystack_email_token);

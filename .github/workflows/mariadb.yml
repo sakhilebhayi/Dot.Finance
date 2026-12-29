@@ -1,0 +1,71 @@
+name: MariaDB rehearsal
+
+# Runs the whole test suite on MariaDB, and rehearses moving the data from SQLite to MariaDB. Nothing here touches the live site: the database is
+# made for the run, filled with made-up data and thrown away. Production still runs on SQLite.
+#
+# The database starts with the live server's version and defaults (latin1 text, not strict), so that a setting the application forgets to make
+# shows up here first. The live server runs on UTC; this one runs on London time on purpose, so that times cannot depend on that.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mariadb-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DB_HOST: 127.0.0.1
+  DB_PORT: '3306'
+  DB_USERNAME: root
+  DB_PASSWORD: ''
+
+jobs:
+  tests:
+    name: PHP tests on MariaDB 11.4 (${{ matrix.part }} of 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: mbstring, intl, sqlite3, pdo_sqlite, pdo_mysql, bcmath, curl, pcntl, posix
+      - name: Start MariaDB with the live server's defaults
+        run: |
+          docker run -d --name mariadb -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% -e TZ=Europe/London mariadb:11.4 \
+            --character-set-server=latin1 --collation-server=latin1_swedish_ci --sql-mode=NO_ENGINE_SUBSTITUTION --innodb-buffer-pool-size=478M
+          for _ in $(seq 1 60); do docker exec mariadb mariadb -h127.0.0.1 -uroot -e 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "select version(), @@time_zone, @@system_time_zone, @@sql_mode, @@character_set_server; create database testing"
+      # The runner's own tools are Oracle's and cannot read MariaDB. The live server has MariaDB 11.4's, so the backup is made with those here too.
+      - name: The live server's tools
+        run: |
+          for TOOL in mariadb-dump mariadb; do
+            printf '#!/bin/sh\nexec docker run -i --rm --network host -v /home:/home -v /tmp:/tmp mariadb:11.4 %s "$@"\n' "$TOOL" | sudo tee "/usr/local/bin/$TOOL"
+            sudo chmod 755 "/usr/local/bin/$TOOL"; "$TOOL" --version
+          done
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+      # phpunit.xml names SQLite. This makes a second file that differs only in the database and in the list of files.
+      - name: Tests
+        run: |
+          sed -e 's|name="DB_CONNECTION" value="sqlite"|name="DB_CONNECTION" value="mysql"|' -e 's|name="DB_DATABASE" value=":memory:"|name="DB_DATABASE" value="testing"|' phpunit.xml > phpunit.mariadb.xml
+          [ "$(diff phpunit.xml phpunit.mariadb.xml | grep -c '^>')" = 2 ]
+          # Every test file belongs to exactly one part: every sixth file of the sorted list. The one file left out is left out of phpunit.xml too.
+          mapfile -t FILES < <(find tests/Unit tests/Feature packages/*/tests -name '*Test.php' ! -name InterceptLocalAuthTest.php | LC_ALL=C sort | awk 'NR % 6 == ${{ matrix.part }} - 1')
+          echo "${#FILES[@]} files"
+          PAO_DISABLE=1 php -d memory_limit=-1 vendor/bin/phpunit --configuration=phpunit.mariadb.xml --colors=never "${FILES[@]}"
+          # A suite that quietly ran on SQLite would leave this database empty.
+          MADE=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -N -e "select count(*) from information_schema.tables where table_schema = 'testing'"); echo "$MADE tables made in MariaDB"; [ "$MADE" -ge 138 ]

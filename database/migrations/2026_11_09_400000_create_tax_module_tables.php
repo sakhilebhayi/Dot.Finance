@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use App\Support\Database\TableChecks;
 use Database\Seeders\TaxHolidaysSeeder;
 use Illuminate\Database\Migrations\Migration;
@@ -484,14 +485,14 @@ return new class extends Migration
         $columns = ['kind', 'period_start', 'period_end', 'revision', 'basis', 'figures_hash', 'output_tax_cents', 'input_tax_cents', 'payable_cents', 'sars_reference', 'submitted_on', 'submitted_by_user_id', 'prepared_at'];
         $msg = 'a return recorded as submitted is frozen: its figures, period and SARS reference never change (record a revision instead)';
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $same = collect($columns)->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_returns_frozen_delete BEFORE DELETE ON tax_returns WHEN OLD.status <> 'draft' BEGIN SELECT RAISE(ABORT, 'only a draft return can be deleted'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT (OLD.figures_hash IS NEW.figures_hash) BEGIN SELECT RAISE(ABORT, 'a prepared return has frozen figures: withdraw the preparation to change them'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_draft_only_insert BEFORE INSERT ON tax_return_adjustments WHEN (SELECT status FROM tax_returns WHERE id = NEW.tax_return_id) <> 'draft' BEGIN SELECT RAISE(ABORT, 'adjustments can only be added to a draft return'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_draft_only_update BEFORE UPDATE ON tax_return_adjustments WHEN (SELECT status FROM tax_returns WHERE id = NEW.tax_return_id) <> 'draft' BEGIN SELECT RAISE(ABORT, 'adjustments can only change on a draft return'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_no_delete BEFORE DELETE ON tax_return_adjustments BEGIN SELECT RAISE(ABORT, 'adjustments are voided with a reason, never deleted'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_returns_frozen_delete BEFORE DELETE ON tax_returns WHEN OLD.status <> 'draft' BEGIN SELECT RAISE(ABORT, 'only a draft return can be deleted'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT (OLD.figures_hash IS NEW.figures_hash) BEGIN SELECT RAISE(ABORT, 'a prepared return has frozen figures: withdraw the preparation to change them'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_draft_only_insert BEFORE INSERT ON tax_return_adjustments WHEN (SELECT status FROM tax_returns WHERE id = NEW.tax_return_id) <> 'draft' BEGIN SELECT RAISE(ABORT, 'adjustments can only be added to a draft return'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_draft_only_update BEFORE UPDATE ON tax_return_adjustments WHEN (SELECT status FROM tax_returns WHERE id = NEW.tax_return_id) <> 'draft' BEGIN SELECT RAISE(ABORT, 'adjustments can only change on a draft return'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS tax_return_adjustments_no_delete BEFORE DELETE ON tax_return_adjustments BEGIN SELECT RAISE(ABORT, 'adjustments are voided with a reason, never deleted'); END");
 
             return;
         }
@@ -538,7 +539,7 @@ SQL);
 
     private function unfreezeReturns(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['tax_returns_frozen_update', 'tax_returns_frozen_delete', 'tax_returns_prepared_figures', 'tax_return_adjustments_draft_only_insert', 'tax_return_adjustments_draft_only_update', 'tax_return_adjustments_no_delete'] as $trigger) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
             }

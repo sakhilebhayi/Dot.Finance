@@ -6,11 +6,13 @@ use App\Models\Shared\TaxRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Concerns\ChangesTablesInATest;
 use Tests\TestCase;
 
 /** R-44 integration: `finance:seed-reference`, the step the deploy runs after migrate. */
 class SeedReferenceCommandTest extends TestCase
 {
+    use ChangesTablesInATest;
     use RefreshDatabase;
 
     /** @return array<string, int> */
@@ -60,7 +62,7 @@ class SeedReferenceCommandTest extends TestCase
 
     public function test_it_fails_loudly_when_it_cannot_seed(): void
     {
-        Schema::drop('tax_holidays');
+        $this->changeTables(fn () => Schema::drop('tax_holidays'));
 
         $this->artisan('finance:seed-reference')->assertExitCode(1)->expectsOutputToContain('tax_holidays does not exist');
     }

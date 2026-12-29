@@ -135,6 +135,7 @@ final class PriceBook
         }
 
         return DB::transaction(function () use ($price, $approvedBy, $actor) {
+            BillingProduct::query()->whereKey($price->billing_product_id)->lockForUpdate()->first(); // one version of a product's price is approved at a time
             $price = BillingPrice::query()->with('product')->lockForUpdate()->findOrFail($price->id);
 
             if ($price->status !== 'proposed') {

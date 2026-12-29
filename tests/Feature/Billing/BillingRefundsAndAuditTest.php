@@ -201,6 +201,11 @@ class BillingRefundsAndAuditTest extends BillingSalesTestCase
             DB::unprepared('DROP TRIGGER billing_audit_no_update');
             $change();
             DB::unprepared("CREATE TRIGGER billing_audit_no_update BEFORE UPDATE ON billing_audit BEGIN SELECT RAISE(ABORT, 'billing audit rows are append-only'); END");
+        } elseif ($driver === 'mysql') {
+            $guard = DB::selectOne('SHOW CREATE TRIGGER billing_audit_no_update')->{'SQL Original Statement'};
+            $this->changeTables(fn () => DB::unprepared('DROP TRIGGER billing_audit_no_update'));
+            $change();
+            $this->changeTables(fn () => DB::unprepared($guard));
         } else {
             DB::unprepared('ALTER TABLE billing_audit DISABLE TRIGGER billing_audit_immutable');
             $change();

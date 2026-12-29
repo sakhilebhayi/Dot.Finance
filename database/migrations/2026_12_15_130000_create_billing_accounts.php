@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -30,7 +31,7 @@ return new class extends Migration
             $table->foreignId('billing_account_id')->constrained('billing_accounts')->restrictOnDelete();
             $table->foreignId('billing_platform_id')->constrained('billing_platforms')->restrictOnDelete();
             $table->timestamps();
-            $table->unique(['billing_account_id', 'billing_platform_id']);
+            $table->unique(['billing_account_id', 'billing_platform_id'], Uniques::shortName('billing_account_platforms_one_each'));
         });
 
         Schema::create('billing_account_admins', function (Blueprint $table) {
@@ -40,7 +41,7 @@ return new class extends Migration
             $table->string('role', 16); // owner | billing_admin | viewer
             $table->string('added_by', 120);
             $table->timestamps();
-            $table->unique(['billing_account_id', 'infodot_user_uuid']);
+            $table->unique(['billing_account_id', 'infodot_user_uuid'], Uniques::shortName('billing_account_admins_one_each'));
         });
     }
 

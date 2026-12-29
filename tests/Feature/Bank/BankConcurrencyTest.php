@@ -6,6 +6,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
+use Tests\Support\OwnMariaDb;
 use Tests\TestCase;
 
 /**
@@ -41,6 +42,8 @@ class BankConcurrencyTest extends TestCase
             touch($this->file);
             $this->env = ['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $this->file, 'DB_URL' => ''];
             $this->child(['php', 'artisan', 'migrate', '--force', '--no-interaction']);
+        } elseif (DB::getDriverName() === 'mysql') {
+            $this->env = OwnMariaDb::start();
         } else {
             Artisan::call('migrate', ['--force' => true]);
             $this->env = [];
@@ -51,7 +54,7 @@ class BankConcurrencyTest extends TestCase
     {
         if ($this->file !== null) {
             @unlink($this->file);
-        } elseif ($this->userId !== null) {
+        } elseif ($this->userId !== null && $this->env === []) {
             // Bank history is append-only on purpose; a throwaway test database is the one place it is cleared, with the guards lifted.
             $id = $this->userId;
             DB::table('transactions')->where('user_id', $id)->update(['bank_match_id' => null, 'reconciliation_id' => null]);

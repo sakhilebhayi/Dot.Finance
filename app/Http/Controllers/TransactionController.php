@@ -111,6 +111,8 @@ class TransactionController extends Controller
 
         try {
             DB::transaction(function () use ($validated, $recurrence, $context) {
+                Account::holdOpen($context, (int) $validated['account_id']);
+
                 // A repeat creates a rule (the editable, pausable schedule) and links
                 // this first entry to it. The scheduler writes the later ones.
                 if ($recurrence['recurrence_type']) {

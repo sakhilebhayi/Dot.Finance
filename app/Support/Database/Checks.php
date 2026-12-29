@@ -6,10 +6,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * CHECK constraints that behave the same on PostgreSQL (production) and SQLite (tests).
+ * CHECK constraints that behave the same on PostgreSQL, SQLite and MariaDB.
  *
  * PostgreSQL gets a real CHECK constraint. SQLite cannot add a CHECK to an existing table,
- * so the same rule is installed as a pair of BEFORE INSERT / BEFORE UPDATE triggers that
+ * so the same rule is installed there (and on MariaDB, see Guards) as a pair of BEFORE INSERT / BEFORE UPDATE triggers that
  * abort the statement. An expression is written once with plain column names; the SQLite
  * form prefixes them with NEW. Use the per-driver array form when the syntax differs
  * (a regular expression, for example).
@@ -39,7 +39,7 @@ final class Checks
             return;
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             self::addSqlite($table, $name, is_array($expression) ? $expression['sqlite'] : $expression, $columns);
 
             return;
@@ -72,7 +72,7 @@ final class Checks
             return;
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             DB::unprepared("DROP TRIGGER IF EXISTS {$name}_insert");
             DB::unprepared("DROP TRIGGER IF EXISTS {$name}_update");
 
@@ -99,8 +99,8 @@ final class Checks
         $when = 'NOT ('.preg_replace('/\b('.implode('|', array_map('preg_quote', $columns)).')\b/', 'NEW.$1', $expression).')';
         $of = implode(', ', $columns);
 
-        DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$name}_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
-        DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$name}_update BEFORE UPDATE OF {$of} ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+        Guards::install("CREATE TRIGGER IF NOT EXISTS {$name}_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+        Guards::install("CREATE TRIGGER IF NOT EXISTS {$name}_update BEFORE UPDATE OF {$of} ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
     }
 
     private static function pgConstraintExists(string $name): bool

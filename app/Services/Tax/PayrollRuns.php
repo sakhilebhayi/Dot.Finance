@@ -8,8 +8,8 @@ use App\Models\User;
 use App\Services\Tax\Exceptions\TaxException;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Captures the payroll tax summary of a month by hand. One summary per month. A DRAFT can be replaced; a POSTED one
@@ -24,7 +24,7 @@ final class PayrollRuns
     {
         $month = $month->startOfMonth();
 
-        return DB::transaction(function () use ($ctx, $month, $values, $by) {
+        return Turns::in($ctx, function () use ($ctx, $month, $values, $by) {
             $run = TaxPayrollRun::query()->forContext($ctx)->where('period_month', $month->toDateString())->lockForUpdate()->first();
 
             if ($run?->isPosted()) {

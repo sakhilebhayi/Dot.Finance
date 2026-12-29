@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -29,9 +30,9 @@ return new class extends Migration
         foreach (self::FROZEN as $table => $columns) {
             $msg = "{$table}: a published version never changes in place; add a new version with a later valid_from";
 
-            if (DB::getDriverName() === 'sqlite') {
+            if (Guards::inTriggers()) {
                 $same = collect($columns)->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
-                DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_content_frozen BEFORE UPDATE ON {$table} WHEN NOT ({$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+                Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_content_frozen BEFORE UPDATE ON {$table} WHEN NOT ({$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
 
                 continue;
             }
@@ -55,7 +56,7 @@ SQL);
     public function down(): void
     {
         foreach (array_keys(self::FROZEN) as $table) {
-            if (DB::getDriverName() === 'sqlite') {
+            if (Guards::inTriggers()) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$table}_content_frozen");
 
                 continue;

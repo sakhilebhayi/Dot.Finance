@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Database\Uniques;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -32,7 +33,7 @@ class EnsureRecurringIndex extends Command
             return self::FAILURE;
         }
 
-        DB::statement('CREATE UNIQUE INDEX transactions_rule_date_unique ON transactions (recurring_rule_id, date) WHERE recurring_rule_id IS NOT NULL AND deleted_at IS NULL');
+        Uniques::add('transactions', 'transactions_rule_date_unique', 'recurring_rule_id, date', 'recurring_rule_id IS NOT NULL AND deleted_at IS NULL', [['live_rule_id', 'bigint unsigned', 'if(deleted_at is null, recurring_rule_id, null)'], 'date']);
         $this->info('Index created.');
 
         return self::SUCCESS;

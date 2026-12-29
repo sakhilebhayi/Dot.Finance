@@ -25,6 +25,7 @@ use Tests\Support\ControlsBill;
 trait BuildsControlsFixtures
 {
     use BuildsCompanyLedgers;
+    use ChangesTablesInATest;
 
     /** @var array<string, User> */
     protected array $people = [];
@@ -34,7 +35,7 @@ trait BuildsControlsFixtures
     protected function createBillsTable(): void
     {
         if (! Schema::hasTable('controls_test_bills')) {
-            Schema::create('controls_test_bills', function (Blueprint $table) {
+            $this->changeTables(fn () => Schema::create('controls_test_bills', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('user_id')->nullable();
                 $table->foreignId('team_id')->nullable();
@@ -42,7 +43,7 @@ trait BuildsControlsFixtures
                 $table->string('currency', 3)->nullable();
                 $table->string('state')->default('draft');
                 $table->timestamps();
-            });
+            }), keep: true);
         }
 
         ControlsBill::$decided = [];

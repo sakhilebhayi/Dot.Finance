@@ -1,9 +1,9 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -72,8 +72,8 @@ return new class extends Migration
         Checks::add('emall_sale_lines', 'status_valid', "status IN ('staged','needs_attention','posted','rejected')", ['status']);
         Checks::add('emall_sale_lines', 'currency_valid', Checks::currency('currency'), ['currency']);
 
-        DB::statement('CREATE UNIQUE INDEX integration_inbound_events_one_per_delivery ON integration_inbound_events (COALESCE(user_id, 0), COALESCE(team_id, 0), source, external_id)');
-        DB::statement('CREATE UNIQUE INDEX emall_sale_lines_one_per_order_item ON emall_sale_lines (COALESCE(user_id, 0), COALESCE(team_id, 0), order_item_id)');
+        Uniques::add('integration_inbound_events', 'integration_inbound_events_one_per_delivery', 'COALESCE(user_id, 0), COALESCE(team_id, 0), source, external_id', null, [Uniques::OWNER, 'source', 'external_id']);
+        Uniques::add('emall_sale_lines', 'emall_sale_lines_one_per_order_item', 'COALESCE(user_id, 0), COALESCE(team_id, 0), order_item_id', null, [Uniques::OWNER, 'order_item_id']);
     }
 
     public function down(): void

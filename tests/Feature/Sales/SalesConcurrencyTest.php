@@ -5,6 +5,7 @@ namespace Tests\Feature\Sales;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
+use Tests\Support\OwnMariaDb;
 use Tests\TestCase;
 
 /**
@@ -39,7 +40,11 @@ class SalesConcurrencyTest extends TestCase
             $this->markTestSkipped('Concurrency of postings is proved on PostgreSQL (phpunit.pgsql.xml), where the row locks are real.');
         }
 
-        Artisan::call('migrate', ['--force' => true]);
+        if (DB::getDriverName() === 'mysql') {
+            $this->env = OwnMariaDb::start();
+        } else {
+            Artisan::call('migrate', ['--force' => true]);
+        }
 
         $this->ids = json_decode(trim($this->child(['php', 'tests/Support/sales_worker.php', 'setup'])), true, 512, JSON_THROW_ON_ERROR);
     }

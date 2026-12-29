@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -31,7 +32,7 @@ return new class extends Migration
             $table->timestamp('last_used_at')->nullable();
             $table->timestamp('revoked_at')->nullable();
             $table->timestamps();
-            $table->index(['billing_platform_id', 'revoked_at']);
+            $table->index(['billing_platform_id', 'revoked_at'], Uniques::shortName('billing_platform_credentials_revoked_index'));
         });
 
         Schema::create('billing_idempotency_keys', function (Blueprint $table) {
@@ -42,7 +43,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('response_status')->nullable();
             $table->longText('response_body')->nullable();
             $table->timestamps();
-            $table->unique(['billing_platform_id', 'idempotency_key']);
+            $table->unique(['billing_platform_id', 'idempotency_key'], Uniques::shortName('billing_idempotency_keys_one_per_platform'));
             $table->index('created_at');
         });
     }

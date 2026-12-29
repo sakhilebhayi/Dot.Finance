@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Database\Guards;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -160,9 +162,13 @@ return new class extends Migration
         $this->check('spend_limits', 'who_valid', "({r}member_user_id IS NOT NULL AND {r}role IS NULL) OR ({r}member_user_id IS NULL AND {r}role IN ({$roles}))");
 
         // One role grant per person per ledger; one limit per person/role, currency and period; one pending request per subject.
-        $this->uniqueIndex('ledger_member_roles', 'ledger_member_roles_one_per_member', 'COALESCE(user_id, 0), COALESCE(team_id, 0), member_user_id');
-        $this->uniqueIndex('spend_limits', 'spend_limits_one_per_scope', "COALESCE(user_id, 0), COALESCE(team_id, 0), COALESCE(member_user_id, 0), COALESCE(role, ''), currency, period");
-        $this->uniqueIndex('approval_requests', 'approval_requests_one_pending_per_subject', 'approvable_type, approvable_id', "status = 'pending'");
+        Uniques::add('ledger_member_roles', 'ledger_member_roles_one_per_member', 'COALESCE(user_id, 0), COALESCE(team_id, 0), member_user_id', null, [Uniques::OWNER, 'member_user_id']);
+        Uniques::add('spend_limits', 'spend_limits_one_per_scope', "COALESCE(user_id, 0), COALESCE(team_id, 0), COALESCE(member_user_id, 0), COALESCE(role, ''), currency, period", null, [
+            Uniques::OWNER, ['member_key', 'bigint unsigned', 'coalesce(member_user_id, 0)'], ['role_key', 'varchar(20) collate utf8mb4_bin', "coalesce(role, '')"], 'currency', 'period',
+        ]);
+        Uniques::add('approval_requests', 'approval_requests_one_pending_per_subject', 'approvable_type, approvable_id', "status = 'pending'", [
+            'approvable_type', ['pending_id', 'bigint unsigned', "if(status = 'pending', approvable_id, null)"],
+        ]);
 
         $this->refuseUpdates('approval_decisions');
         $this->refuseUpdates('access_reviews');
@@ -199,10 +205,10 @@ return new class extends Migration
     {
         $message ??= "{$table}: {$name}";
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $when = 'NOT ('.str_replace('{r}', 'NEW.', $expression).')';
-            DB::unprepared("CREATE TRIGGER {$table}_{$name}_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
-            DB::unprepared("CREATE TRIGGER {$table}_{$name}_update BEFORE UPDATE ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER {$table}_{$name}_insert BEFORE INSERT ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER {$table}_{$name}_update BEFORE UPDATE ON {$table} WHEN {$when} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
 
             return;
         }
@@ -210,15 +216,10 @@ return new class extends Migration
         DB::statement("ALTER TABLE {$table} ADD CONSTRAINT {$table}_{$name} CHECK (".str_replace('{r}', '', $expression).')');
     }
 
-    private function uniqueIndex(string $table, string $name, string $columns, ?string $where = null): void
-    {
-        DB::statement("CREATE UNIQUE INDEX {$name} ON {$table} ({$columns})".($where ? " WHERE {$where}" : ''));
-    }
-
     private function refuseUpdates(string $table): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            DB::unprepared("CREATE TRIGGER {$table}_refuse_update BEFORE UPDATE ON {$table} BEGIN SELECT RAISE(ABORT, '{$table} rows are evidence and cannot be updated'); END");
+        if (Guards::inTriggers()) {
+            Guards::install("CREATE TRIGGER {$table}_refuse_update BEFORE UPDATE ON {$table} BEGIN SELECT RAISE(ABORT, '{$table} rows are evidence and cannot be updated'); END");
 
             return;
         }

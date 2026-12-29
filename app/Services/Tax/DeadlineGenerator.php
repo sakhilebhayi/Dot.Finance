@@ -8,6 +8,7 @@ use App\Services\Shared\Tax\ResolvedRule;
 use App\Services\Tax\Dto\DueDate;
 use App\Services\Tax\Jurisdiction\JurisdictionRegistry;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Carbon\CarbonImmutable;
 
 /**
@@ -86,6 +87,14 @@ final class DeadlineGenerator
 
     private function upsert(LedgerContext $ctx, string $obligation, CarbonImmutable $start, CarbonImmutable $end, string $label, DueDate $due, RuleSession $rules, array &$result): void
     {
+        // The daily job and someone who opens the calendar can both be here: each deadline is written once.
+        $outcome = Turns::in($ctx, fn (): string => $this->write($ctx, $obligation, $start, $end, $label, $due, $rules));
+        $result[$outcome]++;
+    }
+
+    /** @return 'created'|'updated'|'unchanged' */
+    private function write(LedgerContext $ctx, string $obligation, CarbonImmutable $start, CarbonImmutable $end, string $label, DueDate $due, RuleSession $rules): string
+    {
         $row = TaxDeadline::query()->forContext($ctx)->where('obligation', $obligation)->where('period_start', $start->toDateString())->where('period_end', $end->toDateString())->first();
 
         $attributes = [
@@ -101,24 +110,22 @@ final class DeadlineGenerator
 
         if ($row === null) {
             TaxDeadline::query()->create($ctx->ownerAttributes() + $attributes + ['obligation' => $obligation, 'period_start' => $start->toDateString(), 'period_end' => $end->toDateString(), 'status' => 'open']);
-            $result['created']++;
 
-            return;
+            return 'created';
         }
 
         if ($this->settled($row)) {
-            $result['unchanged']++;
-
-            return;
+            return 'unchanged';
         }
 
         $row->fill($attributes);
         if ($row->isDirty(['base_due_date', 'due_date', 'payment_due_date', 'adjustment_note', 'confidence', 'period_label'])) {
             $row->save();
-            $result['updated']++;
-        } else {
-            $result['unchanged']++;
+
+            return 'updated';
         }
+
+        return 'unchanged';
     }
 
     private function vat(TaxProfile $p, RuleSession $rules, DueDates $dueDates, CarbonImmutable $since, CarbonImmutable $until, CarbonImmutable $asOf, callable $emit, array &$result): void

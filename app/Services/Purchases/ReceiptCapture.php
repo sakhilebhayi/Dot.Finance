@@ -11,10 +11,10 @@ use App\Services\Purchases\Extraction\ExtractionResult;
 use App\Services\Purchases\Extraction\ExtractorManager;
 use App\Services\Shared\Attachments;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Shared\Exceptions\AttachmentRejected;
 use App\Support\Shared\Exceptions\DuplicateAttachment;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Receipt and supplier-invoice capture. A file is uploaded to the ledger's inbox, read into a DRAFT, and kept as evidence whatever
@@ -95,7 +95,7 @@ final class ReceiptCapture
      */
     public function toBill(LedgerContext $context, User $by, Attachment $attachment, array $fields): Bill
     {
-        return LedgerContext::run($context, fn () => DB::transaction(function () use ($context, $by, $attachment, $fields) {
+        return LedgerContext::run($context, fn () => Turns::on($attachment, function () use ($context, $by, $attachment, $fields) {
             $this->assertOpen($attachment);
 
             $bill = $this->bills->saveDraft($context, $by, [
@@ -122,7 +122,7 @@ final class ReceiptCapture
     /** Add the reviewed receipt to a DRAFT expense claim as a new line and attach the file to that line. */
     public function toClaimLine(LedgerContext $context, User $by, Attachment $attachment, ExpenseClaim $claim, array $fields): ExpenseClaimLine
     {
-        return LedgerContext::run($context, fn () => DB::transaction(function () use ($context, $by, $attachment, $claim, $fields) {
+        return LedgerContext::run($context, fn () => Turns::on($attachment, function () use ($context, $by, $attachment, $claim, $fields) {
             $this->assertOpen($attachment);
 
             $claim = $this->claims->addReceipt($context, $by, $claim, [
@@ -142,11 +142,11 @@ final class ReceiptCapture
     /** The reading is wrong or the file is not a purchase document. The file stays on record. */
     public function reject(User $by, Attachment $attachment): Attachment
     {
-        return LedgerContext::run($attachment->ledgerContext(), function () use ($by, $attachment) {
+        return LedgerContext::run($attachment->ledgerContext(), fn () => Turns::on($attachment, function () use ($by, $attachment) {
             $this->ensureDraft($attachment);
 
             return $this->attachments->rejectExtraction($attachment->refresh(), $by);
-        });
+        }));
     }
 
     private function review(Attachment $attachment, User $by, array $fields, array $outcome): void

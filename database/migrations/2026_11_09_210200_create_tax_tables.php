@@ -1,9 +1,9 @@
 <?php
 
 use App\Support\Database\TableChecks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -58,7 +58,7 @@ return new class extends Migration
         TableChecks::add('tax_codes', 'applies_values', "applies_to IN ('sales', 'purchases', 'both')", ['applies_to'], 'tax_codes: applies_to must be sales, purchases or both');
         TableChecks::add('tax_codes', 'policy_values', "deductible_policy IN ('allowed', 'denied_entertainment', 'denied_motor_car', 'denied_other', 'apportion', 'not_applicable')", ['deductible_policy'], 'tax_codes: unknown deductible policy');
         TableChecks::add('tax_codes', 'valid_range', 'valid_to IS NULL OR valid_to >= valid_from', ['valid_to', 'valid_from'], 'tax_codes: valid_to cannot be before valid_from');
-        DB::statement('CREATE UNIQUE INDEX tax_codes_version_unique ON tax_codes (jurisdiction, code, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0))');
+        Uniques::add('tax_codes', 'tax_codes_version_unique', 'jurisdiction, code, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0)', null, ['jurisdiction', 'code', 'valid_from', Uniques::OWNER]);
 
         Schema::create('tax_rules', function (Blueprint $table) {
             $table->id();
@@ -96,7 +96,7 @@ return new class extends Migration
         TableChecks::add('tax_rules', 'value_type_values', "value_type IN ('integer', 'money_cents', 'basis_points', 'text', 'boolean', 'json')", ['value_type'], 'tax_rules: unknown value type');
         TableChecks::add('tax_rules', 'valid_range', 'valid_to IS NULL OR valid_to >= valid_from', ['valid_to', 'valid_from'], 'tax_rules: valid_to cannot be before valid_from');
         TableChecks::add('tax_rules', 'source_required', 'length(trim(source_url)) > 0', ['source_url'], 'tax_rules: every rule names its source');
-        DB::statement('CREATE UNIQUE INDEX tax_rules_version_unique ON tax_rules (jurisdiction, rule_key, qualifier, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0))');
+        Uniques::add('tax_rules', 'tax_rules_version_unique', 'jurisdiction, rule_key, qualifier, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0)', null, ['jurisdiction', 'rule_key', 'qualifier', 'valid_from', Uniques::OWNER]);
 
         Schema::create('tax_rates', function (Blueprint $table) {
             $table->id();
@@ -126,7 +126,7 @@ return new class extends Migration
         TableChecks::add('tax_rates', 'legal_status_values', "legal_status IN ('enacted', 'announced', 'policy', 'proposed', 'draft', 'repealed')", ['legal_status'], 'tax_rates: unknown legal status');
         TableChecks::add('tax_rates', 'valid_range', 'valid_to IS NULL OR valid_to >= valid_from', ['valid_to', 'valid_from'], 'tax_rates: valid_to cannot be before valid_from');
         TableChecks::add('tax_rates', 'source_required', 'length(trim(source_url)) > 0', ['source_url'], 'tax_rates: every rate names its source');
-        DB::statement('CREATE UNIQUE INDEX tax_rates_version_unique ON tax_rates (jurisdiction, rate_key, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0))');
+        Uniques::add('tax_rates', 'tax_rates_version_unique', 'jurisdiction, rate_key, valid_from, COALESCE(user_id, 0), COALESCE(team_id, 0)', null, ['jurisdiction', 'rate_key', 'valid_from', Uniques::OWNER]);
     }
 
     public function down(): void

@@ -4,6 +4,7 @@ namespace Tests\Feature\Purchases;
 
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
+use Tests\Support\OwnMariaDb;
 use Tests\TestCase;
 
 /**
@@ -42,6 +43,8 @@ class PurchasesConcurrencyTest extends TestCase
             touch($this->file);
             $this->env = ['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $this->file, 'DB_URL' => ''];
             $this->child(['php', 'artisan', 'migrate', '--force', '--no-interaction']);
+        } elseif (DB::getDriverName() === 'mysql') {
+            $this->env = OwnMariaDb::start();
         } elseif (getenv('PURCHASES_PG_CONCURRENCY') === '1') {
             $this->artisan('migrate', ['--force' => true]);
         } else {
