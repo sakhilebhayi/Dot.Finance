@@ -3,6 +3,7 @@
 namespace App\Services\Shared;
 
 use App\Models\Shared\DocumentSequence;
+use App\Support\Database\Guards;
 use App\Support\Ledger\LedgerContext;
 use App\Support\Shared\Exceptions\NumberingException;
 use Carbon\CarbonImmutable;
@@ -151,6 +152,14 @@ final class Numbering
             if ($touched === 0) {
                 if (! $create) {
                     return null;
+                }
+
+                if (Guards::onMariaDb()) {
+                    // Whoever comes second waits here and then holds the row itself. After a refused insert it would only share it with the others
+                    // who came second, and each would wait for the rest to let go.
+                    DocumentSequence::query()->upsert([$context->ownerAttributes() + ['doc_type' => $docType]], ['user_id', 'team_id', 'doc_type'], ['updated_at']);
+
+                    continue;
                 }
 
                 try {

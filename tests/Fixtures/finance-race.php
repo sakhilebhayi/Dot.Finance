@@ -32,6 +32,7 @@ use App\Models\Sales\SalesDocument;
 use App\Models\Sales\SalesRecurringTemplate;
 use App\Models\Shared\Attachment;
 use App\Models\Tax\TaxReturn;
+use App\Models\Team;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Accounting\ChartTemplates;
@@ -65,7 +66,9 @@ use App\Services\Sales\DocumentIssuer;
 use App\Services\Sales\DocumentLifecycle;
 use App\Services\Sales\ReceiptService;
 use App\Services\Sales\RecurringInvoices;
+use App\Services\Sales\SalesProfiles;
 use App\Services\Sales\WriteOffs;
+use App\Services\Shared\Numbering;
 use App\Services\Tax\DeadlineGenerator;
 use App\Services\Tax\IncomeTaxEstimator;
 use App\Services\Tax\IncomeTaxProvision;
@@ -152,6 +155,8 @@ if (isset($argv[1])) {
         'take' => (fn ($item) => fn () => app(StockKeeping::class)->move($me, $item, ['kind' => 'used', 'quantity' => '1', 'happened_on' => '2026-11-10']))($of(StockItem::class)),
         'place' => (fn ($order) => fn () => app(PurchaseOrderWorkflow::class)->place($me, $order, []))($of(PurchaseOrder::class)),
         'arrive' => (fn ($order) => fn () => app(PurchaseReceiving::class)->record($me, $order, ['received_on' => '2026-11-10', 'quantities' => [$id['line'] => '4']]))($of(PurchaseOrder::class)),
+        'number' => fn () => DB::transaction(fn () => app(Numbering::class)->issue($id['kind'], null, $ctx)),
+        'business' => fn () => app(SalesProfiles::class)->save($ctx, ['legal_name' => 'Race (Pty) Ltd', 'vat_registered' => false, 'default_terms_days' => 10 + $n], $me->id),
         'issue' => (fn ($draft) => fn () => app(DocumentIssuer::class)->issue($draft, $me))($of(SalesDocument::class)),
         'receive' => fn () => app(ReceiptService::class)->receive($ctx, $me, ['party_id' => $id['party'], 'cash_account_id' => $id['account'], 'amount_cents' => 100_000, 'paid_on' => '2026-11-10', 'idempotency_key' => 'race-'.$id['one'].'-'.$n, 'allocations' => [['document_id' => $id['one'], 'amount_cents' => 100_000]]]),
         'void' => (fn ($invoice) => fn () => app(DocumentLifecycle::class)->void($invoice, 'Raised twice', $me))($of(SalesDocument::class)),
@@ -378,6 +383,16 @@ for ($round = 1; $round <= (int) (getenv('ROUNDS') ?: 3); $round++) {
         $sales->setUpSales();
         $ctx = $sales->ledger;
         $here = ['team' => $sales->company->id, 'me' => $sales->owner->id, 'account' => $sales->bank->id, 'party' => $sales->customer->id];
+
+        $said = six('number', ['kind' => $kind = 'race_'.$round] + $here);
+        $next = (int) DB::table('document_sequences')->where('team_id', $sales->company->id)->where('doc_type', $kind)->value('next_number');
+        $say('the first numbers of a new kind of document, taken by six', $round, $next === 7, $said, 'the next one is '.$next, 6);
+
+        $new = Team::factory()->create(['user_id' => $sales->owner->id, 'personal_team' => false, 'infodot_team_uuid' => (string) Str::uuid()]);
+        $said = six('business', ['team' => $new->id] + $here);
+        $found = $count('sales_profiles', ['team_id' => $new->id]);
+        $series = $count('document_sequences', ['team_id' => $new->id]);
+        $say('a business profile filled in for the first time by six', $round, $found === 1 && $series === 5, $said, "{$found} profile, {$series} number series", 6);
 
         $draft = $sales->draft(null, ['issue_date' => '2026-11-10']);
         $said = six('issue', ['one' => $draft->id] + $here);
