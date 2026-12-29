@@ -1,6 +1,6 @@
-_Last updated: 7 August 2026_
+_Last updated: 29 December 2026_
 
-This Cookie Policy explains how **BluePin Inc** ("BluePin", "we", "us", "our") uses cookies on Dot.Finance.
+This Cookie Policy explains how **BluePin Media, trading as BluPin Inc** ("BluPin", "we", "us", "our") uses cookies on Dot.Finance.
 
 ## 1. What cookies we use
 

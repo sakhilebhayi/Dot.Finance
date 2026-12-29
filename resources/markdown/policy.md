@@ -1,10 +1,10 @@
-_Last updated: 28 December 2026_
+_Last updated: 29 December 2026_
 
-This Privacy Policy explains how **BluePin Inc** ("BluePin", "we", "us", "our"), the company responsible for Dot.Finance, collects, uses, stores, and shares personal information when you use Dot.Finance and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
+This Privacy Policy explains how **BluePin Media, trading as BluPin Inc** ("BluPin", "we", "us", "our"), the company responsible for Dot.Finance, collects, uses, stores, and shares personal information when you use Dot.Finance and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
 
 ## 1. Who we are
 
-BluePin Inc is the responsible party for the personal information Dot.Finance processes. Our Information Officer can be reached at privacy@infodot.co.za for any question, request, or concern about your personal information.
+BluePin Media is the responsible party for the personal information Dot.Finance processes. Our Information Officer can be reached at privacy@infodot.co.za for any question, request, or concern about your personal information.
 
 ## 2. What we collect
 
