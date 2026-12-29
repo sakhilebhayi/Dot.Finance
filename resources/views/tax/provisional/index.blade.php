@@ -18,7 +18,7 @@
             <x-fx.statement-row label="Taxable income so far (estimate)"><x-fx.money :cents="$estimate->taxableIncomeCents" currency="ZAR" /> <x-tax.basis basis="estimate" /></x-fx.statement-row>
             <x-fx.statement-row label="If the rest of the year looks like the part so far"><x-fx.money :cents="$estimate->projectedTaxableIncomeCents" currency="ZAR" /> <x-tax.basis basis="suggestion" /></x-fx.statement-row>
         </x-fx.statement>
-        <p class="fx-hint">The estimate you file is yours. It may not be lower than the basic amount (your last assessed taxable income, less any taxable capital gain), which grows 8 percent when the estimate is made more than 18 months after that year ended. Dot.Finance applies the 8 percent once; whether it compounds for each extra year is not settled in our sources.</p>
+        <p class="fx-hint">The estimate you file is yours. It may not be lower than the basic amount (your last assessed taxable income, less any taxable capital gain), unless SARS agrees to less. If you make the estimate more than 18 months after that year ended, add 8 percent of the basic amount for each year up to the end of the year you are estimating, without compounding. Dot.Finance does not add it for you: enter the basic amount with it already added.</p>
     </x-fx.panel>
     @endif
 

@@ -258,16 +258,16 @@ class QaIncomeAndPayrollTaxTest extends TestCase
 
     public function test_basic_amount_uplift_applies_only_when_the_estimate_is_more_than_18_months_after_the_year_end(): void
     {
-        // last assessed R1,000,000 less taxable capital gain R100,000 = R900,000 ; uplift 8% = R972,000
-        $basic = fn (string $assessedYe, string $madeOn) => $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(100_000), $this->d($assessedYe), $this->d($madeOn));
+        // last assessed R1,000,000 less taxable capital gain R100,000 = R900,000 ; 8% a year for two years = R1,044,000
+        $basic = fn (string $assessedYe, string $madeOn, string $yearEnd) => $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(100_000), $this->d($assessedYe), $this->d($madeOn), $this->d($yearEnd));
 
-        $this->assertSame(90_000_000, $basic('2025-02-28', '2026-08-28')['cents'], 'exactly 18 months: not more than 18');
-        $this->assertSame(97_200_000, $basic('2025-02-28', '2026-08-29')['cents'], 'a day over');
+        $this->assertSame(90_000_000, $basic('2025-02-28', '2026-08-31', '2027-02-28')['cents'], 'exactly 18 months: not more than 18');
+        $this->assertSame(104_400_000, $basic('2025-02-28', '2026-09-01', '2027-02-28')['cents'], 'a day over');
         // a 31 August year end: 18 months later is the end of February 2026 (28 Feb). 1 March 2026 is more than 18 months.
-        $this->assertSame(90_000_000, $basic('2024-08-31', '2026-02-28')['cents']);
-        $this->assertSame(97_200_000, $basic('2024-08-31', '2026-03-01')['cents'], 'month-end overflow must not push the 18 months to 3 March');
+        $this->assertSame(90_000_000, $basic('2024-08-31', '2026-02-28', '2026-08-31')['cents']);
+        $this->assertSame(104_400_000, $basic('2024-08-31', '2026-03-01', '2026-08-31')['cents'], 'month-end overflow must not push the 18 months to 3 March');
         // a gain bigger than the income never makes the basic amount negative
-        $this->assertSame(0, $this->planner()->basicAmount($this->rules, $this->r(50_000), $this->r(80_000), $this->d('2025-02-28'), $this->d('2025-06-01'))['cents']);
+        $this->assertSame(0, $this->planner()->basicAmount($this->rules, $this->r(50_000), $this->r(80_000), $this->d('2025-02-28'), $this->d('2025-06-01'), $this->d('2026-02-28'))['cents']);
     }
 
     // ── UIF, SDL, ETI ─────────────────────────────────────────────────────────
