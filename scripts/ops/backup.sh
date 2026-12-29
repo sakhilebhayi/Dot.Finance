@@ -49,7 +49,7 @@ setting() { # setting NAME [default]
 
 DB_CONNECTION="$(setting DB_CONNECTION pgsql)"
 DB_HOST="$(setting DB_HOST 127.0.0.1)"
-DB_PORT="$(setting DB_PORT 5432)"
+case "$DB_CONNECTION" in mysql|mariadb) DB_PORT="$(setting DB_PORT 3306)" ;; *) DB_PORT="$(setting DB_PORT 5432)" ;; esac
 DB_DATABASE="$(setting DB_DATABASE)"
 DB_USERNAME="$(setting DB_USERNAME)"
 DB_PASSWORD="$(setting DB_PASSWORD)"
@@ -59,8 +59,9 @@ KEEP_MONTHS="$(setting BACKUP_KEEP_MONTHLY 12)"
 PASSFILE="$(setting BACKUP_PASSPHRASE_FILE)"
 PG_DUMP="${PG_DUMP:-pg_dump}"
 PSQL="${PSQL:-psql}"
-MYSQLDUMP="${MYSQLDUMP:-mysqldump}"
-MYSQL="${MYSQL:-mysql}"
+# The server is MariaDB: its own tools come first.
+MYSQLDUMP="${MYSQLDUMP:-$(command -v mariadb-dump || echo mysqldump)}"
+MYSQL="${MYSQL:-$(command -v mariadb || echo mysql)}"
 
 log() { printf '%s backup: %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 die() { log "FAILED: $*"; exit 1; }
@@ -120,20 +121,27 @@ case "$DB_CONNECTION" in
         ON c.n = e.entry_number AND c.team_id IS NOT DISTINCT FROM e.team_id AND c.user_id IS NOT DISTINCT FROM e.user_id
       ORDER BY 1" > "$PART/ledger-heads.tsv" 2>/dev/null || : > "$PART/ledger-heads.tsv"
     ;;
-  mysql)
+  mysql|mariadb)
     command -v "$MYSQLDUMP" >/dev/null || die "mysqldump not found (set MYSQLDUMP=/full/path/mysqldump)."
     MYCNF="$PART/.my.cnf"
-    printf '[client]\nhost=%s\nport=%s\nuser=%s\npassword="%s"\n' "$DB_HOST" "$DB_PORT" "$DB_USERNAME" "$DB_PASSWORD" > "$MYCNF"
-    "$MYSQLDUMP" --defaults-extra-file="$MYCNF" --single-transaction --quick --routines --triggers "$DB_DATABASE" | gzip -9 > "$PART/database.sql.gz"
-    gzip -t "$PART/database.sql.gz" || die "the dump cannot be read back."
+    quoted() { printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
+    printf '[client]\nhost=%s\nport=%s\nuser=%s\npassword=%s\n' "$(quoted "$DB_HOST")" "$(quoted "$DB_PORT")" "$(quoted "$DB_USERNAME")" "$(quoted "$DB_PASSWORD")" > "$MYCNF"
+    "$MYSQLDUMP" --defaults-extra-file="$MYCNF" --single-transaction --quick --routines --triggers --hex-blob --no-tablespaces --default-character-set=utf8mb4 "$DB_DATABASE" | gzip -9 > "$PART/database.sql.gz"
+    # the tool writes this line last, and only when it finished
+    gzip -dc "$PART/database.sql.gz" | tail -n 1 | grep -q '^-- Dump completed' || die "the dump cannot be read back to its end."
     DUMP_FORMAT="mysqldump | gzip"
     {
       "$MYSQL" --defaults-extra-file="$MYCNF" -N -B -e "SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' ORDER BY 1" "$DB_DATABASE" |
       while IFS= read -r t; do
-        printf '%s\t%s\n' "$t" "$("$MYSQL" --defaults-extra-file="$MYCNF" -N -B -e "SELECT COUNT(*) FROM \`$t\`" "$DB_DATABASE")"
+        printf '%s\t%s\n' "$t" "$("$MYSQL" --defaults-extra-file="$MYCNF" -N -B -e "SELECT COUNT(*) FROM \`$t\`" "$DB_DATABASE" </dev/null)"
       done
     } > "$PART/row-counts.tsv"
-    : > "$PART/ledger-heads.tsv"
+    "$MYSQL" --defaults-extra-file="$MYCNF" -N -B -e "
+      SELECT COALESCE(CONCAT('team:', e.team_id), CONCAT('user:', e.user_id)) AS ledger, e.entry_number, e.entry_hash, c.entries
+      FROM journal_entries e
+      JOIN (SELECT team_id, user_id, MAX(entry_number) AS n, COUNT(*) AS entries FROM journal_entries GROUP BY team_id, user_id) c
+        ON c.n = e.entry_number AND c.team_id <=> e.team_id AND c.user_id <=> e.user_id
+      ORDER BY 1" "$DB_DATABASE" > "$PART/ledger-heads.tsv" 2>/dev/null || : > "$PART/ledger-heads.tsv"
     rm -f "$MYCNF"
     ;;
   sqlite)

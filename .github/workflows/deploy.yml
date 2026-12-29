@@ -242,12 +242,12 @@ jobs:
           tar czf "$BACKUP" --exclude=./vendor --exclude=./node_modules --exclude=./storage/logs --exclude=./public/build --exclude=./public/build.incoming --exclude='./database/*.sqlite' --exclude='./database/*.sqlite-wal' --exclude='./database/*.sqlite-shm' .
           chmod 600 "$BACKUP"
           ls -1t "$HOME"/dot-finance-*.tgz | tail -n +4 | xargs -r rm -f
-          echo "== Rollback copy: $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH; the SQLite file is copied separately, after maintenance mode starts, as $BACKUP.sqlite]"
+          echo "== Rollback copy: $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH; the database is copied separately, after maintenance mode starts, as $BACKUP.sqlite or $BACKUP.sql.gz]"
 
           # ---- EA-6 (O-11): the SQLite file is copied AFTER maintenance mode starts, with its write-ahead log folded in, never by the tar above
           # (which ran while the site was live and could capture a half-written file). The newest three copies are kept, outside every web root.
           sqlite_copy() {
-            grep -qE '^DB_CONNECTION=sqlite' .env || return 0
+            grep -qE "^DB_CONNECTION=[\"']?sqlite" .env || return 0
             DBFILE="$(grep -E '^DB_DATABASE=' .env | head -1 | cut -d= -f2- | tr -d '"' || true)"
             [ -n "$DBFILE" ] || DBFILE="database/database.sqlite"
             case "$DBFILE" in /*) ;; *) DBFILE="$DEPLOY_PATH/$DBFILE" ;; esac
@@ -256,6 +256,14 @@ jobs:
             cp -p "$DBFILE" "$BACKUP.sqlite" && chmod 600 "$BACKUP.sqlite"
             ls -1t "$HOME"/dot-finance-*.tgz.sqlite 2>/dev/null | tail -n +4 | xargs -r rm -f
             echo "== SQLite copy (maintenance mode, log folded in): $BACKUP.sqlite ($(du -h "$BACKUP.sqlite" | cut -f1))"
+          }
+
+          # The same on MariaDB, with the server's own dump tool, read back to the end. No copy, no release: a failure stops the deploy here.
+          mariadb_copy() {
+            grep -qE "^DB_CONNECTION=[\"']?(mysql|mariadb)[\"']?[[:space:]]*\$" .env || return 0
+            $PHP artisan finance:ops:backup-mariadb "$BACKUP.sql.gz"
+            ls -1t "$HOME"/dot-finance-*.tgz.sql.gz 2>/dev/null | tail -n +4 | xargs -r rm -f
+            echo "== MariaDB copy (maintenance mode): $BACKUP.sql.gz ($(du -h "$BACKUP.sql.gz" | cut -f1))"
           }
 
           # ---- keep the application folder from being served over HTTP
@@ -311,6 +319,7 @@ jobs:
             fi
             $PHP artisan down --retry=30 || true
             sqlite_copy
+            mariadb_copy
             git init -q
             git remote add origin "$REPO_URL"
             git fetch -q origin main
@@ -337,6 +346,7 @@ jobs:
             git fetch -q origin main
             $PHP artisan down --retry=30 || true
             sqlite_copy
+            mariadb_copy
             git reset --hard origin/main
             git checkout -q -B main origin/main
           fi
