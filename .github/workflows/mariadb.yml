@@ -116,7 +116,8 @@ jobs:
         env:
           DB_CONNECTION: mysql
           DB_DATABASE: finance
-        run: { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
+        run: |
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
       - name: On SQLite, where the site is today
         if: ${{ !cancelled() }}
         run: |
