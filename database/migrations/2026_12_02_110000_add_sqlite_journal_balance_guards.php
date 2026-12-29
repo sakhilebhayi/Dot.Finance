@@ -77,9 +77,9 @@ return new class extends Migration
 
     private function mariaDbUp(): void
     {
-        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_ok (v INTEGER NOT NULL PRIMARY KEY)');
+        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_ok (v INTEGER NOT NULL PRIMARY KEY) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
         DB::unprepared('INSERT IGNORE INTO journal_balance_ok (v) VALUES (1)');
-        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_gate (entry_id BIGINT UNSIGNED NOT NULL PRIMARY KEY, ok INTEGER NOT NULL)');
+        DB::unprepared('CREATE TABLE IF NOT EXISTS journal_balance_gate (entry_id BIGINT UNSIGNED NOT NULL PRIMARY KEY, ok INTEGER NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
 
         [$sides, $credits, $total, $complete] = $this->sums();
 
