@@ -89,6 +89,24 @@ class SalesPagesTest extends TestCase
         $this->assertStringStartsWith('%PDF', $this->as()->get(route('sales.customers.statement.pdf', $this->customer))->getContent());
     }
 
+    /** The "New quote" button, and InfoDot's link to it, once opened a new invoice: the route said "quote" and nothing read it. */
+    public function test_the_new_quote_address_opens_a_quote_and_the_new_invoice_address_an_invoice(): void
+    {
+        $this->setUpSales();
+        $kind = fn (string $url) => $this->as()->get($url)->assertOk()->viewData('document')->kind;
+
+        $this->assertSame('quote', $kind(route('sales.quotes.create')));
+        $this->assertSame('tax_invoice', $kind(route('sales.invoices.create')));
+    }
+
+    public function test_a_kind_named_in_the_address_still_decides_the_form(): void
+    {
+        $this->setUpSales();
+
+        $this->assertSame('pro_forma', $this->as()->get(route('sales.invoices.create', ['kind' => 'pro_forma']))->assertOk()->viewData('document')->kind);
+        $this->as()->get(route('sales.quotes.create', ['kind' => 'credit_note']))->assertNotFound();
+    }
+
     public function test_the_dashboard_panel_shows_what_is_owed_with_the_proof(): void
     {
         $this->setUpSales();
