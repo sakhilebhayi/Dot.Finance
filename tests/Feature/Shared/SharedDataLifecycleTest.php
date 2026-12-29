@@ -91,15 +91,17 @@ class SharedDataLifecycleTest extends TestCase
         } while (count($gone) > $before);
 
         $order = array_flip(Team::GO_BEFORE_A_PERSON);
-        $checked = 0;
+        [$checked, $wrong] = [0, []];
         foreach ($keys as [$from, $to, $action]) {
             if (in_array($action, ['cascade', 'set null'], true) || $to === 'users' || $from === $to || ! in_array($from, $gone, true) || ! in_array($to, $gone, true)) {
                 continue;
             }
             $checked++;
-            $this->assertArrayHasKey($from, $order, "{$from} points at {$to}");
-            $this->assertTrue(! isset($order[$to]) || $order[$from] < $order[$to], "{$from} must go before {$to}");
+            if (! isset($order[$from]) || (isset($order[$to]) && $order[$from] > $order[$to])) {
+                $wrong[] = "{$from} must go before {$to}";
+            }
         }
+        $this->assertSame([], $wrong);
         $this->assertGreaterThan(30, $checked);
     }
 

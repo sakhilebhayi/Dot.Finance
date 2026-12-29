@@ -71,9 +71,9 @@ class Team extends JetstreamTeam
      * schema and fails when a table is missing here or comes too late.
      */
     public const GO_BEFORE_A_PERSON = [
-        'bills', 'expense_claims', 'payment_run_items', 'recurring_bills', 'sales_applications', 'sales_document_events', 'sales_document_lines',
+        'bill_lines', 'bills', 'expense_claims', 'payment_run_items', 'recurring_bills', 'sales_applications', 'sales_document_events', 'sales_document_lines',
         'sales_refunds', 'sales_reminders', 'sales_share_links', 'sales_transaction_links', 'sales_write_offs', 'stock_movements',
-        'supplier_bank_details', 'supplier_profiles', 'payment_allocations', 'payment_runs', 'purchase_receipt_lines', 'sales_documents', 'payments',
+        'supplier_bank_details', 'supplier_profiles', 'payment_allocations', 'payment_runs', 'purchase_receipt_lines', 'purchase_order_lines', 'sales_documents', 'payments',
         'purchase_receipts', 'sales_recurring_templates', 'purchase_orders',
     ];
 
