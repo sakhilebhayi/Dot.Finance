@@ -172,17 +172,45 @@ class IncomeTaxTest extends TestCase
         $this->assertFalse($over['applies'], '850,000 is more than 80 percent of 1,000,000.01');
     }
 
-    public function test_the_basic_amount_grows_8_percent_only_after_18_months(): void
+    /** The worked examples of SARS's Guide for Provisional Tax (GEN-PT-01-G01 rev 28) and Interpretation Note 1 (Issue 3), with every date moved on by whole years: our rules start in 2024. */
+    public function test_the_basic_amount_follows_the_worked_examples_sars_publishes(): void
     {
-        $b = fn (string $madeOn) => $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(0), $this->ye('2025-02-28'), $this->ye($madeOn));
+        $basic = fn (int $income, int $excluded, string $assessed, string $madeOn, string $yearEnd) => $this->planner()
+            ->basicAmount($this->rules, $this->r($income), $this->r($excluded), $this->ye($assessed), $this->ye($madeOn), $this->ye($yearEnd));
 
-        $this->assertSame($this->r(1_000_000), $b('2026-08-28')['cents'], 'exactly 18 months is not more than 18 months');
-        $this->assertFalse($b('2026-08-28')['uplifted']);
-        $this->assertSame($this->r(1_080_000), $b('2026-08-29')['cents']);
-        $this->assertTrue($b('2026-08-29')['uplifted']);
+        $guide3 = $basic(260_000, 65_000, '2023-02-28', '2026-08-31', '2027-02-28');
+        $this->assertSame($this->r(257_400), $guide3['cents'], 'guide, example 3: 195,000 + (195,000 x 8% x 4)');
+        $this->assertSame(4, $guide3['years']);
 
-        $less = $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(150_000), $this->ye('2026-02-28'), $this->ye('2026-09-01'));
+        $note3 = $basic(170_000, 30_000, '2025-02-28', '2027-08-31', '2028-02-29');
+        $this->assertSame($this->r(173_600), $note3['cents'], 'note 1, example 3: 140,000 + (140,000 x 8% x 3), simple and not compound');
+
+        $note2 = $basic(150_000, 0, '2024-02-29', '2025-08-31', '2026-02-28');
+        $this->assertSame($this->r(150_000), $note2['cents'], 'note 1, example 2: 29 February to 31 August the next year is not more than 18 months');
+        $this->assertFalse($note2['uplifted']);
+        $this->assertSame(0, $note2['years']);
+    }
+
+    public function test_the_basic_amount_grows_8_percent_a_year_only_after_18_months(): void
+    {
+        $b = fn (string $madeOn, string $yearEnd = '2027-02-28') => $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(0), $this->ye('2025-02-28'), $this->ye($madeOn), $this->ye($yearEnd));
+
+        $this->assertSame($this->r(1_000_000), $b('2026-08-31')['cents'], 'month end to month end: exactly 18 months is not more than 18 months');
+        $this->assertFalse($b('2026-08-31')['uplifted']);
+        $this->assertSame($this->r(1_160_000), $b('2026-09-01')['cents'], 'a day over: 8 percent for 2026 and for 2027');
+        $this->assertTrue($b('2026-09-01')['uplifted']);
+        $this->assertSame($this->r(1_080_000), $b('2026-09-01', '2026-02-28')['cents'], 'a late estimate for the very next year: one year');
+
+        $less = $this->planner()->basicAmount($this->rules, $this->r(1_000_000), $this->r(150_000), $this->ye('2026-02-28'), $this->ye('2026-09-01'), $this->ye('2027-02-28'));
         $this->assertSame($this->r(850_000), $less['cents'], 'less the taxable capital gain');
+    }
+
+    public function test_a_changed_year_end_counts_a_part_year_as_a_year(): void
+    {
+        $b = $this->planner()->basicAmount($this->rules, $this->r(100_000), 0, $this->ye('2024-02-29'), $this->ye('2026-06-30'), $this->ye('2026-06-30'));
+
+        $this->assertSame(3, $b['years'], 'February 2024 to June 2026 is two years and four months');
+        $this->assertSame($this->r(124_000), $b['cents']);
     }
 
     public function test_late_payment_penalty_applies_to_the_first_two_periods_only(): void

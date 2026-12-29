@@ -22,8 +22,9 @@ use Illuminate\Support\Facades\DB;
  *    (tax on 80 percent of actual taxable income less the tax already paid).
  *  - Taxable income UP TO R1m (R1m itself included): a penalty only if the estimate is under 90 percent of actual AND under the basic amount;
  *    then 20 percent of (tax on the lesser of 90 percent of actual and the basic amount, less the tax already paid).
- *  - The basic amount is the last assessed taxable income (less the taxable capital gain), raised 8 percent when the estimate is made more
- *    than 18 months after that year ended. The research does not say whether the 8 percent compounds for each further year; it is applied once.
+ *  - The basic amount is the last assessed taxable income (less the taxable capital gain). When the estimate is made more than 18 months after
+ *    that year ended it is raised by 8 percent of itself for each year up to the end of the year being estimated, simple and not compound
+ *    (Fourth Schedule, paragraph 19(1)(d); SARS Interpretation Note 1, Issue 3; the guide's example 3).
  *  - The third payment is optional and carries no penalty. Late payment of the first or second carries 10 percent.
  *
  * Not modelled: credits (employees' tax, foreign tax, other rebates), interest, the rules for individuals under the thresholds.
@@ -39,21 +40,27 @@ final class ProvisionalTaxPlanner
     // ── pure calculations ───────────────────────────────────────────────
 
     /**
-     * The basic amount: last assessed taxable income, less the taxable capital gain, raised 8 percent once when the estimate is made
-     * more than 18 months after the end of that year.
+     * The basic amount: last assessed taxable income, less the taxable capital gain, raised 8 percent a year (simple) when the estimate is
+     * made more than 18 months after the end of that year. The years run from the end of the last assessed year to the end of the year being
+     * estimated. A part year, which only a changed year end can give, counts as a year: SARS does not address it, and the higher floor is the
+     * safer one.
      *
-     * @return array{cents: int, uplifted: bool, months: int}
+     * @return array{cents: int, uplifted: bool, months: int, years: int}
      */
-    public function basicAmount(RuleSession $rules, int $lastAssessedTaxableCents, int $taxableCapitalGainCents, CarbonImmutable $lastAssessedYearEnd, CarbonImmutable $estimateMadeOn): array
+    public function basicAmount(RuleSession $rules, int $lastAssessedTaxableCents, int $taxableCapitalGainCents, CarbonImmutable $lastAssessedYearEnd, CarbonImmutable $estimateMadeOn, CarbonImmutable $estimateYearEnd): array
     {
         $base = max(0, $lastAssessedTaxableCents - $taxableCapitalGainCents);
         $months = (int) $lastAssessedYearEnd->diffInMonths($estimateMadeOn);
         $uplift = $rules->rule('pt.basic_amount_uplift_bp', $estimateMadeOn)->basisPoints();
         // "more than 18 months": 18 months to the day is not more
         // no month-end overflow: 31 Aug + 18 months is 28 Feb, not 3 March (QA D-1304)
-        $over = $estimateMadeOn->gt($lastAssessedYearEnd->addMonthsNoOverflow(18));
+        // a year that ends on the last day of a month reaches 18 months on the last day too: 28 Feb runs to 31 Aug (Interpretation Note 1, example 2)
+        $limit = $lastAssessedYearEnd->addMonthsNoOverflow(18);
+        $over = $estimateMadeOn->startOfDay()->gt(($lastAssessedYearEnd->isLastOfMonth() ? $limit->endOfMonth() : $limit)->startOfDay());
+        $monthsToYearEnd = ($estimateYearEnd->year - $lastAssessedYearEnd->year) * 12 + $estimateYearEnd->month - $lastAssessedYearEnd->month;
+        $years = $over ? max(0, intdiv($monthsToYearEnd + 11, 12)) : 0;
 
-        return ['cents' => $over ? $base + Money::mulDivRound($base, $uplift, 10_000) : $base, 'uplifted' => $over, 'months' => $months];
+        return ['cents' => $base + Money::mulDivRound($base, $uplift * $years, 10_000), 'uplifted' => $over, 'months' => $months, 'years' => $years];
     }
 
     /**
