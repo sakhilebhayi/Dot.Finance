@@ -82,8 +82,8 @@ class MariaDbProductionTest extends TestCase
         $this->refused(fn () => DB::table('journal_lines')->where('journal_entry_id', $id)->update(['debit_cents' => 1]), 'append-only');
         $this->refused(fn () => DB::table('journal_lines')->where('journal_entry_id', $id)->delete(), 'append-only');
         $this->refused(fn () => DB::table('journal_entries')->where('id', $id)->delete(), 'append-only');
-        // MariaDB does not ask the rules of the rows it removes along with a person: the person's own rule asks them.
-        $this->refused(fn () => DB::table('users')->where('id', DB::table('journal_entries')->where('id', $id)->value('user_id'))->delete(), 'append-only');
+        // A person whose books are kept is kept too: the keys of those books say so.
+        $this->refused(fn () => DB::table('users')->where('id', DB::table('journal_entries')->where('id', $id)->value('user_id'))->delete(), 'foreign key constraint fails');
         $this->assertSame(2, DB::table('journal_lines')->where('journal_entry_id', $id)->count());
     }
 

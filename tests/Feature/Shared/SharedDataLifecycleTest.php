@@ -17,6 +17,7 @@ use App\Support\Ledger\LedgerContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\Concerns\BuildsCompanyLedgers;
@@ -67,6 +68,39 @@ class SharedDataLifecycleTest extends TestCase
             $this->assertSame(0, DB::table($table)->where('user_id', $user->id)->count(), "{$table}: the person's rows are gone");
             $this->assertGreaterThan(0, DB::table($table)->where('user_id', $other->id)->count(), "{$table}: someone else's rows are untouched");
         }
+    }
+
+    /** MariaDB asks for an order that SQLite does not: see Team::GO_BEFORE_A_PERSON. */
+    public function test_what_goes_with_a_person_is_listed_in_an_order_every_database_accepts(): void
+    {
+        $keys = [];
+        foreach (Schema::getTables(DB::getDriverName() === 'sqlite' ? null : DB::getDatabaseName()) as $table) {
+            foreach (Schema::getForeignKeys($table['name']) as $key) {
+                $keys[] = [$table['name'], $key['foreign_table'], strtolower((string) $key['on_delete'])];
+            }
+        }
+
+        $gone = ['users'];
+        do {
+            $before = count($gone);
+            foreach ($keys as [$from, $to, $action]) {
+                if ($action === 'cascade' && in_array($to, $gone, true) && ! in_array($from, $gone, true)) {
+                    $gone[] = $from;
+                }
+            }
+        } while (count($gone) > $before);
+
+        $order = array_flip(Team::GO_BEFORE_A_PERSON);
+        $checked = 0;
+        foreach ($keys as [$from, $to, $action]) {
+            if (in_array($action, ['cascade', 'set null'], true) || $to === 'users' || $from === $to || ! in_array($from, $gone, true) || ! in_array($to, $gone, true)) {
+                continue;
+            }
+            $checked++;
+            $this->assertArrayHasKey($from, $order, "{$from} points at {$to}");
+            $this->assertTrue(! isset($order[$to]) || $order[$from] < $order[$to], "{$from} must go before {$to}");
+        }
+        $this->assertGreaterThan(30, $checked);
     }
 
     public function test_the_files_of_a_deleted_person_are_found_as_orphans_and_only_those(): void

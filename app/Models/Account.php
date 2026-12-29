@@ -4,9 +4,12 @@ namespace App\Models;
 
 use App\Casts\DateOnly;
 use App\Models\Accounting\GlAccount;
+use App\Models\Accounting\LedgerSetting;
 use App\Models\Concerns\HasLedgerContext;
 use App\Services\AccountBalances;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
+use Closure;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -121,14 +124,35 @@ class Account extends Model
      * For use inside the transaction that adds entries: the accounts stay as they are until it ends, so nobody deletes one while money is being
      * recorded in it. If one was deleted a moment ago, the person is told.
      *
+     * The books are taken first, then the accounts, everywhere: the entry is journalled right after, and two changes that take the same two things
+     * in a different order would wait for each other.
+     *
      * @throws ValidationException
      */
     public static function holdOpen(LedgerContext $ledger, int ...$ids): void
     {
         $ids = array_unique($ids);
+        LedgerSetting::query()->forContext($ledger)->lockForUpdate()->value('id');
 
-        if (count(self::query()->forContext($ledger)->whereKey($ids)->sharedLock()->pluck('id')->all()) !== count($ids)) {
+        if (count(self::query()->forContext($ledger)->whereKey($ids)->orderBy('id')->lockForUpdate()->pluck('id')->all()) !== count($ids)) {
             throw ValidationException::withMessages(['account_id' => 'That account was deleted a moment ago. Choose another one.']);
         }
+    }
+
+    /**
+     * Changes or deletes this account while nobody records money in it. The model is brought up to date first.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $change
+     * @return T
+     */
+    public function onItsOwn(Closure $change): mixed
+    {
+        return DB::transaction(function () use ($change) {
+            LedgerSetting::query()->forContext($this->ledgerContext())->lockForUpdate()->value('id');
+
+            return Turns::on($this, $change);
+        }, 3);
     }
 }

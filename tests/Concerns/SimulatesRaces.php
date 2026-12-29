@@ -18,7 +18,7 @@ trait SimulatesRaces
         $fired = false;
 
         DB::listen(function (QueryExecuted $query) use ($fragment, $insert, &$fired) {
-            if ($fired || ! str_contains($query->sql, $fragment)) {
+            if ($fired || ! str_contains(str_replace('`', '"', $query->sql), $fragment)) {
                 return;
             }
             $fired = true;

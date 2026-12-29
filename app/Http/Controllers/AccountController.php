@@ -9,7 +9,6 @@ use App\Rules\MoneyAmount;
 use App\Services\Accounting\Exceptions\PeriodClosed;
 use App\Services\Accounting\GlSync;
 use App\Support\FinanceAudit;
-use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,7 +108,7 @@ class AccountController extends Controller
             'institution' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $saved = Turns::on($account, function () use ($account, $validated): bool {
+        $saved = $account->onItsOwn(function () use ($account, $validated): bool {
             if ($validated['currency'] !== $account->currency && $account->hasTransactions()) {
                 return false;
             }
@@ -202,7 +201,7 @@ class AccountController extends Controller
         }
 
         try {
-            Turns::on($account, function () use ($account, $sync) {
+            $account->onItsOwn(function () use ($account, $sync) {
                 Transaction::withoutTransferCascade(function () use ($account) {
                     Transaction::where('account_id', $account->id)->get()->each->delete();
                 });

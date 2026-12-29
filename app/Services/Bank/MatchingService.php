@@ -9,6 +9,7 @@ use App\Models\Bank\BankStatementLine;
 use App\Models\Shared\Payment;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\Database\Guards;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -258,8 +259,10 @@ class MatchingService
      */
     private function link(string $table, array $links, ?string $clearedAt): void
     {
+        $whole = Guards::onMariaDb() ? 'SIGNED' : 'BIGINT';
+
         foreach (array_chunk($links, self::WRITE_CHUNK, true) as $chunk) {
-            $case = 'CASE id'.str_repeat(' WHEN CAST(? AS BIGINT) THEN CAST(? AS BIGINT)', count($chunk)).' END';
+            $case = 'CASE id'.str_repeat(" WHEN CAST(? AS {$whole}) THEN CAST(? AS {$whole})", count($chunk)).' END';
             $bindings = [];
             foreach ($chunk as $id => $matchId) {
                 $bindings[] = $id;

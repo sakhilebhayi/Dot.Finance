@@ -25,6 +25,15 @@ final class BillingAudit
     {
         $text = self::canonical($details);
 
+        return DB::transaction(function () use ($action, $subjectType, $subjectId, $actor, $text): BillingAuditEntry {
+            self::waitForTurn();
+
+            return $this->write($action, $subjectType, $subjectId, $actor, $text);
+        });
+    }
+
+    private function write(string $action, string $subjectType, string $subjectId, string $actor, string $text): BillingAuditEntry
+    {
         for ($attempt = 0; ; $attempt++) {
             $last = BillingAuditEntry::query()->orderByDesc('sequence')->first(['sequence', 'entry_hash']);
             $last = $last instanceof BillingAuditEntry ? $last : null;
@@ -51,6 +60,16 @@ final class BillingAudit
                 }
             }
         }
+    }
+
+    /**
+     * Billing numbers its audit lines and its messages one after the other, so only one is written at a time. SQLite works that way by itself. On
+     * PostgreSQL and MariaDB everyone holds the same row until their change is saved: the rand's, because it is always there (a migration makes it),
+     * never changes, and is not what an audit line or a message points at. Trying again on a clash stays, in case it is missing.
+     */
+    public static function waitForTurn(): void
+    {
+        DB::table('currencies')->where('code', 'ZAR')->lockForUpdate()->value('code');
     }
 
     /** How an audit row names a Finance person: by user id only. */
