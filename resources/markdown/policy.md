@@ -8,9 +8,11 @@ BluePin Media is the responsible party for the personal information Dot.Finance 
 
 ## 2. What we collect
 
-**Account information** — your name, email address, and password (stored as a salted hash, never in plain text), via your Dot Ecosystem account.
+**Account information:** your name and email address, from your InfoDot account. You sign in through InfoDot, so Dot.Finance does not hold your InfoDot password.
 
-**Financial data you enter** — the accounts you add (name, type, institution, currency, balance), the transactions you record (description, amount, date, notes), the categories you create, and the budgets you set. This data is entered manually by you — Dot.Finance does not link to any bank or financial institution, and does not import or sync transactions automatically.
+**Your books:** the accounts, transactions, categories and budgets you add or import, and, if you use accounting, your journals, invoices, bills, customers and suppliers, with the contact and bank details you enter for them. Dot.Finance does not link to your bank: a transaction comes in only when you type it or upload a statement.
+
+**Files you upload:** bank statements you import, and receipts and invoices you attach.
 
 **Purchases and stock:** if your business uses purchase requests, orders and stock, Dot.Finance keeps what you asked for and why, who asked, approved, ordered and received it, the supplier's name and contact details, and what came into stock and went out.
 
@@ -28,9 +30,9 @@ We process personal information to:
 - email the documents, reminders and orders your business sends, and notices about your books, which you can switch off; and
 - keep Dot.Finance secure and prevent abuse.
 
-## 4. AI-generated insights
+## 4. AI document reading
 
-Dot.Finance's infrastructure is configured to use Anthropic's Claude models to generate spending insights from your transaction data in the future. **This feature is not yet active** — no transaction or financial data is currently sent to Anthropic or any other AI provider, and no insights are currently generated. If and when this feature launches, this Policy will be updated first to describe exactly what data is sent and how it's used.
+Dot.Finance has a feature that can read a receipt or invoice with a language model and suggest the details of a bill. **It is switched off.** No document or financial data is sent to an AI provider. We will update this policy before we switch it on, and say what is sent, to whom and in which country.
 
 ## 5. Ecosystem single sign-on
 
@@ -40,9 +42,13 @@ When you use another Dot Ecosystem platform to sign in to Dot.Finance (or vice v
 
 Your own books are private to you. A business's books can be seen by the members of that business, according to the role each one holds, and the owner decides who they are. An ordinary member sees only their own expense claims and, where the business allows it, their own purchase requests. When a business sends an order, the supplier receives the order, the business's details and the delivery address, but not the reason for the purchase. When a business emails an invoice, quote or reminder, its customer receives the document or the amount owed, and the business's details, including the bank details it gives for payment. The email can hold a link that shows the document without signing in. We do not sell your financial data, and we do not share it with third parties for their own marketing purposes.
 
+Dot.Analytics can receive a few totals for a business, such as income and expenses for the month. It does not receive transactions, descriptions or names.
+
 ## 7. How long we keep your information
 
-We keep your account and financial data for as long as your account is active. If you delete your account, your accounts, transactions, categories, budgets, and any AI-insight records are permanently deleted, except where we're required by law to retain certain records for longer. Records of a business, such as purchase requests and orders, stay with the business when you delete your account.
+We keep your account and books while you use Dot.Finance. Accounting and tax records are kept for as long as the law requires.
+
+If you ask us to delete your account, we delete your personal information and your own books, except records that must be kept. If your books hold such records, for example posted journals, bank statements or tax records, the deletion is refused and we tell you why. Records of a business, such as purchase requests and orders, stay with the business when you delete your account.
 
 ## 8. Security
 
@@ -52,7 +58,7 @@ We apply reasonable technical and organisational measures to protect your financ
 
 Subject to applicable law, you have the right to:
 
-- request access to the personal information we hold about you;
+- get a copy of the personal information we hold about you: open your profile and choose **Download my data**;
 - request correction of inaccurate or incomplete information;
 - request deletion of your personal information;
 - object to our processing of your personal information in certain circumstances; and

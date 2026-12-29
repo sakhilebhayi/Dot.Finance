@@ -18,4 +18,21 @@ class PrivacyPolicyWordingTest extends TestCase
             ->assertSee('stay with the business when you delete your account')
             ->assertDontSee('single-user platform');
     }
+
+    public function test_the_policy_says_what_is_kept_and_what_is_switched_off(): void
+    {
+        // No number of days while the clean-ups are paused (owner, 2026-12-29).
+        $this->get(route('policy.show'))->assertOk()
+            ->assertSee('Your books:', false)
+            ->assertSee('only when you type it or upload a statement', false)
+            ->assertSee('It is switched off.', false)
+            ->assertSee('the deletion is refused and we tell you why', false)
+            ->assertSee('choose <strong>Download my data</strong>', false)
+            ->assertSee('It does not receive transactions, descriptions or names', false)
+            ->assertDontSee('does not import or sync')
+            ->assertDontSee('salted hash')
+            ->assertDontSee('Claude models');
+
+        $this->assertDoesNotMatchRegularExpression('/\d+ (days|months|years)/', (string) file_get_contents(resource_path('markdown/policy.md')));
+    }
 }
