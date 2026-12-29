@@ -73,17 +73,18 @@ class JobRecoveryTest extends TestCase
             // the worker dies right after the lines are written, before the commit: the entry and its lines are already in the open transaction
             $die = true;
             DB::listen(function ($query) use (&$die) {
-                if ($die && str_contains($query->sql, 'insert into "journal_lines"')) {
+                if ($die && str_contains(str_replace('`', '"', $query->sql), 'insert into "journal_lines"')) {
                     throw new RuntimeException('the worker died');
                 }
             });
+            $said = null;
             try {
                 $poster->post($good('two'));
-                $this->fail('the posting should have died');
-            } catch (RuntimeException) {
-                // expected
+            } catch (RuntimeException $e) {
+                $said = $e->getMessage();
             }
             $die = false;
+            $this->assertSame('the worker died', $said);
 
             $this->assertSame(0, JournalEntry::query()->forContext($ctx)->where('source_id', 'two')->count(), 'no entry without its lines');
             $this->assertSame(1, JournalEntry::query()->forContext($ctx)->count());

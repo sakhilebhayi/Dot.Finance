@@ -140,7 +140,7 @@ class ReportPagesTest extends TestCase
 
         DB::enableQueryLog();
         $second = $runner->run($this->ctx, 'profit-loss', $input);
-        $linesQueries = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'journal_lines') && str_contains(strtolower($q['query']), 'group by "l"."gl_account_id"'))->count();
+        $linesQueries = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'journal_lines') && str_contains(str_replace('`', '"', strtolower($q['query'])), 'group by "l"."gl_account_id"'))->count();
         DB::disableQueryLog();
         $this->assertSame(0, $linesQueries, 'a repeat reads no per-account journal aggregates (the independent tie-out check is still computed live, on purpose)');
         $this->assertSame($first->rows, $second->rows);

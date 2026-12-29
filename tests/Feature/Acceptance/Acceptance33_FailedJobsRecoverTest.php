@@ -65,7 +65,7 @@ class Acceptance33_FailedJobsRecoverTest extends AcceptanceCase
         $this->armed = true;
         $this->seen = 0;
         DB::listen(function ($query) use ($needle, $nth) {
-            if ($this->armed && str_contains($query->sql, $needle) && ++$this->seen === $nth) {
+            if ($this->armed && str_contains(str_replace('`', '"', $query->sql), $needle) && ++$this->seen === $nth) {
                 throw new \RuntimeException('injected fault');
             }
         });
