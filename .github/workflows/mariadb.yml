@@ -116,12 +116,12 @@ jobs:
         env:
           DB_CONNECTION: mysql
           DB_DATABASE: finance
-        run: php artisan migrate --force --quiet && php tests/Fixtures/finance-race.php
+        run: { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
       - name: On SQLite, where the site is today
         if: ${{ !cancelled() }}
         run: |
           touch "$PWD/database/race.sqlite"; export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/race.sqlite"
-          php artisan migrate --force --quiet && php tests/Fixtures/finance-race.php
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
 
   move:
     name: Move SQLite data to MariaDB and compare
@@ -158,7 +158,7 @@ jobs:
       - name: A SQLite database with made-up companies and their books
         run: |
           touch "$SOURCE"; export DB_CONNECTION=sqlite DB_DATABASE="$SOURCE" APP_ENV=local BROADCAST_CONNECTION=null MAIL_MAILER=array QUEUE_CONNECTION=sync CACHE_STORE=array
-          php artisan migrate --force --quiet
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; }
           php artisan finance:demo-all | tail -15
           # The race script's own companies, orders, invoices, returns and billing.
           for P in people sales books billing; do APP_ENV=testing ROUNDS=1 PART=$P php tests/Fixtures/finance-race.php | tail -1 & done; wait
@@ -198,7 +198,7 @@ jobs:
       - name: A copy that stops halfway leaves nothing behind but the rules
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database half"
-          DB_CONNECTION=mysql DB_DATABASE=half php artisan migrate --force --quiet
+          { DB_CONNECTION=mysql DB_DATABASE=half php artisan migrate --force > made.txt || { cat made.txt; false; }; }
           sql() { docker exec mariadb mariadb -h127.0.0.1 -uroot half "$@"; }
           N="$(sql -N -e "select count(*) from information_schema.triggers where trigger_schema = 'half'")"
           sql -e "alter table users modify name varchar(1) not null"
@@ -262,6 +262,6 @@ jobs:
           DB_DATABASE: again
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database again"
-          php artisan migrate --force --quiet
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; }
           php artisan migrate:reset --force | tail -25
-          php artisan migrate --force --quiet && echo "UNDONE AND MADE AGAIN"
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && echo "UNDONE AND MADE AGAIN"
