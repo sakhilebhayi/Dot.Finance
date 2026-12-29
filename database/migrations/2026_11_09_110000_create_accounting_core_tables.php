@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -268,16 +269,16 @@ return new class extends Migration
 
     private function immutability(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $msg = 'journal rows are append-only: post a reversing entry instead';
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_no_update BEFORE UPDATE ON journal_lines BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_lines_no_delete BEFORE DELETE ON journal_lines BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_entries_no_delete BEFORE DELETE ON journal_entries BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS journal_lines_no_update BEFORE UPDATE ON journal_lines BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS journal_lines_no_delete BEFORE DELETE ON journal_lines BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS journal_entries_no_delete BEFORE DELETE ON journal_entries BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
 
             // The only change an entry may ever undergo: being marked reversed, once, by its reversal.
             $same = collect(['user_id', 'team_id', 'entry_number', 'entry_date', 'period_id', 'source_type', 'source_id', 'source_version', 'memo', 'currency', 'total_cents', 'reverses_entry_id', 'posted_by_user_id', 'posted_at', 'posting_rule_version', 'entry_hash', 'prev_hash'])
                 ->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS journal_entries_guard_update BEFORE UPDATE ON journal_entries WHEN NOT (OLD.status = 'posted' AND NEW.status = 'reversed' AND OLD.reversed_by_entry_id IS NULL AND NEW.reversed_by_entry_id IS NOT NULL AND {$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS journal_entries_guard_update BEFORE UPDATE ON journal_entries WHEN NOT (OLD.status = 'posted' AND NEW.status = 'reversed' AND OLD.reversed_by_entry_id IS NULL AND NEW.reversed_by_entry_id IS NOT NULL AND {$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
 
             return;
         }
@@ -332,7 +333,7 @@ SQL);
 
     private function dropImmutability(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['journal_lines_no_update', 'journal_lines_no_delete', 'journal_entries_no_delete', 'journal_entries_guard_update'] as $trigger) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
             }

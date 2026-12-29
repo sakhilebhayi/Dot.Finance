@@ -9,7 +9,7 @@ use App\Services\Tax\Exceptions\TaxException;
 use App\Services\Tax\Jurisdiction\JurisdictionRegistry;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
-use Illuminate\Support\Facades\DB;
+use App\Support\Ledger\Turns;
 
 /** Reads and saves the tax profile. Cross-field rules live here so every entry point (wizard, import, tests) obeys them. */
 final class TaxProfiles
@@ -66,7 +66,7 @@ final class TaxProfiles
             $data['financial_year_end_month'] = 2;
         }
 
-        return DB::transaction(function () use ($ctx, $data, $by) {
+        return Turns::in($ctx, function () use ($ctx, $data, $by) {
             $profile = TaxProfile::query()->forContext($ctx)->lockForUpdate()->first();
             $before = $profile?->only(['legal_entity', 'tax_regime', 'vat_registered', 'vat_category', 'vat_basis', 'financial_year_end_month', 'provisional_taxpayer', 'employs_staff']);
 

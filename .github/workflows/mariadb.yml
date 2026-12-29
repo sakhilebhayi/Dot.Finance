@@ -1,0 +1,268 @@
+name: MariaDB rehearsal
+
+# Runs the whole test suite on MariaDB, and rehearses moving the data from SQLite to MariaDB. Nothing here touches the live site: the database is
+# made for the run, filled with made-up data and thrown away. Production still runs on SQLite.
+#
+# The database starts with the live server's version and defaults (latin1 text, not strict), so that a setting the application forgets to make
+# shows up here first. The live server runs on UTC; this one runs on London time on purpose, so that times cannot depend on that.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mariadb-${{ github.ref }}
+  cancel-in-progress: true
+
+# With pipefail: a step whose output goes through tail or tee still fails when the command does.
+defaults:
+  run:
+    shell: bash
+
+env:
+  DB_HOST: 127.0.0.1
+  DB_PORT: '3306'
+  DB_USERNAME: root
+  DB_PASSWORD: ''
+
+jobs:
+  tests:
+    name: PHP tests on MariaDB 11.4 (${{ matrix.part }} of 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: mbstring, intl, sqlite3, pdo_sqlite, pdo_mysql, bcmath, curl, pcntl, posix
+      - name: Start MariaDB with the live server's defaults
+        run: |
+          docker run -d --name mariadb -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% -e TZ=Europe/London mariadb:11.4 \
+            --character-set-server=latin1 --collation-server=latin1_swedish_ci --sql-mode=NO_ENGINE_SUBSTITUTION --innodb-buffer-pool-size=478M
+          for _ in $(seq 1 60); do docker exec mariadb mariadb -h127.0.0.1 -uroot -e 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "select version(), @@time_zone, @@system_time_zone, @@sql_mode, @@character_set_server; create database testing"
+      # The runner's own tools are Oracle's and cannot read MariaDB. The live server has MariaDB 11.4's, so the backup is made with those here too.
+      - name: The live server's tools
+        run: |
+          for TOOL in mariadb-dump mariadb; do
+            printf '#!/bin/sh\nexec docker run -i --rm --network host -v /home:/home -v /tmp:/tmp mariadb:11.4 %s "$@"\n' "$TOOL" | sudo tee "/usr/local/bin/$TOOL"
+            sudo chmod 755 "/usr/local/bin/$TOOL"; "$TOOL" --version
+          done
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+      # phpunit.xml names SQLite. This makes a second file that differs only in the database and in the list of files.
+      - name: Tests
+        run: |
+          sed -e 's|name="DB_CONNECTION" value="sqlite"|name="DB_CONNECTION" value="mysql"|' -e 's|name="DB_DATABASE" value=":memory:"|name="DB_DATABASE" value="testing"|' phpunit.xml > phpunit.mariadb.xml
+          [ "$(diff phpunit.xml phpunit.mariadb.xml | grep -c '^>')" = 2 ]
+          # Every test file belongs to exactly one part: every sixth file of the sorted list. The one file left out is left out of phpunit.xml too.
+          mapfile -t FILES < <(find tests/Unit tests/Feature packages/*/tests -name '*Test.php' ! -name InterceptLocalAuthTest.php | LC_ALL=C sort | awk 'NR % 6 == ${{ matrix.part }} - 1')
+          echo "${#FILES[@]} files"
+          PAO_DISABLE=1 php -d memory_limit=-1 vendor/bin/phpunit --configuration=phpunit.mariadb.xml --colors=never "${FILES[@]}"
+          # A suite that quietly ran on SQLite would leave this database empty.
+          MADE=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -N -e "select count(*) from information_schema.tables where table_schema = 'testing'"); echo "$MADE tables made in MariaDB"; [ "$MADE" -ge 137 ]
+
+  race:
+    name: Six people at the same moment (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [people, sales, books, billing]
+    env:
+      APP_ENV: testing
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: mbstring, intl, sqlite3, pdo_sqlite, pdo_mysql, bcmath, curl, pcntl, posix
+      - name: Start MariaDB with the live server's defaults
+        run: |
+          docker run -d --name mariadb -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% -e TZ=Europe/London mariadb:11.4 \
+            --character-set-server=latin1 --collation-server=latin1_swedish_ci --sql-mode=NO_ENGINE_SUBSTITUTION --innodb-buffer-pool-size=478M
+          for _ in $(seq 1 60); do docker exec mariadb mariadb -h127.0.0.1 -uroot -e 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "select version(), @@time_zone, @@system_time_zone, @@sql_mode, @@character_set_server; create database finance"
+      # The runner's own tools are Oracle's and cannot read MariaDB. The live server has MariaDB 11.4's, so the backup is made with those here too.
+      - name: The live server's tools
+        run: |
+          for TOOL in mariadb-dump mariadb; do
+            printf '#!/bin/sh\nexec docker run -i --rm --network host -v /home:/home -v /tmp:/tmp mariadb:11.4 %s "$@"\n' "$TOOL" | sudo tee "/usr/local/bin/$TOOL"
+            sudo chmod 755 "/usr/local/bin/$TOOL"; "$TOOL" --version
+          done
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+      - name: On MariaDB
+        env:
+          DB_CONNECTION: mysql
+          DB_DATABASE: finance
+        run: |
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
+      - name: On SQLite, where the site is today
+        if: ${{ !cancelled() }}
+        run: |
+          touch "$PWD/database/race.sqlite"; export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/race.sqlite"
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && php tests/Fixtures/finance-race.php
+
+  move:
+    name: Move SQLite data to MariaDB and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE: ${{ github.workspace }}/database/database.sqlite
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: mbstring, intl, sqlite3, pdo_sqlite, pdo_mysql, bcmath, curl, pcntl, posix
+      - name: Start MariaDB with the live server's defaults
+        run: |
+          docker run -d --name mariadb -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% -e TZ=Europe/London mariadb:11.4 \
+            --character-set-server=latin1 --collation-server=latin1_swedish_ci --sql-mode=NO_ENGINE_SUBSTITUTION --innodb-buffer-pool-size=478M
+          for _ in $(seq 1 60); do docker exec mariadb mariadb -h127.0.0.1 -uroot -e 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "select version(), @@time_zone, @@system_time_zone, @@sql_mode, @@character_set_server; create database finance"
+      # The runner's own tools are Oracle's and cannot read MariaDB. The live server has MariaDB 11.4's, so the backup is made with those here too.
+      - name: The live server's tools
+        run: |
+          for TOOL in mariadb-dump mariadb; do
+            printf '#!/bin/sh\nexec docker run -i --rm --network host -v /home:/home -v /tmp:/tmp mariadb:11.4 %s "$@"\n' "$TOOL" | sudo tee "/usr/local/bin/$TOOL"
+            sudo chmod 755 "/usr/local/bin/$TOOL"; "$TOOL" --version
+          done
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+      - name: A SQLite database with made-up companies and their books
+        run: |
+          touch "$SOURCE"; export DB_CONNECTION=sqlite DB_DATABASE="$SOURCE" APP_ENV=local BROADCAST_CONNECTION=null MAIL_MAILER=array QUEUE_CONNECTION=sync CACHE_STORE=array
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; }
+          php artisan finance:demo-all | tail -15
+          # The race script's own companies, orders, invoices, returns and billing.
+          for P in people sales books billing; do APP_ENV=testing ROUNDS=1 PART=$P php tests/Fixtures/finance-race.php | tail -1 & done; wait
+          # Letters outside latin1, a time that British summer time skips, and an hour it repeats.
+          php -r '$d = new PDO("sqlite:".getenv("SOURCE")); $d->exec("update users set name = \x27Zoë Đặng 名前 😀\x27, created_at = \x272026-03-29 01:30:00\x27, updated_at = \x272026-10-25 01:30:00\x27 where id = (select min(id) from users)");'
+          # A table the test set-up makes for itself; the site has none.
+          php -r '(new PDO("sqlite:".getenv("SOURCE")))->exec("drop table if exists controls_test_bills");'
+          php tests/Fixtures/fill-empty-tables.php "$SOURCE"
+          php -r '$d = new PDO("sqlite:".getenv("SOURCE")); $d->exec("PRAGMA wal_checkpoint(TRUNCATE)");'
+          sha256sum "$SOURCE" | tee before.sum
+      - name: The same tables in MariaDB
+        run: DB_CONNECTION=mysql DB_DATABASE=finance php artisan migrate --force | tail -3
+      # Table and column names only. scripts/database/check-sqlite-fits.php compares a SQLite database with this list.
+      - name: The rules of the tables, as MariaDB made them
+        run: |
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -N -B -e "
+            select 'RULE', 'column', table_name, column_name, column_type, is_nullable, ifnull(collation_name, '') from information_schema.columns where table_schema = 'finance' and is_generated = 'NEVER' order by table_name, ordinal_position;
+            select 'RULE', 'json', table_name, constraint_name from information_schema.check_constraints where constraint_schema = 'finance' and check_clause like 'json_valid%';
+            select 'RULE', 'unique', s.table_name, s.index_name, group_concat(s.column_name order by s.seq_in_index) from information_schema.statistics s where s.table_schema = 'finance' and s.non_unique = 0
+              and not exists (select 1 from information_schema.statistics g join information_schema.columns c on c.table_schema = g.table_schema and c.table_name = g.table_name and c.column_name = g.column_name
+                where g.table_schema = s.table_schema and g.table_name = s.table_name and g.index_name = s.index_name and c.is_generated <> 'NEVER') group by s.table_name, s.index_name;" | tee rules.tsv
+          php scripts/database/check-sqlite-fits.php "$SOURCE" < rules.tsv
+      - name: Copy and compare
+        run: |
+          time DB_DATABASE=finance php scripts/database/copy-sqlite-to-mariadb.php
+          sha256sum -c before.sum
+      - name: The comparison notices a changed row, and a second copy is refused
+        run: |
+          sql() { docker exec mariadb mariadb -h127.0.0.1 -uroot finance "$@"; }
+          rules() { sql -N -e "select count(*), md5(group_concat(trigger_name, action_statement, sql_mode order by trigger_name separator '')) from information_schema.triggers where trigger_schema = 'finance'"; }
+          sql -e "set global group_concat_max_len = 100000000"; rules > rules-before.txt; cat rules-before.txt
+          sql -e "update users set name = concat(name, '.') order by id limit 1"
+          if DB_DATABASE=finance php scripts/database/copy-sqlite-to-mariadb.php --verify; then echo "::error::a changed row was not noticed"; exit 1; fi
+          if DB_DATABASE=finance php scripts/database/copy-sqlite-to-mariadb.php; then echo "::error::copied over existing rows"; exit 1; fi
+          sql -e "update users set name = left(name, char_length(name) - 1) order by id limit 1"
+          rules > rules-after.txt; cmp rules-before.txt rules-after.txt
+      - name: A copy that stops halfway leaves nothing behind but the rules
+        run: |
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database half"
+          { DB_CONNECTION=mysql DB_DATABASE=half php artisan migrate --force > made.txt || { cat made.txt; false; }; }
+          sql() { docker exec mariadb mariadb -h127.0.0.1 -uroot half "$@"; }
+          N="$(sql -N -e "select count(*) from information_schema.triggers where trigger_schema = 'half'")"
+          sql -e "alter table users modify name varchar(1) not null"
+          if DB_DATABASE=half php scripts/database/copy-sqlite-to-mariadb.php; then echo "::error::a value that does not fit was copied"; exit 1; fi
+          [ "$(sql -N -e "select count(*) from information_schema.triggers where trigger_schema = 'half'")" = "$N" ]
+          [ "$(sql -N -e "select (select count(*) from accounts) + (select count(*) from journal_entries)")" = 0 ]
+          [ "$(sql -N -e "select count(*) from currencies")" -gt 0 ]
+      - name: The application reads what was moved, and the books still verify
+        run: |
+          DB_CONNECTION=sqlite DB_DATABASE="$SOURCE" APP_ENV=testing php -d memory_limit=1G tests/Fixtures/read-everything.php > before.json
+          export DB_CONNECTION=mysql DB_DATABASE=finance APP_ENV=testing
+          php -d memory_limit=1G tests/Fixtures/read-everything.php > after.json
+          php -d memory_limit=1G tests/Fixtures/same-answer.php before.json after.json
+          grep -q '2026-03-29' after.json
+          sql() { docker exec mariadb mariadb -h127.0.0.1 -uroot "$@"; }
+          sql -N -e "select table_name, engine, table_collation from information_schema.tables where table_schema = 'finance' and (engine <> 'InnoDB' or table_collation not in ('utf8mb4_unicode_ci', 'utf8mb4_bin'))" | tee odd.txt; [ ! -s odd.txt ]
+          # A date that moves by itself whenever a row is saved would spoil the history.
+          sql -N -e "select table_name, column_name, extra from information_schema.columns where table_schema = 'finance' and extra like '%on update%'" | tee moves.txt; [ ! -s moves.txt ]
+          # The moved books still cannot be changed or thinned out.
+          no() { if docker exec mariadb mariadb -h127.0.0.1 -uroot finance -e "$1" 2> no.txt; then echo "::error::this should have been refused: $1"; exit 1; fi; cat no.txt; grep -q "$2" no.txt; }
+          no "update journal_lines set debit_cents = debit_cents + 1 order by id limit 1" "append-only"
+          no "delete from journal_entries order by id desc limit 1" "append-only"
+          no "update billing_audit set actor = 'x' order by id limit 1" "ERROR"
+          no "delete from finance_audit_log order by id limit 1" "ERROR"
+          php artisan tinker --execute 'foreach (App\Models\Accounting\LedgerSetting::query()->withoutGlobalScopes()->whereNotNull("team_id")->orderBy("team_id")->limit(8)->get() as $s) { $c = App\Support\Ledger\LedgerContext::company((int) $s->team_id); $v = App\Support\Ledger\LedgerContext::run($c, fn () => app(App\Services\Accounting\GlVerifier::class)->verify($c)); echo "BOOKS OF ", $s->team_id, " ", $v["ok"] ? "VERIFY" : "DO NOT VERIFY ".json_encode($v["checks"]), PHP_EOL; }' | tee books.txt
+          grep -q 'VERIFY' books.txt; ! grep -q 'DO NOT' books.txt
+      - name: Back up, lose everything, restore, and compare every table
+        env:
+          DB_CONNECTION: mysql
+          DB_DATABASE: finance
+        run: |
+          sql() { docker exec -i mariadb mariadb -h127.0.0.1 -uroot --default-character-set=utf8mb4 "$@"; }
+          everything() { docker exec mariadb mariadb-dump -h127.0.0.1 -uroot --default-character-set=utf8mb4 --single-transaction --skip-extended-insert --order-by-primary --skip-comments finance; }
+          everything > before.txt
+          [ "$(grep -c '^CREATE TABLE' before.txt)" -ge 137 ]; [ "$(grep -c '^INSERT INTO' before.txt)" -ge 1000 ]
+          echo "== the deploy's own steps, word for word, with the setting in quotes as a person might write it"
+          sed -e "s|^DB_CONNECTION=.*|DB_CONNECTION='mysql'|" -e 's|^DB_PORT=.*|DB_PORT="3306"|' -e 's|^DB_DATABASE=.*|DB_DATABASE="finance"|' -e 's|^DB_USERNAME=.*|DB_USERNAME="root"|' -i .env
+          sed -n '/^ *mariadb_copy() {/,/^          }/p' .github/workflows/deploy.yml > copy.sh; [ -s copy.sh ]
+          export HOME="$PWD/home"; mkdir -p "$HOME"
+          env -u DB_CONNECTION -u DB_DATABASE -u DB_PORT -u DB_USERNAME -u DB_PASSWORD BACKUP="$HOME/dot-finance-deploy-1.tgz" PHP=php bash -euo pipefail -c '. ./copy.sh; mariadb_copy'
+          COPY="$HOME/dot-finance-deploy-1.tgz.sql.gz"; ls -la "$COPY"; [ "$(stat -c %a "$COPY")" = 600 ]
+          if env DB_DATABASE=nowhere BACKUP="$HOME/dot-finance-deploy-2.tgz" PHP=php bash -euo pipefail -c '. ./copy.sh; mariadb_copy'; then echo "::error::a failed copy did not stop the deploy"; exit 1; fi
+          [ "$(ls "$HOME" | wc -l)" = 1 ]
+          echo "== the nightly set"
+          SET="$(env -u DB_CONNECTION -u DB_DATABASE -u DB_PORT -u DB_USERNAME BACKUP_DIR="$PWD/sets" bash scripts/ops/backup.sh | tail -1)"; ls -la "$SET"; cat "$SET/MANIFEST.txt"
+          [ "$(wc -l < "$SET/row-counts.tsv")" -ge 137 ]; [ -s "$SET/ledger-heads.tsv" ]
+          php artisan finance:ops:backup-check --dir="$PWD/sets" --max-age=2
+          for FILE in "$COPY" "$SET/database.sql.gz"; do
+            sql -e "drop database finance; create database finance"
+            if php artisan migrate:status >/dev/null 2>&1; then echo "::error::the database was not lost"; exit 1; fi
+            gunzip -c "$FILE" | sql finance
+            everything > after.txt
+            diff before.txt after.txt | cut -c1-400 | head -20; cmp before.txt after.txt
+            echo "RESTORED: $(grep -c '^CREATE TABLE' after.txt) tables, $(grep -c '^INSERT INTO' after.txt) rows and $(grep -c 'TRIGGER' after.txt) rules the same"
+          done
+          php artisan migrate:status --pending
+      - name: The set-up can be undone and made again
+        if: ${{ !cancelled() }}
+        env:
+          DB_CONNECTION: mysql
+          DB_DATABASE: again
+        run: |
+          docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database again"
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; }
+          php artisan migrate:reset --force | tail -25
+          { php artisan migrate --force > made.txt || { cat made.txt; false; }; } && echo "UNDONE AND MADE AGAIN"

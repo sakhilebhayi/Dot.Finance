@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -52,12 +53,12 @@ SQL);
         $same = collect(Schema::getColumnListing('finance_audit_log'))->reject(fn ($c) => $c === 'actor_user_id')
             ->map(fn ($c) => "NEW.\"{$c}\" IS OLD.\"{$c}\"")->implode(' AND ');
 
-        DB::unprepared(<<<SQL
+        Guards::install(<<<SQL
 CREATE TRIGGER finance_audit_log_refuse_update BEFORE UPDATE ON finance_audit_log
 WHEN NOT (NEW.actor_user_id IS NULL AND OLD.actor_user_id IS NOT NULL AND {$same} AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.actor_user_id))
 BEGIN SELECT RAISE(ABORT, 'finance_audit_log rows are evidence and cannot be updated'); END
 SQL);
-        DB::unprepared(<<<'SQL'
+        Guards::install(<<<'SQL'
 CREATE TRIGGER finance_audit_log_refuse_delete BEFORE DELETE ON finance_audit_log
 WHEN NOT (OLD.user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.user_id))
 BEGIN SELECT RAISE(ABORT, 'finance_audit_log rows are evidence and cannot be deleted'); END

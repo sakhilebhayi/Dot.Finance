@@ -1,9 +1,9 @@
 <?php
 
 use App\Support\Database\TableChecks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -60,8 +60,8 @@ return new class extends Migration
         TableChecks::add('parties', 'name_not_blank', 'length(trim(name)) > 0', ['name'], 'parties: a name is required');
 
         foreach (['user_id', 'team_id'] as $owner) {
-            DB::statement("CREATE UNIQUE INDEX parties_{$owner}_tax_number_unique ON parties ({$owner}, tax_number) WHERE {$owner} IS NOT NULL AND tax_number IS NOT NULL AND deleted_at IS NULL");
-            DB::statement("CREATE UNIQUE INDEX parties_{$owner}_external_ref_unique ON parties ({$owner}, external_ref) WHERE {$owner} IS NOT NULL AND external_ref IS NOT NULL AND deleted_at IS NULL");
+            Uniques::add('parties', "parties_{$owner}_tax_number_unique", "{$owner}, tax_number", "{$owner} IS NOT NULL AND tax_number IS NOT NULL AND deleted_at IS NULL", [["live_{$owner}_tax_number", 'bigint unsigned', "if(deleted_at is null and tax_number is not null, {$owner}, null)"], 'tax_number']);
+            Uniques::add('parties', "parties_{$owner}_external_ref_unique", "{$owner}, external_ref", "{$owner} IS NOT NULL AND external_ref IS NOT NULL AND deleted_at IS NULL", [["live_{$owner}_external_ref", 'bigint unsigned', "if(deleted_at is null and external_ref is not null, {$owner}, null)"], 'external_ref']);
         }
     }
 

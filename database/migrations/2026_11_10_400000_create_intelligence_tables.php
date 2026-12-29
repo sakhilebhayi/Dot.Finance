@@ -1,9 +1,9 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -140,9 +140,9 @@ return new class extends Migration
 
         // A finding is one row per (ledger, kind, subject, period); a notification one per (ledger, person, key);
         // a preference one per (ledger, person, kind). COALESCE because a NULL owner is "different" to a plain index.
-        $this->unique('finance_insights', 'finance_insights_one_per_subject', 'COALESCE(user_id, 0), COALESCE(team_id, 0), kind, subject_key, period_key');
-        $this->unique('finance_notifications', 'finance_notifications_one_per_key', 'COALESCE(user_id, 0), COALESCE(team_id, 0), recipient_id, dedupe_key');
-        $this->unique('notification_preferences', 'notification_preferences_one_per_kind', 'COALESCE(user_id, 0), COALESCE(team_id, 0), member_user_id, kind');
+        Uniques::add('finance_insights', 'finance_insights_one_per_subject', 'COALESCE(user_id, 0), COALESCE(team_id, 0), kind, subject_key, period_key', null, [Uniques::OWNER, 'kind', 'subject_key', 'period_key']);
+        Uniques::add('finance_notifications', 'finance_notifications_one_per_key', 'COALESCE(user_id, 0), COALESCE(team_id, 0), recipient_id, dedupe_key', null, [Uniques::OWNER, 'recipient_id', 'dedupe_key']);
+        Uniques::add('notification_preferences', 'notification_preferences_one_per_kind', 'COALESCE(user_id, 0), COALESCE(team_id, 0), member_user_id, kind', null, [Uniques::OWNER, 'member_user_id', 'kind']);
     }
 
     public function down(): void
@@ -157,10 +157,5 @@ return new class extends Migration
         $table->foreignId('user_id')->nullable()->constrained('users')->cascadeOnDelete();
         // restrict, never cascade: removing a company must not silently remove its records.
         $table->foreignId('team_id')->nullable()->constrained('teams')->restrictOnDelete();
-    }
-
-    private function unique(string $table, string $name, string $columns): void
-    {
-        DB::statement("CREATE UNIQUE INDEX {$name} ON {$table} ({$columns})");
     }
 };

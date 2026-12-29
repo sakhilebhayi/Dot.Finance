@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\ForeignIndex;
 use App\Support\Database\TableChecks;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -332,6 +333,7 @@ return new class extends Migration
         Schema::table('payment_allocations', function (Blueprint $table) {
             $table->dropColumn('base_relief_cents');
         });
+        ForeignIndex::keep('payments', 'transaction_id');
         Schema::table('payments', function (Blueprint $table) {
             $table->dropIndex('payments_transaction_id_index');
         });

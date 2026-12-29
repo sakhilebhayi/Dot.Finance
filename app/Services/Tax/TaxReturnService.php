@@ -18,6 +18,7 @@ use App\Services\Tax\Exceptions\NotReady;
 use App\Services\Tax\Exceptions\TaxException;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -67,12 +68,12 @@ final class TaxReturnService
             throw new TaxException('The period ends before it starts.');
         }
 
-        $existing = $this->current($ctx, $kind, $start, $end);
-        if ($existing !== null) {
-            return $existing;
-        }
+        return Turns::in($ctx, function () use ($ctx, $kind, $start, $end, $label, $profile, $by) {
+            $existing = $this->current($ctx, $kind, $start, $end);
+            if ($existing !== null) {
+                return $existing;
+            }
 
-        return DB::transaction(function () use ($ctx, $kind, $start, $end, $label, $profile, $by) {
             $return = TaxReturn::query()->create($ctx->ownerAttributes() + [
                 'kind' => $kind, 'period_start' => $start->toDateString(), 'period_end' => $end->toDateString(), 'period_label' => $label,
                 'revision' => 1, 'status' => 'draft', 'basis' => $kind === 'vat201' ? ($profile?->vat_basis ?? 'invoice') : null,
@@ -183,9 +184,6 @@ final class TaxReturnService
         if ($return->kind !== 'vat201') {
             throw new TaxException('Adjustments are for the VAT201.');
         }
-        if (! $return->isDraft()) {
-            throw new TaxException('Adjustments can only be added to a draft return. Withdraw the preparation first.');
-        }
         if (! in_array($box, Vat201Builder::ADJUSTABLE, true)) {
             throw new TaxException("Field {$box} is calculated and cannot be adjusted directly: adjust the field it is made from.");
         }
@@ -199,7 +197,11 @@ final class TaxReturnService
             throw new TaxException('Say why: an adjustment needs a reason (at least a few words).');
         }
 
-        return DB::transaction(function () use ($ctx, $return, $box, $kind, $amountCents, $reason, $by, $attachmentId) {
+        return Turns::on($return, function () use ($ctx, $return, $box, $kind, $amountCents, $reason, $by, $attachmentId) {
+            if (! $return->isDraft()) {
+                throw new TaxException('Adjustments can only be added to a draft return. Withdraw the preparation first.');
+            }
+
             $adj = TaxReturnAdjustment::query()->create($ctx->ownerAttributes() + [
                 'tax_return_id' => $return->id, 'box_code' => $box, 'kind' => $kind, 'amount_cents' => $amountCents,
                 'reason' => trim($reason), 'attachment_id' => $attachmentId, 'created_by_user_id' => $by?->id,
@@ -214,25 +216,28 @@ final class TaxReturnService
 
     public function voidAdjustment(LedgerContext $ctx, TaxReturn $return, TaxReturnAdjustment $adjustment, string $reason, ?User $by = null): TaxReturnAdjustment
     {
-        if (! $return->isDraft()) {
-            throw new TaxException('Adjustments can only change on a draft return.');
-        }
         if ((int) $adjustment->tax_return_id !== (int) $return->id) {
             throw new TaxException('That adjustment belongs to another return.');
-        }
-        if ($adjustment->isVoided()) {
-            return $adjustment;
         }
         if (mb_strlen(trim($reason)) < 3) {
             throw new TaxException('Say why the adjustment is voided.');
         }
 
-        $adjustment->forceFill(['voided_at' => now(), 'voided_by_user_id' => $by?->id, 'void_reason' => trim($reason)])->save();
-        FinanceAudit::record($ctx->ownerAttributes(), 'voided', 'tax_return', (int) $return->id, $return->kindLabel().' '.$return->period_label, [
-            'box' => ['before' => $adjustment->box_code], 'amount_cents' => ['before' => $adjustment->amount_cents],
-        ], 'adjustment #'.$adjustment->id.' voided', null, $by?->id);
+        return Turns::on($return, function () use ($ctx, $return, $adjustment, $reason, $by) {
+            if (! $return->isDraft()) {
+                throw new TaxException('Adjustments can only change on a draft return.');
+            }
+            if ($adjustment->refresh()->isVoided()) {
+                return $adjustment;
+            }
 
-        return $adjustment;
+            $adjustment->forceFill(['voided_at' => now(), 'voided_by_user_id' => $by?->id, 'void_reason' => trim($reason)])->save();
+            FinanceAudit::record($ctx->ownerAttributes(), 'voided', 'tax_return', (int) $return->id, $return->kindLabel().' '.$return->period_label, [
+                'box' => ['before' => $adjustment->box_code], 'amount_cents' => ['before' => $adjustment->amount_cents],
+            ], 'adjustment #'.$adjustment->id.' voided', null, $by?->id);
+
+            return $adjustment;
+        });
     }
 
     // ── prepare, withdraw, submit, pay, revise ──────────────────────────
@@ -367,7 +372,7 @@ final class TaxReturnService
     /** A correction after submission: a new draft revision that supersedes the submitted one. */
     public function startRevision(LedgerContext $ctx, TaxReturn $return, User $by): TaxReturn
     {
-        return DB::transaction(function () use ($ctx, $return, $by) {
+        return Turns::in($ctx, function () use ($ctx, $return, $by) {
             $latest = $this->current($ctx, $return->kind, CarbonImmutable::parse($return->period_start->toDateString()), CarbonImmutable::parse($return->period_end->toDateString()));
             if ($latest === null || ! $latest->isSubmitted()) {
                 throw new TaxException('A revision starts from a return recorded as submitted, and only one draft revision can exist.');
@@ -428,40 +433,42 @@ final class TaxReturnService
 
         // One settlement per period (QA D-1305): the settlement is built from the books of the whole period, so a second one for a
         // revision of the same period would move the same VAT into VAT control twice.
-        $earlier = TaxReturn::query()->forContext($ctx)->where('kind', $return->kind)
-            ->where('period_start', $return->period_start->toDateString())->where('period_end', $return->period_end->toDateString())
-            ->where('id', '<>', $return->id)->whereNotNull('settlement_entry_id')->orderBy('revision')->first();
-        if ($earlier !== null) {
-            throw new TaxException('This period was already settled with revision '.$earlier->revision.': the VAT is already in VAT control. Post an adjusting journal by hand for any later difference.');
-        }
+        return Turns::in($ctx, function () use ($ctx, $return, $by) {
+            $earlier = TaxReturn::query()->forContext($ctx)->where('kind', $return->kind)
+                ->where('period_start', $return->period_start->toDateString())->where('period_end', $return->period_end->toDateString())
+                ->where('id', '<>', $return->id)->whereNotNull('settlement_entry_id')->orderBy('revision')->first();
+            if ($earlier !== null) {
+                throw new TaxException('This period was already settled with revision '.$earlier->revision.': the VAT is already in VAT control. Post an adjusting journal by hand for any later difference.');
+            }
 
-        $lines = $this->suggestSettlement($ctx, $return);
-        if ($lines === []) {
-            throw new TaxException('No VAT moved through the VAT accounts in this period: there is nothing to settle.');
-        }
+            $lines = $this->suggestSettlement($ctx, $return);
+            if ($lines === []) {
+                throw new TaxException('No VAT moved through the VAT accounts in this period: there is nothing to settle.');
+            }
 
-        // Dated at the period end, unless the books are already closed through it: a period lock is never bypassed, so the
-        // settlement then goes on the first open day and says so (QA D-1307).
-        $date = CarbonImmutable::parse($return->period_end->toDateString());
-        $closedThrough = LedgerSetting::query()->forContext($ctx)->first()?->books_closed_through; // fresh read: the lock may have moved since this service was built
-        $lateNote = '';
-        if ($closedThrough !== null && $date->lte(CarbonImmutable::parse($closedThrough->toDateString()))) {
-            $date = CarbonImmutable::parse($closedThrough->toDateString())->addDay();
-            $lateNote = ' (dated '.$date->format('j F Y').', the first open day: the period itself is closed)';
-        }
+            // Dated at the period end, unless the books are already closed through it: a period lock is never bypassed, so the
+            // settlement then goes on the first open day and says so (QA D-1307).
+            $date = CarbonImmutable::parse($return->period_end->toDateString());
+            $closedThrough = LedgerSetting::query()->forContext($ctx)->first()?->books_closed_through; // fresh read: the lock may have moved since this service was built
+            $lateNote = '';
+            if ($closedThrough !== null && $date->lte(CarbonImmutable::parse($closedThrough->toDateString()))) {
+                $date = CarbonImmutable::parse($closedThrough->toDateString())->addDay();
+                $lateNote = ' (dated '.$date->format('j F Y').', the first open day: the period itself is closed)';
+            }
 
-        return LedgerContext::run($ctx, fn () => DB::transaction(function () use ($ctx, $return, $by, $lines, $date, $lateNote) {
-            $entry = $this->poster->post(new PostingRequest(
-                $date, 'adjustment', 'vat_settlement:'.$return->id, 1,
-                'VAT settlement for '.$return->period_label.': output and input VAT moved to VAT control'.$lateNote,
-                array_map(fn ($l) => new PostingLine($l['account'], debitCents: $l['debit_cents'], creditCents: $l['credit_cents'], description: $l['label']), $lines),
-                $by->id,
-            ));
-            TaxReturn::query()->whereKey($return->id)->update(['settlement_entry_id' => $entry->id]);
-            FinanceAudit::record($ctx->ownerAttributes(), 'settlement_posted', 'tax_return', (int) $return->id, $return->kindLabel().' '.$return->period_label, ['journal_entry_id' => ['after' => $entry->id]], null, null, $by->id);
+            return LedgerContext::run($ctx, fn () => DB::transaction(function () use ($ctx, $return, $by, $lines, $date, $lateNote) {
+                $entry = $this->poster->post(new PostingRequest(
+                    $date, 'adjustment', 'vat_settlement:'.$return->id, 1,
+                    'VAT settlement for '.$return->period_label.': output and input VAT moved to VAT control'.$lateNote,
+                    array_map(fn ($l) => new PostingLine($l['account'], debitCents: $l['debit_cents'], creditCents: $l['credit_cents'], description: $l['label']), $lines),
+                    $by->id,
+                ));
+                TaxReturn::query()->whereKey($return->id)->update(['settlement_entry_id' => $entry->id]);
+                FinanceAudit::record($ctx->ownerAttributes(), 'settlement_posted', 'tax_return', (int) $return->id, $return->kindLabel().' '.$return->period_label, ['journal_entry_id' => ['after' => $entry->id]], null, null, $by->id);
 
-            return $entry;
-        }));
+                return $entry;
+            }));
+        });
     }
 
     // ── integrity ───────────────────────────────────────────────────────

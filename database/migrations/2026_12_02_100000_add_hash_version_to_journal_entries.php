@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -18,14 +19,14 @@ return new class extends Migration
             Schema::table('journal_entries', fn (Blueprint $t) => $t->unsignedSmallInteger('hash_version')->default(1));
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $this->sqliteGuard(true);
         }
     }
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $this->sqliteGuard(false);
         }
 
@@ -44,6 +45,6 @@ return new class extends Migration
         $same = collect($columns)->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
 
         DB::unprepared('DROP TRIGGER IF EXISTS journal_entries_guard_update');
-        DB::unprepared("CREATE TRIGGER journal_entries_guard_update BEFORE UPDATE ON journal_entries WHEN NOT (OLD.status = 'posted' AND NEW.status = 'reversed' AND OLD.reversed_by_entry_id IS NULL AND NEW.reversed_by_entry_id IS NOT NULL AND {$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+        Guards::install("CREATE TRIGGER journal_entries_guard_update BEFORE UPDATE ON journal_entries WHEN NOT (OLD.status = 'posted' AND NEW.status = 'reversed' AND OLD.reversed_by_entry_id IS NULL AND NEW.reversed_by_entry_id IS NOT NULL AND {$same}) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
     }
 };

@@ -6,10 +6,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table-level rules that hold on both databases the app runs on.
+ * Table-level rules that hold on every database the app runs on.
  *
  * PostgreSQL gets a real CHECK constraint. SQLite cannot add a CHECK to an existing
- * table, so it gets a pair of triggers (insert and update) that abort with the same
+ * table, so it gets (as MariaDB does, see Guards) a pair of triggers (insert and update) that abort with the same
  * message, exactly as the owner rule of the original ledger tables does. A rule is
  * written once, as a SQL boolean expression over bare column names, and each
  * database gets its own form.
@@ -35,12 +35,12 @@ final class TableChecks
     {
         $message ??= "{$table}: rule {$name} violated";
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $new = self::qualify($expression, $columns);
             $safe = str_replace("'", "''", $message);
 
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_{$name}_insert BEFORE INSERT ON {$table} WHEN NOT ({$new}) BEGIN SELECT RAISE(ABORT, '{$safe}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_{$name}_update BEFORE UPDATE ON {$table} WHEN NOT ({$new}) BEGIN SELECT RAISE(ABORT, '{$safe}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_{$name}_insert BEFORE INSERT ON {$table} WHEN NOT ({$new}) BEGIN SELECT RAISE(ABORT, '{$safe}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_{$name}_update BEFORE UPDATE ON {$table} WHEN NOT ({$new}) BEGIN SELECT RAISE(ABORT, '{$safe}'); END");
 
             return;
         }
@@ -59,7 +59,7 @@ final class TableChecks
             return;
         }
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             DB::unprepared("DROP TRIGGER IF EXISTS {$table}_{$name}_insert");
             DB::unprepared("DROP TRIGGER IF EXISTS {$table}_{$name}_update");
 

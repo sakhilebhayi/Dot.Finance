@@ -59,6 +59,8 @@ class TransferService
         $owner = $from->ledgerOwner();
 
         return DB::transaction(function () use ($owner, $from, $to, $cents, $inCents, $date, $description, $notes, $group) {
+            Account::holdOpen($from->ledgerContext(), $from->id, $to->id);
+
             $out = Transaction::create($owner + [
                 'account_id' => $from->id,
                 'description' => $description,

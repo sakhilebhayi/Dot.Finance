@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use App\Support\Database\TableChecks;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -436,16 +437,16 @@ return new class extends Migration
     {
         $message = 'an issued sales document cannot be changed or deleted: void it or issue a credit note';
 
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $changed = collect(self::SEALED)->map(fn ($c) => "NEW.{$c} IS NOT OLD.{$c}")->implode(' OR ');
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS sales_documents_sealed_update BEFORE UPDATE ON sales_documents WHEN OLD.sealed_at IS NOT NULL AND (({$changed}) OR NEW.status IN ('draft', 'awaiting_approval')) BEGIN SELECT RAISE(ABORT, '{$message}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS sales_documents_sealed_delete BEFORE DELETE ON sales_documents WHEN OLD.sealed_at IS NOT NULL BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS sales_documents_sealed_update BEFORE UPDATE ON sales_documents WHEN OLD.sealed_at IS NOT NULL AND (({$changed}) OR NEW.status IN ('draft', 'awaiting_approval')) BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS sales_documents_sealed_delete BEFORE DELETE ON sales_documents WHEN OLD.sealed_at IS NOT NULL BEGIN SELECT RAISE(ABORT, '{$message}'); END");
             foreach (['INSERT' => 'NEW', 'UPDATE' => 'OLD', 'DELETE' => 'OLD'] as $op => $row) {
                 $guard = $op === 'UPDATE' ? '(SELECT sealed_at FROM sales_documents WHERE id = OLD.document_id) IS NOT NULL OR (SELECT sealed_at FROM sales_documents WHERE id = NEW.document_id) IS NOT NULL' : "(SELECT sealed_at FROM sales_documents WHERE id = {$row}.document_id) IS NOT NULL";
-                DB::unprepared('CREATE TRIGGER IF NOT EXISTS sales_document_lines_sealed_'.strtolower($op)." BEFORE {$op} ON sales_document_lines WHEN {$guard} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
+                Guards::install('CREATE TRIGGER IF NOT EXISTS sales_document_lines_sealed_'.strtolower($op)." BEFORE {$op} ON sales_document_lines WHEN {$guard} BEGIN SELECT RAISE(ABORT, '{$message}'); END");
             }
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS sales_document_events_no_update BEFORE UPDATE ON sales_document_events BEGIN SELECT RAISE(ABORT, 'the document trail is append-only'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS sales_document_events_no_delete BEFORE DELETE ON sales_document_events BEGIN SELECT RAISE(ABORT, 'the document trail is append-only'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS sales_document_events_no_update BEFORE UPDATE ON sales_document_events BEGIN SELECT RAISE(ABORT, 'the document trail is append-only'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS sales_document_events_no_delete BEFORE DELETE ON sales_document_events BEGIN SELECT RAISE(ABORT, 'the document trail is append-only'); END");
 
             return;
         }
@@ -504,7 +505,7 @@ SQL);
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['sales_documents_sealed_update', 'sales_documents_sealed_delete', 'sales_document_lines_sealed_insert', 'sales_document_lines_sealed_update', 'sales_document_lines_sealed_delete', 'sales_document_events_no_update', 'sales_document_events_no_delete'] as $trigger) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
             }

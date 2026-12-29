@@ -108,16 +108,22 @@ class AccountController extends Controller
             'institution' => ['nullable', 'string', 'max:255'],
         ]);
 
-        if ($validated['currency'] !== $account->currency && $account->hasTransactions()) {
+        $saved = $account->onItsOwn(function () use ($account, $validated): bool {
+            if ($validated['currency'] !== $account->currency && $account->hasTransactions()) {
+                return false;
+            }
+
+            return $account->update([
+                'name' => $validated['name'],
+                'type' => $validated['type'],
+                'currency' => $validated['currency'],
+                'institution' => $validated['institution'] ?? null,
+            ]);
+        });
+
+        if (! $saved) {
             return back()->withErrors(['currency' => "The currency cannot change once an account has transactions: its entries are recorded in {$account->currency}."])->withInput();
         }
-
-        $account->update([
-            'name' => $validated['name'],
-            'type' => $validated['type'],
-            'currency' => $validated['currency'],
-            'institution' => $validated['institution'] ?? null,
-        ]);
 
         return redirect()->route('accounts.index')->with('status', 'Account updated.');
     }
@@ -195,7 +201,7 @@ class AccountController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($account, $sync) {
+            $account->onItsOwn(function () use ($account, $sync) {
                 Transaction::withoutTransferCascade(function () use ($account) {
                     Transaction::where('account_id', $account->id)->get()->each->delete();
                 });

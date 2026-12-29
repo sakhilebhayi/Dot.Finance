@@ -9,6 +9,7 @@ use App\Rules\MoneyAmount;
 use App\Services\BudgetSpendCalculator;
 use App\Support\Ledger\LedgerContext;
 use App\Support\Ledger\LedgerRule;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,17 +51,17 @@ class BudgetController extends Controller
 
         $validated = $this->validateBudget($request, $context);
 
-        if ($this->duplicateExists($validated)) {
-            return back()->withErrors(['category_id' => 'A budget for this category, currency and period already exists.'])->withInput();
-        }
-
-        Budget::create($context->ownerAttributes() + [
+        $added = Turns::in($context, fn (): bool => ! $this->duplicateExists($validated) && Budget::create($context->ownerAttributes() + [
             'category_id' => $validated['category_id'],
             'amount_cents' => Money::parse((string) $validated['amount']),
             'currency' => $validated['currency'],
             'month' => $validated['month'],
             'year' => $validated['year'],
-        ]);
+        ])->exists);
+
+        if (! $added) {
+            return back()->withErrors(['category_id' => 'A budget for this category, currency and period already exists.'])->withInput();
+        }
 
         return redirect()->route('budgets.index')->with('status', 'Budget added.');
     }

@@ -8,8 +8,8 @@ use App\Services\Accounting\GlSync;
 use App\Services\Tax\Exceptions\ImportRejected;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -80,7 +80,7 @@ final class PayrollImport
             $month = CarbonImmutable::createFromFormat('!Y-m', $data['period'])->startOfMonth();
             $hash = hash('sha256', json_encode([$data['totals'], $data['employees'] ?? []], JSON_THROW_ON_ERROR));
 
-            return DB::transaction(function () use ($ctx, $data, $month, $hash) {
+            return Turns::in($ctx, function () use ($ctx, $data, $month, $hash) {
                 $byHr = TaxPayrollRun::query()->forContext($ctx)->where('hr_run_id', $data['hr_run_id'])->lockForUpdate()->first();
                 $byMonth = TaxPayrollRun::query()->forContext($ctx)->where('period_month', $month->toDateString())->lockForUpdate()->first();
 

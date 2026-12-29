@@ -43,12 +43,12 @@ class PartyController extends Controller
             ->when($archived, fn (Builder $q) => $q->onlyTrashed())
             ->when($validated['type'] ?? null, fn (Builder $q, string $type) => $type === 'customer' ? $q->customers() : $q->suppliers())
             ->when(trim((string) ($validated['q'] ?? '')) !== '', function (Builder $q) use ($validated) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($validated['q'])).'%';
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($validated['q'])).'%';
                 $q->where(fn (Builder $w) => $w
-                    ->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])
-                    ->orWhereRaw("LOWER(legal_name) LIKE LOWER(?) ESCAPE '\\'", [$like])
-                    ->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '\\'", [$like])
-                    ->orWhereRaw("LOWER(tax_number) LIKE LOWER(?) ESCAPE '\\'", [$like]));
+                    ->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereRaw("LOWER(legal_name) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereRaw("LOWER(tax_number) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->orderBy('name')
             ->paginate(25)

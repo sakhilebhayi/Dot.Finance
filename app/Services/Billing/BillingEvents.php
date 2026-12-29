@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Records the events a platform must be told (central billing 2e). Each carries a unique event_id and the next sequence number for its
- * account and platform; the number is held by a unique key, retried on a clash, never by a row lock (SQLite in production).
+ * account and platform, given one at a time and kept apart by a unique key.
  */
 final class BillingEvents
 {
@@ -39,6 +39,16 @@ final class BillingEvents
 
     /** @param  array<string, mixed>  $payload */
     public function record(int $platformId, int $accountId, string $type, array $payload): BillingEventOut
+    {
+        return DB::transaction(function () use ($platformId, $accountId, $type, $payload): BillingEventOut {
+            BillingAudit::waitForTurn();
+
+            return $this->write($platformId, $accountId, $type, $payload);
+        });
+    }
+
+    /** @param  array<string, mixed>  $payload */
+    private function write(int $platformId, int $accountId, string $type, array $payload): BillingEventOut
     {
         for ($attempt = 0; ; $attempt++) {
             $sequence = (int) BillingEventOut::query()->where('billing_account_id', $accountId)->where('billing_platform_id', $platformId)->max('sequence') + 1;

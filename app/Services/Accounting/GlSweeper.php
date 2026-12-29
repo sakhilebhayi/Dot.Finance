@@ -5,6 +5,7 @@ namespace App\Services\Accounting;
 use App\Models\Account;
 use App\Models\Transaction;
 use App\Services\Accounting\Exceptions\UnpostableSource;
+use App\Support\Database\Guards;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +31,8 @@ class GlSweeper
             ? $q->where("{$alias}.team_id", $context->teamId)
             : $q->where("{$alias}.user_id", $context->userId)->whereNull("{$alias}.team_id");
 
+        // MariaDB casts to CHAR only; PostgreSQL's CHAR would be padded with spaces.
+        $text = fn (string $id): string => "CAST({$id} AS ".(Guards::onMariaDb() ? 'CHAR' : 'VARCHAR').'(64))';
         $liveEntry = fn (string $type, string $sourceExpr) => fn ($sub) => $owned($sub->selectRaw('1')->from('journal_entries as e')->where('e.source_type', $type)->where('e.status', 'posted')->whereRaw("e.source_id = {$sourceExpr}"), 'e');
 
         // Transactions that should be posted but have no live entry.
@@ -37,7 +40,7 @@ class GlSweeper
         $missing = SettlementTransactions::exclude($owned(DB::table('transactions as t')->join('accounts as a', 'a.id', '=', 't.account_id'), 't'))
             ->whereNull('t.deleted_at')->whereIn('t.type', ['income', 'expense'])->where('t.amount_cents', '>', 0)
             ->where(fn ($q) => $q->whereNull('a.opening_balance_date')->orWhereColumn('t.date', '>=', 'a.opening_balance_date'))
-            ->whereNotExists($liveEntry('transaction', 'CAST(t.id AS VARCHAR(64))'))
+            ->whereNotExists($liveEntry('transaction', $text('t.id')))
             ->pluck('t.id')->map(fn ($id) => (int) $id)->all();
 
         // Transactions that should not be posted (deleted, or before the opening date) but still have a live entry.
@@ -45,7 +48,7 @@ class GlSweeper
             ->whereIn('t.type', ['income', 'expense'])
             ->where(fn ($q) => $q->whereNotNull('t.deleted_at')->orWhere('t.amount_cents', '<=', 0)
                 ->orWhere(fn ($w) => $w->whereNotNull('a.opening_balance_date')->whereColumn('t.date', '<', 'a.opening_balance_date')))
-            ->whereExists($liveEntry('transaction', 'CAST(t.id AS VARCHAR(64))'))
+            ->whereExists($liveEntry('transaction', $text('t.id')))
             ->pluck('t.id')->map(fn ($id) => (int) $id)->all();
 
         // Transfer groups: some live counted leg without a live entry, or a live entry with no counted leg left.
@@ -62,12 +65,12 @@ class GlSweeper
 
         // Opening balances: a non-zero opening with no live entry; a live entry whose account is gone or now zero.
         $openingMissing = $owned(DB::table('accounts as a'), 'a')->whereNull('a.deleted_at')->where('a.opening_balance_cents', '<>', 0)
-            ->whereNotExists($liveEntry('opening_balance', 'CAST(a.id AS VARCHAR(64))'))
+            ->whereNotExists($liveEntry('opening_balance', $text('a.id')))
             ->pluck('a.id')->map(fn ($id) => (int) $id)->all();
 
         $openingStale = $owned(DB::table('accounts as a'), 'a')
             ->where(fn ($q) => $q->whereNotNull('a.deleted_at')->orWhere('a.opening_balance_cents', 0))
-            ->whereExists($liveEntry('opening_balance', 'CAST(a.id AS VARCHAR(64))'))
+            ->whereExists($liveEntry('opening_balance', $text('a.id')))
             ->pluck('a.id')->map(fn ($id) => (int) $id)->all();
 
         return [

@@ -1,7 +1,10 @@
 <?php
 
+use App\Support\Database\ForeignIndex;
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * R-44 performance QA (docs/R44_QA_perf.md): three indexes found by running EXPLAIN (ANALYZE, BUFFERS) on a ledger of about
@@ -32,6 +35,16 @@ return new class extends Migration
     public function up(): void
     {
         $driver = DB::connection()->getDriverName();
+        if (Guards::onMariaDb()) {
+            // No partial indexes and no INCLUDE there: the extra columns are simply part of the index.
+            foreach (self::INDEXES as $name => $spec) {
+                if (! Schema::hasIndex($spec['table'], $name)) {
+                    DB::statement("CREATE INDEX {$name} ON {$spec['table']} ({$spec['columns']}".($spec['include'] !== null ? ", {$spec['include']}" : '').')');
+                }
+            }
+
+            return;
+        }
         if (! in_array($driver, ['pgsql', 'sqlite'], true)) {
             return;
         }
@@ -57,6 +70,15 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Guards::onMariaDb()) {
+            foreach (self::INDEXES as $name => $spec) {
+                ForeignIndex::keep($spec['table'], (string) strtok($spec['columns'], ','));
+                DB::statement("DROP INDEX IF EXISTS {$name} ON {$spec['table']}");
+            }
+
+            return;
+        }
+
         foreach (array_keys(self::INDEXES) as $name) {
             DB::statement('DROP INDEX '.(DB::connection()->getDriverName() === 'pgsql' ? 'CONCURRENTLY ' : '')."IF EXISTS {$name}");
         }

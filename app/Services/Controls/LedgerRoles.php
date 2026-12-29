@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -105,7 +106,7 @@ final class LedgerRoles
             }
         }
 
-        return DB::transaction(function () use ($actor, $context, $member, $role, $target) {
+        return Turns::in($context, function () use ($actor, $context, $member, $role, $target) {
             $existing = LedgerMemberRole::query()->forContext($context)->where('member_user_id', $member->id)->lockForUpdate()->first();
 
             if ($role === null) {

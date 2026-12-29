@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -42,17 +43,17 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['tax_returns_frozen_update', 'tax_returns_prepared_figures', 'tax_returns_paid_record', 'tax_returns_settlement_once'] as $t) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$t}");
             }
             $same = fn (array $cols) => collect($cols)->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
             $msg = self::MSG_FROZEN;
 
-            DB::unprepared("CREATE TRIGGER tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same(array_merge(self::HEAD, self::ADDED))}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-            DB::unprepared("CREATE TRIGGER tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT ({$same(self::PREPARED)}) BEGIN SELECT RAISE(ABORT, '".self::MSG_PREPARED."'); END");
-            DB::unprepared("CREATE TRIGGER tax_returns_paid_record BEFORE UPDATE ON tax_returns WHEN OLD.status = 'paid' AND NOT ({$same(self::PAYMENT)}) BEGIN SELECT RAISE(ABORT, '".self::MSG_PAID."'); END");
-            DB::unprepared("CREATE TRIGGER tax_returns_settlement_once BEFORE UPDATE ON tax_returns WHEN OLD.settlement_entry_id IS NOT NULL AND NOT (OLD.settlement_entry_id IS NEW.settlement_entry_id) BEGIN SELECT RAISE(ABORT, '".self::MSG_SETTLEMENT."'); END");
+            Guards::install("CREATE TRIGGER tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same(array_merge(self::HEAD, self::ADDED))}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT ({$same(self::PREPARED)}) BEGIN SELECT RAISE(ABORT, '".self::MSG_PREPARED."'); END");
+            Guards::install("CREATE TRIGGER tax_returns_paid_record BEFORE UPDATE ON tax_returns WHEN OLD.status = 'paid' AND NOT ({$same(self::PAYMENT)}) BEGIN SELECT RAISE(ABORT, '".self::MSG_PAID."'); END");
+            Guards::install("CREATE TRIGGER tax_returns_settlement_once BEFORE UPDATE ON tax_returns WHEN OLD.settlement_entry_id IS NOT NULL AND NOT (OLD.settlement_entry_id IS NEW.settlement_entry_id) BEGIN SELECT RAISE(ABORT, '".self::MSG_SETTLEMENT."'); END");
 
             return;
         }
@@ -91,13 +92,13 @@ SQL);
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['tax_returns_frozen_update', 'tax_returns_prepared_figures', 'tax_returns_paid_record', 'tax_returns_settlement_once'] as $t) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$t}");
             }
             $same = collect(self::HEAD)->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
-            DB::unprepared("CREATE TRIGGER tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '".self::MSG_FROZEN."'); END");
-            DB::unprepared("CREATE TRIGGER tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT (OLD.figures_hash IS NEW.figures_hash) BEGIN SELECT RAISE(ABORT, '".self::MSG_PREPARED."'); END");
+            Guards::install("CREATE TRIGGER tax_returns_frozen_update BEFORE UPDATE ON tax_returns WHEN OLD.status IN ('submitted','paid') AND (NOT ({$same}) OR NEW.status NOT IN ('submitted','paid') OR (OLD.status = 'paid' AND NEW.status <> 'paid')) BEGIN SELECT RAISE(ABORT, '".self::MSG_FROZEN."'); END");
+            Guards::install("CREATE TRIGGER tax_returns_prepared_figures BEFORE UPDATE ON tax_returns WHEN OLD.status = 'prepared' AND NEW.status = 'prepared' AND NOT (OLD.figures_hash IS NEW.figures_hash) BEGIN SELECT RAISE(ABORT, '".self::MSG_PREPARED."'); END");
 
             return;
         }

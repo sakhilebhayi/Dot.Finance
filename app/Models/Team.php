@@ -66,6 +66,18 @@ class Team extends JetstreamTeam
     public const SHARED_DATA_TABLES = ['parties', 'document_sequences', 'attachments', 'payments', 'payment_allocations', 'tax_codes', 'tax_rules', 'tax_rates', 'fx_rates'];
 
     /**
+     * What goes with a person but is pointed at, or points, without an action of its own, the pointing table first. SQLite looks at those keys when
+     * everything is gone; MariaDB looks at each row, so there DeleteUser removes these in this order before the person. A test reads the database
+     * schema and fails when a table is missing here or comes too late.
+     */
+    public const GO_BEFORE_A_PERSON = [
+        'bill_lines', 'bills', 'expense_claims', 'payment_run_items', 'recurring_bills', 'sales_applications', 'sales_document_events', 'sales_document_lines',
+        'sales_refunds', 'sales_reminders', 'sales_share_links', 'sales_transaction_links', 'sales_write_offs', 'stock_movements',
+        'supplier_bank_details', 'supplier_profiles', 'payment_allocations', 'payment_runs', 'purchase_receipt_lines', 'purchase_order_lines', 'sales_documents', 'payments',
+        'purchase_receipts', 'sales_recurring_templates', 'purchase_orders',
+    ];
+
+    /**
      * Tables whose user_id key RESTRICTS deleting a person: the rows of a person's personal ledger that are books of record or
      * module history and are never removed as a side effect of deleting the person (R-44 integration, D-1205). The other
      * personal-ledger tables cascade with the person, as they always did. A test reads the database schema and fails when a

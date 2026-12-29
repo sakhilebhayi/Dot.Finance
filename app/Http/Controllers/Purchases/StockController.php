@@ -27,8 +27,8 @@ class StockController extends PurchasesController
             ->when($filters['show'] === 'low', fn ($q) => $q->runningLow())
             ->when($filters['show'] !== 'low', fn ($q) => $q->where('is_active', $filters['show'] !== 'put_away'))
             ->when(trim((string) $filters['q']) !== '', function ($q) use ($filters) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q'])).'%';
-                $q->where(fn ($w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(code) LIKE LOWER(?) ESCAPE '\\'", [$like]));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($filters['q'])).'%';
+                $q->where(fn ($w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(code) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->orderBy('name')->paginate(50)->withQueryString();
 

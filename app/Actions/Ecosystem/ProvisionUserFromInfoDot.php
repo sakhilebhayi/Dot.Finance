@@ -5,6 +5,7 @@ namespace App\Actions\Ecosystem;
 use App\Exceptions\ClaimRequired;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -80,6 +81,16 @@ class ProvisionUserFromInfoDot
 
     /** A new, verified account with a random password and its personal team (the personal ledger). */
     public function create(string $email, string $name, ?string $uuid): User
+    {
+        try {
+            return $this->write($email, $name, $uuid);
+        } catch (UniqueConstraintViolationException $e) {
+            // Two pages of the same first sign-in: the other one made the account a moment ago.
+            return ($uuid !== null ? User::query()->where('infodot_user_uuid', $uuid)->first() : null) ?? throw $e;
+        }
+    }
+
+    private function write(string $email, string $name, ?string $uuid): User
     {
         return DB::transaction(function () use ($email, $name, $uuid) {
             $user = new User(['name' => Str::limit($name, 255, ''), 'email' => $email, 'password' => Hash::make(Str::random(48))]);

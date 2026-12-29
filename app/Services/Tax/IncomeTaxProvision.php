@@ -14,8 +14,8 @@ use App\Services\Tax\Dto\IncomeTaxEstimate;
 use App\Services\Tax\Exceptions\TaxException;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A SUGGESTED journal for the income tax provision (tax expense against income tax payable). It is a draft: nothing is posted
@@ -53,7 +53,7 @@ final class IncomeTaxProvision
             throw new TaxException('Choose an active expense account for the income tax expense.');
         }
 
-        return LedgerContext::run($ctx, fn () => DB::transaction(function () use ($ctx, $estimate, $expenseAccount, $by, $on) {
+        return LedgerContext::run($ctx, fn () => Turns::in($ctx, function () use ($ctx, $estimate, $expenseAccount, $by, $on) {
             $suggestion = $this->suggest($ctx, $estimate, $expenseAccount);
             if ($suggestion['amount_cents'] === 0) {
                 throw new TaxException('The provision already matches the estimate: nothing to post.');

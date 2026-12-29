@@ -72,9 +72,9 @@ class SalesDocumentController extends SalesController
             ->when($filters['from'] ?? null, fn ($q, $d) => $q->where('issue_date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($q, $d) => $q->where('issue_date', '<=', $d))
             ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($q) use ($filters) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q'])).'%';
-                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(reference) LIKE LOWER(?) ESCAPE '\\'", [$like])
-                    ->orWhereHas('party', fn ($p) => $p->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($filters['q'])).'%';
+                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(reference) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereHas('party', fn ($p) => $p->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])));
             });
 
         $documents = $query->orderByDesc('issue_date')->orderByDesc('id')->paginate(25)->withQueryString();

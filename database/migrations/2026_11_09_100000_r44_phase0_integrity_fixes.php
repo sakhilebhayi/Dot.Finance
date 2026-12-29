@@ -1,6 +1,8 @@
 <?php
 
 use App\Support\Database\Checks;
+use App\Support\Database\ForeignIndex;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -55,9 +57,10 @@ return new class extends Migration
             Checks::drop($table, "{$table}_currency_format");
         }
 
-        DB::statement('DROP INDEX IF EXISTS transactions_rule_date_unique');
+        Uniques::drop('transactions', 'transactions_rule_date_unique', ['live_rule_id']);
 
         if ($this->hasIndex('transactions', 'transactions_category_id_index')) {
+            ForeignIndex::keep('transactions', 'category_id');
             Schema::table('transactions', fn (Blueprint $table) => $table->dropIndex('transactions_category_id_index'));
         }
 
@@ -85,7 +88,7 @@ return new class extends Migration
             return;
         }
 
-        DB::statement('CREATE UNIQUE INDEX transactions_rule_date_unique ON transactions (recurring_rule_id, date) WHERE recurring_rule_id IS NOT NULL AND deleted_at IS NULL');
+        Uniques::add('transactions', 'transactions_rule_date_unique', 'recurring_rule_id, date', 'recurring_rule_id IS NOT NULL AND deleted_at IS NULL', [['live_rule_id', 'bigint unsigned', 'if(deleted_at is null, recurring_rule_id, null)'], 'date']);
     }
 
     private function hasIndex(string $table, string $name): bool

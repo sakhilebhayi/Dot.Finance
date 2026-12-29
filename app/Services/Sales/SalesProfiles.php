@@ -7,6 +7,7 @@ use App\Models\Shared\DocumentSequence;
 use App\Services\Shared\Numbering;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -51,7 +52,8 @@ final class SalesProfiles
      */
     public function save(LedgerContext $context, array $data, ?int $actorId = null): SalesProfile
     {
-        return DB::transaction(function () use ($context, $data, $actorId) {
+        // Two people can fill it in for the first time at once: the second changes what the first one saved.
+        return Turns::in($context, function () use ($context, $data, $actorId) {
             $profile = SalesProfile::query()->forContext($context)->lockForUpdate()->first();
             $creating = $profile === null;
             $before = $creating ? [] : $profile->only(['vat_registered', 'vat_number', 'legal_name', 'default_terms_days']);

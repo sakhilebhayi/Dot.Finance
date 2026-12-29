@@ -5,6 +5,7 @@ namespace App\Actions\Jetstream;
 use App\Models\Accounting\LedgerSetting;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Database\Guards;
 use App\Support\Ledger\LedgerContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -40,6 +41,12 @@ class DeleteUser implements DeletesUsers
                 $this->deleteTeams($user);
                 $user->deleteProfilePhoto();
                 $user->tokens->each->delete();
+                if (Guards::onMariaDb()) {
+                    // The newest first: a credit note goes before the invoice it belongs to.
+                    foreach (Team::GO_BEFORE_A_PERSON as $table) {
+                        DB::table($table)->where('user_id', $user->id)->orderByDesc('id')->delete();
+                    }
+                }
                 $user->delete();
             });
         } catch (ValidationException $e) {

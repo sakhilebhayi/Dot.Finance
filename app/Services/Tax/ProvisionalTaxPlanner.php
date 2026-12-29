@@ -9,9 +9,9 @@ use App\Services\Tax\Exceptions\TaxException;
 use App\Services\Tax\Jurisdiction\JurisdictionRegistry;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The provisional tax SCHEDULE and PENALTY checks. Always an estimate: the estimates are the person's own, the tax on them is
@@ -165,7 +165,7 @@ final class ProvisionalTaxPlanner
         $due = (new DueDates(new BusinessCalendar($profile->jurisdiction)))->provisional($rules, $year['start'], $year['end'], $period);
         $tax = $this->estimator->tax($rules, $profile, max(0, $estimateTaxableCents), 0, $year['end'])[0];
 
-        return DB::transaction(function () use ($ctx, $year, $period, $estimateTaxableCents, $basicAmountCents, $basicYearEnd, $tax, $due, $by) {
+        return Turns::in($ctx, function () use ($ctx, $year, $period, $estimateTaxableCents, $basicAmountCents, $basicYearEnd, $tax, $due, $by) {
             $existing = TaxProvisionalPayment::query()->forContext($ctx)->where('tax_year_end', $year['end']->toDateString())->get()->keyBy('period');
             $prior = function (int $p) use ($existing): int {
                 $r = $existing->get($p);

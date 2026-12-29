@@ -45,9 +45,9 @@ class PurchaseOrderController extends PurchasesController
             ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
             ->when($filters['mine'], fn ($q) => $q->where('created_by', $request->user()->id))
             ->when(trim((string) $filters['q']) !== '', function ($q) use ($filters) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q'])).'%';
-                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(title) LIKE LOWER(?) ESCAPE '\\'", [$like])
-                    ->orWhereHas('party', fn ($p) => $p->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($filters['q'])).'%';
+                $q->where(fn ($w) => $w->whereRaw("LOWER(number) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(title) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereHas('party', fn ($p) => $p->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])));
             })
             ->orderByDesc('id')->paginate(25)->withQueryString();
 

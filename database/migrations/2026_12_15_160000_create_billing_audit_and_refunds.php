@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\Guards;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -50,9 +51,9 @@ return new class extends Migration
         });
 
         $msg = 'billing audit rows are append-only';
-        if (DB::getDriverName() === 'sqlite') {
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS billing_audit_no_update BEFORE UPDATE ON billing_audit BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS billing_audit_no_delete BEFORE DELETE ON billing_audit BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+        if (Guards::inTriggers()) {
+            Guards::install("CREATE TRIGGER IF NOT EXISTS billing_audit_no_update BEFORE UPDATE ON billing_audit BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS billing_audit_no_delete BEFORE DELETE ON billing_audit BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
         } elseif (DB::getDriverName() === 'pgsql') {
             DB::unprepared(<<<SQL
 CREATE OR REPLACE FUNCTION billing_audit_immutable() RETURNS trigger AS \$\$

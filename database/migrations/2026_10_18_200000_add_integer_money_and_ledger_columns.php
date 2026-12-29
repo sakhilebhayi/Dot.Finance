@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\LegacyMoneyBackfill;
+use App\Support\Database\ForeignIndex;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -48,8 +49,8 @@ return new class extends Migration
         // A budget is per currency now, so the uniqueness that stops duplicates
         // has to include it (one ZAR and one USD "Groceries" budget may coexist).
         Schema::table('budgets', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'category_id', 'month', 'year']);
             $table->unique(['user_id', 'category_id', 'currency', 'month', 'year']);
+            $table->dropUnique(['user_id', 'category_id', 'month', 'year']);
         });
 
         (new LegacyMoneyBackfill)->run();
@@ -57,6 +58,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        ForeignIndex::keep('budgets', 'user_id');
         Schema::table('budgets', function (Blueprint $table) {
             $table->dropUnique(['user_id', 'category_id', 'currency', 'month', 'year']);
         });

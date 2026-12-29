@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\GuardedMySqlConnection;
 use App\Database\GuardedSqliteConnection;
 use App\Events\Licences\LicencePaymentRecorded;
 use App\Events\Licences\LicenceRefundRecorded;
@@ -56,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
 
         // A refused SQLite commit (a deferred key such as the journal balance gate) is rolled back, never left open.
         Connection::resolverFor('sqlite', fn ($connection, $database, $prefix, $config) => new GuardedSqliteConnection($connection, $database, $prefix, $config));
+        // MariaDB asks nothing at the moment of saving, so the journal balance rule is asked by the connection itself.
+        Connection::resolverFor('mysql', fn ($connection, $database, $prefix, $config) => new GuardedMySqlConnection($connection, $database, $prefix, $config));
 
         // Derived balances are computed once per request (flushed on every write).
         $this->app->scoped(AccountBalances::class);

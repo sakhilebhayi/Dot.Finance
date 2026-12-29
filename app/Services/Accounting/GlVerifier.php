@@ -55,10 +55,10 @@ class GlVerifier
             ->leftJoin('journal_lines as l', 'l.journal_entry_id', '=', 'e.id')
             ->groupBy('e.id', 'e.entry_number')
             ->havingRaw('COUNT(l.id) < 2 OR SUM(l.debit_cents) <> SUM(l.credit_cents) OR SUM(l.debit_cents) <> MAX(e.total_cents)')
-            ->selectRaw('e.id, e.entry_number, COUNT(l.id) AS lines, COALESCE(SUM(l.debit_cents),0) AS debits, COALESCE(SUM(l.credit_cents),0) AS credits')
+            ->selectRaw('e.id, e.entry_number, COUNT(l.id) AS line_count, COALESCE(SUM(l.debit_cents),0) AS debits, COALESCE(SUM(l.credit_cents),0) AS credits')
             ->limit(25)->get();
 
-        return $this->check('entries_balance', $bad->isEmpty(), 'Every entry balances.', $bad->count().' entr'.($bad->count() === 1 ? 'y does' : 'ies do').' not balance.', $bad->map(fn ($r) => "Entry #{$r->entry_number}: {$r->lines} line(s), debits {$r->debits}, credits {$r->credits}")->all());
+        return $this->check('entries_balance', $bad->isEmpty(), 'Every entry balances.', $bad->count().' entr'.($bad->count() === 1 ? 'y does' : 'ies do').' not balance.', $bad->map(fn ($r) => "Entry #{$r->entry_number}: {$r->line_count} line(s), debits {$r->debits}, credits {$r->credits}")->all());
     }
 
     private function trialBalance(LedgerContext $context): array

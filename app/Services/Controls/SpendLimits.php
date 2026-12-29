@@ -11,6 +11,7 @@ use App\Models\Controls\SpendLimit;
 use App\Models\User;
 use App\Support\Ledger\LedgerAccess;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -127,10 +128,13 @@ final class SpendLimits
         }
 
         $match = ['member_user_id' => $member?->id, 'role' => $role?->value, 'currency' => $currency, 'period' => $period];
-        $limit = SpendLimit::query()->forContext($context)->where($match)->first() ?? new SpendLimit($context->ownerAttributes() + $match);
-        $limit->fill(['limit_cents' => $limitCents, 'created_by' => $actor->id])->save();
 
-        return $limit;
+        return Turns::in($context, function () use ($actor, $context, $limitCents, $match) {
+            $limit = SpendLimit::query()->forContext($context)->where($match)->first() ?? new SpendLimit($context->ownerAttributes() + $match);
+            $limit->fill(['limit_cents' => $limitCents, 'created_by' => $actor->id])->save();
+
+            return $limit;
+        });
     }
 
     /** @throws ControlsViolation */

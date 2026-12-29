@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\LegacyRecurrenceBackfill;
+use App\Support\Database\ForeignIndex;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -28,8 +29,8 @@ return new class extends Migration
         // one, so the database no longer enforces uniqueness here; the
         // controller does, among live rows only.
         Schema::table('budgets', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'category_id', 'currency', 'month', 'year']);
             $table->index(['user_id', 'category_id', 'currency', 'month', 'year'], 'budgets_period_lookup_index');
+            $table->dropUnique(['user_id', 'category_id', 'currency', 'month', 'year']);
         });
 
         Schema::create('recurring_rules', function (Blueprint $table) {
@@ -93,6 +94,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('finance_audit_log');
+        ForeignIndex::keep('transactions', 'user_id');
 
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropUnique(['user_id', 'import_fingerprint']);
@@ -104,8 +106,8 @@ return new class extends Migration
         Schema::dropIfExists('recurring_rules');
 
         Schema::table('budgets', function (Blueprint $table) {
-            $table->dropIndex('budgets_period_lookup_index');
             $table->unique(['user_id', 'category_id', 'currency', 'month', 'year']);
+            $table->dropIndex('budgets_period_lookup_index');
         });
 
         foreach (['accounts', 'categories', 'budgets', 'transactions'] as $table) {

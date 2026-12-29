@@ -46,8 +46,8 @@ class SupplierController extends PurchasesController
         $suppliers = Party::query()->suppliers()
             ->when($archived, fn (Builder $q) => $q->onlyTrashed())
             ->when(trim((string) ($v['q'] ?? '')) !== '', function (Builder $q) use ($v) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($v['q'])).'%';
-                $q->where(fn (Builder $w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '\\'", [$like])->orWhereRaw("LOWER(tax_number) LIKE LOWER(?) ESCAPE '\\'", [$like]));
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($v['q'])).'%';
+                $q->where(fn (Builder $w) => $w->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$like])->orWhereRaw("LOWER(tax_number) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->where(fn ($q) => $q->whereNull('external_ref')->orWhere('external_ref', 'not like', 'claimant:%'))
             ->orderBy('name')->paginate(25)->withQueryString();

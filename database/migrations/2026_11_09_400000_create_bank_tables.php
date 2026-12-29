@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\Database\Guards;
 use App\Support\Database\TableChecks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -77,8 +79,10 @@ return new class extends Migration
             }
         }
 
-        foreach (['bank_reconciliations_one_draft', 'bank_reconciliations_one_completed_per_date'] as $index) {
-            DB::statement("DROP INDEX IF EXISTS {$index}");
+        if (! Guards::onMariaDb()) { // there they go with their table
+            foreach (['bank_reconciliations_one_draft', 'bank_reconciliations_one_completed_per_date'] as $index) {
+                DB::statement("DROP INDEX IF EXISTS {$index}");
+            }
         }
 
         $this->dropChecks();
@@ -163,8 +167,8 @@ return new class extends Migration
         });
 
         // One open session per account, and one completed session per account and statement date.
-        DB::statement("CREATE UNIQUE INDEX bank_reconciliations_one_draft ON bank_reconciliations (account_id) WHERE status = 'draft'");
-        DB::statement("CREATE UNIQUE INDEX bank_reconciliations_one_completed_per_date ON bank_reconciliations (account_id, statement_date) WHERE status = 'completed'");
+        Uniques::add('bank_reconciliations', 'bank_reconciliations_one_draft', 'account_id', "status = 'draft'", [['draft_account_id', 'bigint unsigned', "if(status = 'draft', account_id, null)"]]);
+        Uniques::add('bank_reconciliations', 'bank_reconciliations_one_completed_per_date', 'account_id, statement_date', "status = 'completed'", [['completed_account_id', 'bigint unsigned', "if(status = 'completed', account_id, null)"], 'statement_date']);
     }
 
     private function matches(): void
@@ -383,22 +387,22 @@ return new class extends Migration
      */
     private function immutability(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             $msg = 'bank history is append-only';
             foreach (['bank_reconciliation_events', 'bank_adjustments'] as $table) {
-                DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_no_update BEFORE UPDATE ON {$table} BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
-                DB::unprepared("CREATE TRIGGER IF NOT EXISTS {$table}_no_delete BEFORE DELETE ON {$table} BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+                Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_no_update BEFORE UPDATE ON {$table} BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
+                Guards::install("CREATE TRIGGER IF NOT EXISTS {$table}_no_delete BEFORE DELETE ON {$table} BEGIN SELECT RAISE(ABORT, '{$msg}'); END");
             }
 
             $same = collect(['user_id', 'team_id', 'bank_statement_id', 'account_id', 'line_no', 'posted_on', 'amount_cents', 'currency', 'description', 'reference', 'external_id', 'balance_after_cents', 'fingerprint', 'created_at'])
                 ->map(fn ($c) => "OLD.{$c} IS NEW.{$c}")->implode(' AND ');
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS bank_statement_lines_guard_update BEFORE UPDATE ON bank_statement_lines WHEN NOT ({$same}) BEGIN SELECT RAISE(ABORT, 'a bank statement line is what the bank said and cannot be edited'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS bank_statement_lines_guard_delete BEFORE DELETE ON bank_statement_lines WHEN OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL BEGIN SELECT RAISE(ABORT, 'a matched or reconciled bank statement line cannot be deleted'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS bank_statement_lines_guard_update BEFORE UPDATE ON bank_statement_lines WHEN NOT ({$same}) BEGIN SELECT RAISE(ABORT, 'a bank statement line is what the bank said and cannot be edited'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS bank_statement_lines_guard_delete BEFORE DELETE ON bank_statement_lines WHEN OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL BEGIN SELECT RAISE(ABORT, 'a matched or reconciled bank statement line cannot be deleted'); END");
 
             // A cash-ledger row the bank has vouched for keeps the figures it was matched on (the model refuses first, with words).
             $moved = collect(self::LOCKED)->map(fn ($c) => "NEW.{$c} IS NOT OLD.{$c}")->implode(' OR ');
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS transactions_cleared_lock_update BEFORE UPDATE ON transactions WHEN (OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL) AND ({$moved}) BEGIN SELECT RAISE(ABORT, 'a transaction matched to a bank statement line cannot be changed or deleted'); END");
-            DB::unprepared("CREATE TRIGGER IF NOT EXISTS transactions_cleared_lock_delete BEFORE DELETE ON transactions WHEN OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL BEGIN SELECT RAISE(ABORT, 'a transaction matched to a bank statement line cannot be changed or deleted'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS transactions_cleared_lock_update BEFORE UPDATE ON transactions WHEN (OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL) AND ({$moved}) BEGIN SELECT RAISE(ABORT, 'a transaction matched to a bank statement line cannot be changed or deleted'); END");
+            Guards::install("CREATE TRIGGER IF NOT EXISTS transactions_cleared_lock_delete BEFORE DELETE ON transactions WHEN OLD.bank_match_id IS NOT NULL OR OLD.reconciliation_id IS NOT NULL BEGIN SELECT RAISE(ABORT, 'a transaction matched to a bank statement line cannot be changed or deleted'); END");
 
             return;
         }
@@ -461,7 +465,7 @@ SQL);
 
     private function dropImmutability(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
+        if (Guards::inTriggers()) {
             foreach (['bank_reconciliation_events', 'bank_adjustments'] as $table) {
                 DB::unprepared("DROP TRIGGER IF EXISTS {$table}_no_update");
                 DB::unprepared("DROP TRIGGER IF EXISTS {$table}_no_delete");

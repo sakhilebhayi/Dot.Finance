@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Database\TableChecks;
+use App\Support\Database\Uniques;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ return new class extends Migration
             $table->unsignedBigInteger('quantity_e4');
             $table->timestamps();
 
-            $table->unique(['purchase_receipt_id', 'purchase_order_line_id']);
+            $table->unique(['purchase_receipt_id', 'purchase_order_line_id'], Uniques::shortName('purchase_receipt_lines_one_per_order_line'));
         });
         TableChecks::ownerRule('purchase_receipt_lines');
         TableChecks::add('purchase_receipt_lines', 'quantity_positive', 'quantity_e4 > 0', ['quantity_e4'], 'purchase_receipt_lines: a quantity is above zero');

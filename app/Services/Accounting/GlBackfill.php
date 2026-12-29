@@ -12,6 +12,7 @@ use App\Services\Accounting\Exceptions\AccountingNotReady;
 use App\Services\Accounting\Exceptions\UnpostableSource;
 use App\Support\FinanceAudit;
 use App\Support\Ledger\LedgerContext;
+use App\Support\Ledger\Turns;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +46,7 @@ class GlBackfill
     /** Prepare a ledger for accounting: settings row, chart from the template, a GL account for every cash account and category. Idempotent. */
     public function prepare(LedgerContext $context, string $baseCurrency, int $fiscalYearStartMonth, string $template): LedgerSetting
     {
-        return DB::transaction(function () use ($context, $baseCurrency, $fiscalYearStartMonth, $template) {
+        return Turns::in($context, function () use ($context, $baseCurrency, $fiscalYearStartMonth, $template) {
             $settings = LedgerSetting::query()->forContext($context)->lockForUpdate()->first();
 
             if ($settings === null) {
