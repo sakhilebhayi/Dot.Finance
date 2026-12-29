@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Models\Billing\BillingAuditEntry;
+use App\Models\Shared\Currency;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -69,7 +70,7 @@ final class BillingAudit
      */
     public static function waitForTurn(): void
     {
-        DB::table('currencies')->where('code', 'ZAR')->lockForUpdate()->value('code');
+        Currency::query()->where('code', 'ZAR')->lockForUpdate()->value('code');
     }
 
     /** How an audit row names a Finance person: by user id only. */

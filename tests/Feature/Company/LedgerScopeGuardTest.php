@@ -67,6 +67,7 @@ class LedgerScopeGuardTest extends TestCase
     {
         $allowed = [
             'Models/Team.php' => 'asks whether a company, or a person\'s personal ledger, has any rows that restrict deleting it',
+            'Actions/Jetstream/DeleteUser.php' => 'only on MariaDB: removes the rows of the one person being deleted, by their user_id, in the order MariaDB asks for (elsewhere the database does it)',
             'Models/Transaction.php' => 'reads an account currency and releases an import fingerprint by id',
             'Models/RecurringRule.php' => 'reads the currency of the account it points at',
             'Support/Ledger/LedgerOwnership.php' => 'reads the owner of a referenced record to check it is in the same context',

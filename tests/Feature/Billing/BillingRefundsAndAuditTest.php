@@ -13,12 +13,14 @@ use App\Services\Paystack\PaystackException;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Tests\Concerns\ChangesTablesInATest;
 use Tests\Concerns\SimulatesRaces;
 use Throwable;
 
 /** Central billing 2g: refund requests and approvals, and the hash-chained billing audit. */
 class BillingRefundsAndAuditTest extends BillingSalesTestCase
 {
+    use ChangesTablesInATest;
     use SimulatesRaces;
 
     private function refundRequest(string $reference, array $body = [], string $platform = 'mines')
