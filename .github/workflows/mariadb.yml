@@ -17,6 +17,11 @@ concurrency:
   group: mariadb-${{ github.ref }}
   cancel-in-progress: true
 
+# With pipefail: a step whose output goes through tail or tee still fails when the command does.
+defaults:
+  run:
+    shell: bash
+
 env:
   DB_HOST: 127.0.0.1
   DB_PORT: '3306'
@@ -111,12 +116,12 @@ jobs:
         env:
           DB_CONNECTION: mysql
           DB_DATABASE: finance
-        run: php artisan migrate --force > /dev/null && php tests/Fixtures/finance-race.php
+        run: php artisan migrate --force --quiet && php tests/Fixtures/finance-race.php
       - name: On SQLite, where the site is today
         if: ${{ !cancelled() }}
         run: |
           touch "$PWD/database/race.sqlite"; export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/race.sqlite"
-          php artisan migrate --force > /dev/null && php tests/Fixtures/finance-race.php
+          php artisan migrate --force --quiet && php tests/Fixtures/finance-race.php
 
   move:
     name: Move SQLite data to MariaDB and compare
@@ -153,12 +158,14 @@ jobs:
       - name: A SQLite database with made-up companies and their books
         run: |
           touch "$SOURCE"; export DB_CONNECTION=sqlite DB_DATABASE="$SOURCE" APP_ENV=local BROADCAST_CONNECTION=null MAIL_MAILER=array QUEUE_CONNECTION=sync CACHE_STORE=array
-          php artisan migrate --force > /dev/null
+          php artisan migrate --force --quiet
           php artisan finance:demo-all | tail -15
           # The race script's own companies, orders, invoices, returns and billing.
           for P in people sales books billing; do APP_ENV=testing ROUNDS=1 PART=$P php tests/Fixtures/finance-race.php | tail -1 & done; wait
           # Letters outside latin1, a time that British summer time skips, and an hour it repeats.
           php -r '$d = new PDO("sqlite:".getenv("SOURCE")); $d->exec("update users set name = \x27Zoë Đặng 名前 😀\x27, created_at = \x272026-03-29 01:30:00\x27, updated_at = \x272026-10-25 01:30:00\x27 where id = (select min(id) from users)");'
+          # A table the test set-up makes for itself; the site has none.
+          php -r '(new PDO("sqlite:".getenv("SOURCE")))->exec("drop table if exists controls_test_bills");'
           php tests/Fixtures/fill-empty-tables.php "$SOURCE"
           php -r '$d = new PDO("sqlite:".getenv("SOURCE")); $d->exec("PRAGMA wal_checkpoint(TRUNCATE)");'
           sha256sum "$SOURCE" | tee before.sum
@@ -191,7 +198,7 @@ jobs:
       - name: A copy that stops halfway leaves nothing behind but the rules
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database half"
-          DB_CONNECTION=mysql DB_DATABASE=half php artisan migrate --force > /dev/null
+          DB_CONNECTION=mysql DB_DATABASE=half php artisan migrate --force --quiet
           sql() { docker exec mariadb mariadb -h127.0.0.1 -uroot half "$@"; }
           N="$(sql -N -e "select count(*) from information_schema.triggers where trigger_schema = 'half'")"
           sql -e "alter table users modify name varchar(1) not null"
@@ -255,6 +262,6 @@ jobs:
           DB_DATABASE: again
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -e "create database again"
-          php artisan migrate --force > /dev/null
+          php artisan migrate --force --quiet
           php artisan migrate:reset --force | tail -25
-          php artisan migrate --force > /dev/null && echo "UNDONE AND MADE AGAIN"
+          php artisan migrate --force --quiet && echo "UNDONE AND MADE AGAIN"

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
  * Only on MariaDB; SQLite and PostgreSQL already work this way, so nothing changes there.
  *
  *  - Addresses, codes, keys and references are compared letter for letter. MariaDB's own rule treats INV-1 and inv-1, or jose@ and josé@, as one.
+ *    (Not the currencies: their code is three capital letters by rule, and MariaDB does not let a column change that other tables point at.)
  *  - A long text may be longer than the 64 KB MariaDB gives a `text` column.
  *  - When a person, an account or a repeating invoice is removed, the database removes or empties what points at it. On SQLite the rules of those
  *    rows (issued documents, matched transactions, evidence) then still say no. MariaDB does that work without asking any rule, so the same question
@@ -24,7 +25,7 @@ return new class extends Migration
         'billing_idempotency_keys' => ['idempotency_key'], 'billing_invoices' => ['number', 'uuid'], 'billing_payments' => ['paystack_reference'],
         'billing_platform_credentials' => ['key_id'], 'billing_platforms' => ['code'], 'billing_prices' => ['interval'], 'billing_products' => ['code'],
         'billing_refunds' => ['paystack_refund_id', 'uuid'], 'billing_subscriptions' => ['paystack_reference', 'paystack_subscription_code', 'uuid'],
-        'bills' => ['client_token', 'recurring_period'], 'cache' => ['key'], 'cache_locks' => ['key'], 'currencies' => ['code'], 'dimensions' => ['ref'],
+        'bills' => ['client_token', 'recurring_period'], 'cache' => ['key'], 'cache_locks' => ['key'], 'dimensions' => ['ref'],
         'document_sequences' => ['doc_type'], 'dotconnect_events' => ['event_id'], 'dotsso_claims' => ['claim_id'], 'emall_sale_lines' => ['order_item_id'],
         'expense_claims' => ['client_token'], 'failed_jobs' => ['uuid'], 'finance_insights' => ['kind', 'period_key', 'subject_key'],
         'finance_notifications' => ['dedupe_key'], 'gig_escrow_charges' => ['gig_ref', 'paystack_reference'],
