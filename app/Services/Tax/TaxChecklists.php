@@ -80,7 +80,7 @@ final class TaxChecklists
                 $period = (int) substr($deadline->obligation, -1);
                 $row = TaxProvisionalPayment::query()->forContext($ctx)->where('period', $period)->whereBetween('due_date', [$deadline->due_date->subDays(7)->toDateString(), $deadline->due_date->addDays(7)->toDateString()])->first();
                 $items[] = $auto('estimate', 'Your taxable income estimate for this period is entered', $row?->estimate_taxable_income_cents !== null, 'The estimate is yours; the schedule only does the arithmetic.', route('tax.provisional.index'));
-                $items[] = $manual('basic_amount', 'The basic amount (last assessed taxable income) is checked', 'The estimate may not be lower than it (with the 8 percent rule after 18 months).');
+                $items[] = $manual('basic_amount', 'The basic amount (last assessed taxable income) is checked', 'The estimate may not be lower than it (after 18 months, add 8 percent of it for each year).');
                 $items[] = $manual('filed_irp6', 'I submitted the IRP6 on SARS eFiling myself');
                 $items[] = $auto('payment', 'The payment is recorded', (bool) $row?->paid_on);
                 break;

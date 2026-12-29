@@ -54,6 +54,14 @@ class TaxPagesTest extends TestCase
         }
     }
 
+    public function test_the_provisional_page_says_how_the_basic_amount_grows_and_that_the_person_adds_it(): void
+    {
+        $this->inCompany($this->people['owner'], $this->acme)->get(route('tax.provisional.index'))->assertOk()
+            ->assertSee('add 8 percent of the basic amount for each year up to the end of the year you are estimating, without compounding')
+            ->assertSee('enter the basic amount with it already added')
+            ->assertDontSee('not settled');
+    }
+
     public function test_the_ending_tables_say_when_next_years_figures_come_and_how_many_more_there_are(): void
     {
         foreach (range(1, 8) as $n) {
