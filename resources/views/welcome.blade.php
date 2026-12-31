@@ -4,6 +4,12 @@
         @include('layouts.partials-head')
         <title>Dot.Finance: every figure traces back to its entries</title>
         <meta name="description" content="Invoices, bills, bank reconciliation, VAT working papers and reports in one ledger. Every figure is worked out from your entries and checked a second way. No bank linking.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Dot.Finance">
+        <meta property="og:title" content="Dot.Finance: every figure traces back to its entries">
+        <meta property="og:description" content="Invoices, bills, bank reconciliation, VAT working papers and reports in one ledger. Every figure is worked out from your entries and checked a second way. No bank linking.">
+        <meta property="og:url" content="{{ url('/') }}">
+        @include('partials.share-image')
     </head>
     <body>
         <a href="#main" class="fx-skip">Skip to the content</a>

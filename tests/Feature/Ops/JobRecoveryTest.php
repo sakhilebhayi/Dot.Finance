@@ -197,8 +197,8 @@ class JobRecoveryTest extends TestCase
         $this->setUpSales();
         $today = CarbonImmutable::today();
         $template = fn (Party $party, string $name) => SalesRecurringTemplate::create($this->ledger->ownerAttributes() + [
-            'party_id' => $party->id, 'name' => $name, 'frequency' => 'monthly', 'every' => 1, 'start_date' => $today->subMonth()->toDateString(),
-            'next_run_date' => $today->subMonth()->toDateString(), 'mode' => 'draft', 'currency' => 'ZAR', 'terms_days' => 14, 'status' => 'active', 'created_by' => $this->owner->id,
+            'party_id' => $party->id, 'name' => $name, 'frequency' => 'monthly', 'every' => 1, 'start_date' => $today->subMonthNoOverflow()->toDateString(),
+            'next_run_date' => $today->subMonthNoOverflow()->toDateString(), 'mode' => 'draft', 'currency' => 'ZAR', 'terms_days' => 14, 'status' => 'active', 'created_by' => $this->owner->id,
             'lines' => [['description' => $name, 'quantity' => '1', 'unit_cents' => 500_000, 'tax_code' => 'ZA_VAT_STD']],
         ]);
         $other = LedgerContext::run($this->ledger, fn () => Party::create($this->ledger->ownerAttributes() + ['type' => 'customer', 'name' => 'Second Co', 'status' => 'active']));
