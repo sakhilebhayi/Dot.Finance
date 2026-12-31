@@ -65,8 +65,8 @@ class ReserveRunwayCalculatorTest extends TestCase
         $account = $this->createAccount($user, 'checking', 3000);
 
         // Month 1: net burn 100. Month 2: net burn 200. Month 3: net burn 300. Average = 200.
-        $this->createTransaction($user, $account, 'expense', 100, now()->subMonths(2)->startOfMonth()->addDays(2));
-        $this->createTransaction($user, $account, 'expense', 200, now()->subMonths(1)->startOfMonth()->addDays(2));
+        $this->createTransaction($user, $account, 'expense', 100, now()->startOfMonth()->subMonths(2)->addDays(2));
+        $this->createTransaction($user, $account, 'expense', 200, now()->startOfMonth()->subMonth()->addDays(2));
         $this->createTransaction($user, $account, 'expense', 300, now()->startOfMonth()->addDays(2));
 
         $result = (new ReserveRunwayCalculator)->calculate(LedgerContext::personal($user), 'ZAR');
@@ -225,7 +225,7 @@ class ReserveRunwayCalculatorTest extends TestCase
         $this->assertStringContainsString('trailing 1 month of', $one['basis']);
         $this->assertStringNotContainsString('(s)', $one['basis']);
 
-        $this->createTransaction($user, $account, 'expense', 100, now()->subMonth());
+        $this->createTransaction($user, $account, 'expense', 100, now()->subMonthNoOverflow());
         $two = (new ReserveRunwayCalculator)->calculate(LedgerContext::personal($user), 'ZAR');
         $this->assertStringContainsString('trailing 2 months of', $two['basis']);
         $this->assertFalse($two['no_reserves']);
