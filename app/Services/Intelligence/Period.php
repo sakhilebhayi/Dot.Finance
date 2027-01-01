@@ -39,13 +39,13 @@ final class Period
     }
 
     /**
-     * What to compare this period with. A period that starts on the 1st is compared with the same stretch of the month
+     * What to compare this period with. A period within one month that starts on the 1st is compared with the same stretch of the month
      * before ("1 to 18 November" against "1 to 18 October"; a whole month against the whole month before). Anything
      * else is compared with the same number of days immediately before it.
      */
     public function previous(): self
     {
-        if ($this->from->day === 1) {
+        if ($this->from->day === 1 && $this->from->isSameMonth($this->to)) {
             $from = $this->from->subMonthNoOverflow()->startOfMonth();
             $wholeMonth = $this->to->isSameDay($this->to->endOfMonth());
             $to = $wholeMonth ? $from->endOfMonth()->startOfDay() : min($from->endOfMonth()->startOfDay(), $from->setDay(min($this->to->day, $from->daysInMonth)));

@@ -23,7 +23,7 @@ final class PeriodParser
             $from = match ($m[2]) {
                 'day' => $today->subDays($n - 1),
                 'week' => $today->subWeeks($n)->addDay(),
-                default => $today->subMonths($n)->addDay(),
+                default => $today->subMonthsNoOverflow($n)->addDay(),
             };
 
             return new Period($from, $today, "the last {$n} {$m[2]}".($n === 1 ? '' : 's'), true);
