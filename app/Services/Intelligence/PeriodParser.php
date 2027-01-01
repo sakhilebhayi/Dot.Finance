@@ -47,7 +47,7 @@ final class PeriodParser
             'this month' => fn () => new Period($today->startOfMonth(), $today, 'this month so far', true),
             'last month' => fn () => new Period($today->subMonthNoOverflow()->startOfMonth(), $today->subMonthNoOverflow()->endOfMonth()->startOfDay(), $today->subMonthNoOverflow()->format('F Y'), true),
             'this quarter' => fn () => new Period($today->startOfQuarter(), $today, 'this quarter so far', true),
-            'last quarter' => fn () => new Period($today->subQuarter()->startOfQuarter(), $today->subQuarter()->endOfQuarter()->startOfDay(), 'last quarter', true),
+            'last quarter' => fn () => new Period($today->subQuarterNoOverflow()->startOfQuarter(), $today->subQuarterNoOverflow()->endOfQuarter()->startOfDay(), 'last quarter', true),
             'this year' => fn () => new Period($today->startOfYear(), $today, 'this year so far', true),
             'last year' => fn () => new Period($today->subYear()->startOfYear(), $today->subYear()->endOfYear()->startOfDay(), (string) $today->subYear()->year, true),
             'year to date' => fn () => new Period($today->startOfYear(), $today, 'this year so far', true),

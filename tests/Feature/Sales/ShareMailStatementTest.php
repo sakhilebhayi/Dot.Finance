@@ -244,6 +244,19 @@ class ShareMailStatementTest extends TestCase
         $this->assertSame("'=HYPERLINK(\"http://evil.test\")", $rows[0][1]);
     }
 
+    /** Three months before 31 May is "31 February", which rolls into March: the statement started a month late. */
+    public function test_a_statement_with_no_dates_starts_three_months_back_on_every_day_of_the_month(): void
+    {
+        $this->setUpSales();
+
+        foreach (['2027-05-31' => '2027-02-01', '2027-05-29' => '2027-02-01', '2027-12-31' => '2027-09-01', '2027-05-15' => '2027-02-01'] as $today => $from) {
+            $this->travelTo(CarbonImmutable::parse($today.' 10:00'));
+            $this->inCompany($this->owner, $this->company)->get(route('sales.customers.statement', $this->customer))->assertOk()
+                ->assertViewHas('from', fn ($shown) => $shown->toDateString() === $from)
+                ->assertViewHas('to', fn ($shown) => $shown->toDateString() === $today);
+        }
+    }
+
     public function test_the_statement_page_renders_and_a_foreign_currency_gets_its_own_section(): void
     {
         $this->setUpSales();
