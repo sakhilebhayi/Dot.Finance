@@ -128,7 +128,7 @@ class SupplierController extends PurchasesController
 
         $v = $request->validate(['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d'], 'format' => ['nullable', Rule::in(['csv'])]]);
         $to = CarbonImmutable::parse($v['to'] ?? now()->toDateString());
-        $from = CarbonImmutable::parse($v['from'] ?? $to->subMonths(3)->toDateString());
+        $from = CarbonImmutable::parse($v['from'] ?? $to->subMonthsNoOverflow(3)->toDateString());
         abort_if($from->greaterThan($to), 422);
 
         $statement = $statements->forSupplier($party, $from, $to);
