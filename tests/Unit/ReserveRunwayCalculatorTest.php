@@ -230,4 +230,26 @@ class ReserveRunwayCalculatorTest extends TestCase
         $this->assertStringContainsString('trailing 2 months of', $two['basis']);
         $this->assertFalse($two['no_reserves']);
     }
+
+    /** From 31 January two months back is "31 November", which rolls into December: November's spending went missing. */
+    public function test_the_window_is_three_calendar_months_on_every_day_of_the_month(): void
+    {
+        foreach (['2026-01-31', '2026-04-30', '2027-01-31', '2026-08-31', '2026-01-15'] as $today) {
+            $this->travelTo(Carbon::parse($today.' 10:00'), function () use ($today) {
+                $user = User::factory()->create();
+                $account = $this->createAccount($user, 'checking', 3000);
+                $first = Carbon::parse($today)->startOfMonth();
+
+                $this->createTransaction($user, $account, 'expense', 900, $first->copy()->subMonths(3)->endOfMonth()); // outside
+                $this->createTransaction($user, $account, 'expense', 300, $first->copy()->subMonths(2));
+                $this->createTransaction($user, $account, 'expense', 100, $first->copy()->subMonth());
+                $this->createTransaction($user, $account, 'expense', 200, $first->copy());
+
+                $result = (new ReserveRunwayCalculator)->calculate(LedgerContext::personal($user), 'ZAR');
+
+                $this->assertSame(20_000, $result['avg_monthly_burn_cents'], $today);
+                $this->assertStringContainsString('trailing 3 months of', $result['basis'], $today);
+            });
+        }
+    }
 }

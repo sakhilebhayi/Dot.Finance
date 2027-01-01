@@ -49,6 +49,20 @@ class SpendingTrendTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_the_last_bar_is_the_current_month_on_the_last_day_of_a_long_month(): void
+    {
+        $user = User::factory()->withPersonalTeam()->create();
+
+        // Five months before 31 July is "31 February": the chart used to start in March and end in August, a month that had not begun.
+        foreach (['2026-07-31' => ['Feb 2026', 'Jul 2026'], '2026-08-31' => ['Mar 2026', 'Aug 2026'], '2026-07-15' => ['Feb 2026', 'Jul 2026']] as $today => [$first, $last]) {
+            $this->travelTo(Carbon::parse($today.' 10:00'), function () use ($user, $today, $first, $last) {
+                $months = (new SpendingTrendCalculator)->calculate(LedgerContext::personal($user), 'ZAR')['months'];
+
+                $this->assertSame([$first, $last], [$months[0]['label'], $months[5]['label']], $today);
+            });
+        }
+    }
+
     public function test_calculator_sums_income_and_expense_correctly_per_month_and_computes_net(): void
     {
         Carbon::setTestNow('2026-08-10');
