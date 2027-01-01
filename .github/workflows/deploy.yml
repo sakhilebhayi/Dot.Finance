@@ -111,7 +111,9 @@ jobs:
     name: Reuse a passed CI run for this commit
     needs: [confirm]
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    # Longer than the 100 rounds of a minute below, which are longer than CI's own slowest job may take (90 minutes in ci.yml).
+    # It was 55 rounds: CI takes 50 to 80 minutes, so the wait often ended just before CI passed and everything ran twice.
+    timeout-minutes: 115
     permissions:
       actions: read
       contents: read
@@ -136,7 +138,7 @@ jobs:
           echo "green=false" >> "$OUT"
           SHA="$GITHUB_SHA"; REPO="$GITHUB_REPOSITORY"; BRANCH="$DEFAULT_BRANCH"
           GREEN=false
-          for i in $(seq 1 "${WAIT_ROUNDS:-55}"); do
+          for i in $(seq 1 "${WAIT_ROUNDS:-100}"); do
             RUN=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&per_page=20" \
                   --jq "[.workflow_runs[] | select(.head_branch == \"$BRANCH\" and .head_sha == \"$SHA\")] | sort_by(.created_at) | last | \"\(.id // \"\") \(.status // \"\") \(.conclusion // \"\")\"" 2>/dev/null || true)
             read -r ID STATUS CONCLUSION <<< "$RUN"
