@@ -102,6 +102,15 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_no_page_shows_character_codes_instead_of_quotation_marks(): void
+    {
+        $this->inCompany($this->owner, $this->company);
+
+        foreach ($this->pages() as $name => $url) {
+            $this->assertStringNotContainsString('&amp;quot;', (string) $this->get($url)->assertOk()->getContent(), "{$name} shows &quot; to the reader");
+        }
+    }
+
     public function test_csv_downloads_work(): void
     {
         $this->inCompany($this->owner, $this->company);
