@@ -32,7 +32,7 @@ class PayrollController extends TaxController
             'profile' => $profile,
             'runs' => TaxPayrollRun::query()->forContext($this->ctx())->orderByDesc('period_month')->limit(36)->get(),
             'canPrepare' => $this->can(Capability::PrepareTaxReturn),
-            'month' => CarbonImmutable::today()->subMonth()->startOfMonth(),
+            'month' => CarbonImmutable::today()->startOfMonth()->subMonth(),
         ]);
     }
 
