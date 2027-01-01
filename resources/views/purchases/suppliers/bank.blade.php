@@ -23,7 +23,7 @@
         </div>
     </x-fx.panel>
     <x-fx.panel title="How you know it is right">
-        <x-fx.textarea name="change_reason" id="bank-reason" label="Why, and how you checked" rows="2" hint="For example: &quot;They moved banks. I phoned them on the number from their original contract.&quot;" />
+        <x-fx.textarea name="change_reason" id="bank-reason" label="Why, and how you checked" rows="2" hint="For example: “They moved banks. I phoned them on the number from their original contract.”" />
         <x-fx.check name="verified_by_callback">I confirmed these details by phoning the supplier on a number I already had (not one from the email that asked for the change)</x-fx.check>
     </x-fx.panel>
     <div class="fx-formactions"><x-fx.button variant="primary">Submit for approval</x-fx.button><x-fx.button :href="route('purchases.suppliers.show', $party)">Cancel</x-fx.button></div>
