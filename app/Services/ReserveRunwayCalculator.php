@@ -53,7 +53,8 @@ class ReserveRunwayCalculator
         // The current calendar month plus the two before it: three calendar months, so the
         // divisor below (distinct months present, at most three) matches the span summed.
         // (It used subMonths(3), which spans four calendar months and overstated the burn by a third.)
-        $windowStart = now()->subMonths(self::TRAILING_MONTHS - 1)->startOfMonth();
+        // First of the month before stepping back: from 31 January, two months back is "31 November", which rolls into December.
+        $windowStart = now()->startOfMonth()->subMonths(self::TRAILING_MONTHS - 1);
 
         $rows = Transaction::query()->forContext($context)->counted()
             ->where('currency', $currency)

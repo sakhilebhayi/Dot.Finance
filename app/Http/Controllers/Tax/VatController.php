@@ -86,7 +86,7 @@ class VatController extends TaxController
             $from = CarbonImmutable::parse($request->query('from'));
             $to = CarbonImmutable::parse($request->query('to'));
         } else {
-            $p = $periods->containing($session, $today->subMonth(), $profile->vat_category ?? 'B', $profile->financial_year_end_month);
+            $p = $periods->containing($session, $today->subMonthNoOverflow(), $profile->vat_category ?? 'B', $profile->financial_year_end_month);
             $from = $p['start'];
             $to = $p['end'];
         }

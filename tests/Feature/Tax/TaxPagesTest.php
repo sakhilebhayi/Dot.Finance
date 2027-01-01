@@ -54,6 +54,25 @@ class TaxPagesTest extends TestCase
         }
     }
 
+    /** A month before 31 March is "31 February", which rolls into March: the screens opened on the month that had not ended. */
+    public function test_payroll_and_the_vat_review_open_on_the_month_before_on_the_last_days_of_a_month(): void
+    {
+        foreach ([
+            '2027-03-31' => ['2027-02-01', '2027-01-01', '2027-02-28'],
+            '2027-03-29' => ['2027-02-01', '2027-01-01', '2027-02-28'],
+            '2027-05-31' => ['2027-04-01', '2027-03-01', '2027-04-30'],
+            '2027-03-15' => ['2027-02-01', '2027-01-01', '2027-02-28'],
+        ] as $today => [$month, $from, $to]) {
+            $this->travelTo(CarbonImmutable::parse($today.' 10:00'));
+
+            $this->inCompany($this->people['owner'], $this->acme)->get(route('tax.payroll.index'))->assertOk()
+                ->assertViewHas('month', fn ($shown) => $shown->toDateString() === $month);
+            $this->inCompany($this->people['owner'], $this->acme)->get(route('tax.vat.review'))->assertOk()
+                ->assertViewHas('from', fn ($shown) => $shown->toDateString() === $from)
+                ->assertViewHas('to', fn ($shown) => $shown->toDateString() === $to);
+        }
+    }
+
     public function test_the_provisional_page_says_how_the_basic_amount_grows_and_that_the_person_adds_it(): void
     {
         $this->inCompany($this->people['owner'], $this->acme)->get(route('tax.provisional.index'))->assertOk()

@@ -142,7 +142,7 @@ class CustomerController extends SalesController
     {
         $data = $request->validate(['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d']]);
         $to = isset($data['to']) ? CarbonImmutable::parse($data['to']) : CarbonImmutable::today();
-        $from = isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->subMonths(3)->startOfMonth();
+        $from = isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->startOfMonth()->subMonths(3);
 
         if ($from->gt($to)) {
             throw ValidationException::withMessages(['from' => 'The start of the period cannot be after its end.']);

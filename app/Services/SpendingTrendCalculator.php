@@ -22,7 +22,8 @@ class SpendingTrendCalculator
      */
     public function calculate(LedgerContext $context, string $currency): array
     {
-        $windowStart = now()->subMonths(self::TRAILING_MONTHS - 1)->startOfMonth();
+        // First of the month before stepping back: from 31 July, five months back is "31 February", which rolls into March.
+        $windowStart = now()->startOfMonth()->subMonths(self::TRAILING_MONTHS - 1);
 
         // One grouped query; bucketed into months in PHP because the SQL
         // date-format function differs per driver (strftime / to_char).
